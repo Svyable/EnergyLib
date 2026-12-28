@@ -96,3 +96,24 @@ jobs:
       - name: Independent fresh kernel replay (manual only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay }}
         run: lake env leanchecker --fresh EnergyLib
+      - name: Microgrid ledger port exact declaration audit and replay
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/microgrid-energy-ledger' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          lake env lean -DwarningAsError=true EnergyLib/Storage/MicrogridLedger.lean
+          lake env lean -DwarningAsError=true tests/MicrogridLedgerAudit.lean | tee microgrid-audit.log
+          python3 - <<'PY'
+          import re
+          text=open('microgrid-audit.log').read()
+          names=[line.split()[2] for line in open('tests/MicrogridLedgerAudit.lean') if line.startswith('#print axioms ')]
+          assert len(names)==17 and len(set(names))==17
+          for n in names:
+            m=re.search(r"'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",text)
+            if m:
+              assert {a.strip() for a in m.group(1).split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, n
+            else:
+              assert "'"+n+"' does not depend on any axioms" in text, n
+          print('All 17 named microgrid axiom audits passed')
+          PY
+          lake env leanchecker --fresh EnergyLib.Storage.MicrogridLedger
