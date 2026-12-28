@@ -1,4 +1,6 @@
 -- SPDX-License-Identifier: 0BSD
+module
+
 import EnergyLib.Foundations.Units
 import EnergyLib.Foundations.DemandSupply
 import EnergyLib.Foundations.StorageOperations
@@ -9,6 +11,8 @@ import EnergyLib.Foundations.Reliability
 import EnergyLib.Foundations.Transmission
 import EnergyLib.Foundations.Emissions
 import EnergyLib.Foundations.Planning
+
+import Mathlib.Tactic
 
 /-! Small exact regression witnesses, not completed community task proofs. -/
 namespace EnergyLib.Foundations

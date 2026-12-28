@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: 0BSD
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic
 
 /-!
 # Dispatch
@@ -11,6 +13,8 @@ Finite dispatch and cost primitives; power kW, energy kWh, prices currency/kWh. 
 These are definitions, not claims of verified engineering performance. Follow-up theorems are
 tracked in the community task catalog.
 -/
+
+@[expose] public section
 
 namespace EnergyLib.Foundations.Dispatch
 

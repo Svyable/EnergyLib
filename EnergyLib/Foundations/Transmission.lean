@@ -1,9 +1,11 @@
 -- SPDX-License-Identifier: 0BSD
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Transmission
@@ -12,6 +14,8 @@ Lossless and simplified finite network abstractions. No physical AC grid or devi
 These are definitions, not claims of verified engineering performance. Follow-up theorems are
 tracked in the community task catalog.
 -/
+
+@[expose] public section
 
 namespace EnergyLib.Foundations.Transmission
 
@@ -24,7 +28,7 @@ def edgeFeasible (flow capacity : ℝ) : Prop :=
 
 /-- Net outgoing transfer at node (kW). -/
 def netInjection (n : ℕ) (flow : Fin n → Fin n → ℝ) (i : Fin n) : ℝ :=
-  ∑ j, flow i j - flow j i
+  ∑ j, (flow i j - flow j i)
 
 /-- Lossless nodal balance (kW). -/
 def nodeBalance (generation demand netExport : ℝ) : Prop :=

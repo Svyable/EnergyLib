@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: 0BSD
-import EnergyLib.Storage.PrefixCapacity
-import EnergyLib.Foundations.Units
-import EnergyLib.Foundations.DemandSupply
-import EnergyLib.Foundations.StorageOperations
-import EnergyLib.Foundations.Efficiency
-import EnergyLib.Foundations.Renewables
-import EnergyLib.Foundations.Dispatch
-import EnergyLib.Foundations.Reliability
-import EnergyLib.Foundations.Transmission
-import EnergyLib.Foundations.Emissions
-import EnergyLib.Foundations.Planning
-import EnergyLib.Foundations.Examples
+module
+
+public import EnergyLib.Storage.PrefixCapacity
+public import EnergyLib.Foundations.Units
+public import EnergyLib.Foundations.DemandSupply
+public import EnergyLib.Foundations.StorageOperations
+public import EnergyLib.Foundations.Efficiency
+public import EnergyLib.Foundations.Renewables
+public import EnergyLib.Foundations.Dispatch
+public import EnergyLib.Foundations.Reliability
+public import EnergyLib.Foundations.Transmission
+public import EnergyLib.Foundations.Emissions
+public import EnergyLib.Foundations.Planning
+public import EnergyLib.Foundations.Examples
