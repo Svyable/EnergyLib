@@ -17,11 +17,11 @@ test('100 unique open community tasks mapped to actual source definitions',()=>{
     assert(t.declaration.startsWith(t.module+'.'));
     assert(source.includes('namespace '+t.module));
     assert(new RegExp('^def '+local+'\\s','m').test(source),t.declaration);
-    assert(fs.readFileSync('EnergyLib.lean','utf8').includes('import '+t.module));
+    assert(fs.readFileSync('EnergyLib/Foundations.lean','utf8').includes('public import '+t.module));
     families.set(t.family,(families.get(t.family)||0)+1);
     for(const d of t.dependencies) assert(ids.has(d)&&d!==t.id,'missing or forward dependency '+d);
   }
-  assert.equal(families.size,10);assert([...families.values()].every(n=>n===10));
+  assert(fs.readFileSync('EnergyLib.lean','utf8').includes('import EnergyLib.Foundations'));assert.equal(families.size,10);assert([...families.values()].every(n=>n===10));
   for(const [f,n] of families){const source=fs.readFileSync('EnergyLib/Foundations/'+f+'.lean','utf8');assert.equal((source.match(/^def /gm)||[]).length,n);}
 });
 test('home, task page and data links exist',()=>{

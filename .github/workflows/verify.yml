@@ -53,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           node --test tests/tasks.test.js
-          printf 'module\nimport EnergyLib\n' > SeedAudit.lean
+          printf 'module\nimport EnergyLib.Foundations\n' > SeedAudit.lean
           node -e 'for(const t of require("./docs/tasks.json").tasks) console.log("#print axioms "+t.declaration)' >> SeedAudit.lean
           lake env lean -DwarningAsError=true SeedAudit.lean | tee seed-audit.log
           python3 - <<'PY'
@@ -70,13 +70,13 @@ jobs:
           PY
       - name: Seed independent fresh replay
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/seed-first-100' }}
-        run: lake env leanchecker --fresh EnergyLib
+        run: lake env leanchecker --fresh EnergyLib.Foundations
       - name: Named axioms (manual replay workflow only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay }}
         run: |
           set -euo pipefail
           node scripts/generate-catalog.js "$RUNNER_TEMP/catalog.json" "$(git rev-parse HEAD)"
-          printf 'module\nimport EnergyLib\n' > Audit.lean
+          printf 'import EnergyLib\n' > Audit.lean
           node -e 'for(const t of require(process.argv[1]).theorems) console.log("#print axioms "+t.name)' "$RUNNER_TEMP/catalog.json" >> Audit.lean
           lake env lean Audit.lean | tee audit.log
           python3 - "$RUNNER_TEMP/catalog.json" <<'PY'
