@@ -2,7 +2,7 @@
 name: Lean source verification
 on:
   push:
-    branches: [main]
+    branches: [main, research/e065-firm-retirement]
     paths:
       - 'EnergyLib.lean'
       - 'EnergyLib/**'
@@ -48,6 +48,13 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
+      - name: E065 named audit and fresh replay
+        run: |
+          set -euo pipefail
+          echo 'import EnergyLib.Reliability.Retirement' > Audit.lean
+          awk '/^theorem /{print "#print axioms EnergyLib.Foundations.Reliability."$2}' EnergyLib/Reliability/Retirement.lean >> Audit.lean
+          lake env lean -DwarningAsError=true Audit.lean
+          lake env leanchecker -v --fresh EnergyLib.Reliability.Retirement
       - name: Seed catalog integrity and named definition axioms
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/seed-first-100' }}
         run: |
