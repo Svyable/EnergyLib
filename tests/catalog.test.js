@@ -23,3 +23,16 @@ test('another file can be new while unchanged receipt remains exact',()=>{
  const c=buildCatalog({[file]:original,'EnergyLib/Y.lean':'namespace EnergyLib.Y\ntheorem other : True := by trivial\nend EnergyLib.Y\n'},[receipt],{},sha);
  assert.deepEqual(c.counts,{discovered:2,verified:1});
 });
+
+test('local replay receipt is distinguished from hosted build and bound to source, pins and audit',()=>{
+ const evidencePath='docs/receipts/local-replay.md',pins={'lean-toolchain':'leanprover/lean4:v4.36.0\n',[evidencePath]:'Local named audit and replay output'};
+ const local={...receipt,localEvidence:{kind:'local-kernel-replay',status:'kernel-replay-passed',path:evidencePath,blobSha:blobHash(pins[evidencePath])},
+  pinBlobs:{'lean-toolchain':blobHash(pins['lean-toolchain'])}};
+ const good=buildCatalog({[file]:original},[local],{},sha,pins);
+ assert.equal(good.counts.verified,1);
+ assert.equal(good.theorems[0].evidence.localReplayUrl,'https://github.com/Svyable/EnergyLib/blob/'+sha+'/'+evidencePath);
+ assert.equal(good.theorems[0].evidence.workflowRun,1);
+ for(const bad of [{}, {...pins,'lean-toolchain':'changed'}, {...pins,[evidencePath]:'changed'}])
+  assert.equal(buildCatalog({[file]:original},[local],{},sha,bad).counts.verified,0);
+ assert.equal(buildCatalog({[file]:original+'\n'},[local],{},sha,pins).counts.verified,0);
+});

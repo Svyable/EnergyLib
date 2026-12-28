@@ -22,7 +22,7 @@ try{
   for(const t of selected){
    const card=el('article',undefined,'proof-card');card.append(el('span',t.family,'family'),el('h3',t.name),el('p',t.statement));
    const badge=el('span',t.evidence?'Kernel replay passed':'Discovered · not verified',t.evidence?'pill':'pill planned');badge.style.alignSelf='start';badge.style.marginBottom='.65rem';card.append(badge,link('Exact source ↗',t.sourceUrl));
-   if(t.evidence){card.append(link('CI and independent replay ↗',repo+'/actions/runs/'+t.evidence.workflowRun+'/job/'+t.evidence.leanJob));}
+   if(t.evidence){card.append(link(t.evidence.localReplayUrl?'Hosted Lean build ↗':'CI and independent replay ↗',repo+'/actions/runs/'+t.evidence.workflowRun+'/job/'+t.evidence.leanJob));if(t.evidence.localReplayUrl)card.append(link('Local named audit and independent replay ↗',t.evidence.localReplayUrl));}
    grid.append(card);
   }
  }
@@ -30,7 +30,7 @@ try{
  ev.append(el('p','Catalog generated from source at '+data.sourceCommit.slice(0,12)+'. A theorem is marked verified only if its exact source-file Git blob matches a pinned receipt. New or edited declarations are discovered, not silently inheritors of older verification.'));
  const list=el('ul');
  const batches=new Map(data.theorems.filter(t=>t.evidence).map(t=>[t.evidence.proofCommit,t.evidence]));
- for(const [commit,e] of batches){const li=el('li');li.append(link('Proof source '+commit.slice(0,12),repo+'/tree/'+commit),document.createTextNode(' · '),link('Lean build, axiom audit and fresh replay',repo+'/actions/runs/'+e.workflowRun+'/job/'+e.leanJob));if(e.demoJob)li.append(document.createTextNode(' · '),link('Exact demo tests',repo+'/actions/runs/'+e.workflowRun+'/job/'+e.demoJob));list.append(li);}
+ for(const [commit,e] of batches){const li=el('li');li.append(link('Proof source '+commit.slice(0,12),repo+'/tree/'+commit),document.createTextNode(' · '),link(e.localReplayUrl?'Hosted Lean build':'Lean build, axiom audit and fresh replay',repo+'/actions/runs/'+e.workflowRun+'/job/'+e.leanJob));if(e.localReplayUrl)li.append(document.createTextNode(' · '),link('Local named audit and independent replay',e.localReplayUrl));if(e.demoJob)li.append(document.createTextNode(' · '),link('Exact demo tests',repo+'/actions/runs/'+e.workflowRun+'/job/'+e.demoJob));list.append(li);}
  if(batches.size)ev.append(list);
  $('catalogSearch').addEventListener('input',render);$('catalogFamily').addEventListener('change',render);render();
 }catch(e){

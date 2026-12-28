@@ -2,13 +2,12 @@
   {
     "license": "CC0-1.0",
     "source": "EnergyLib/Storage/PrefixCapacity.lean",
-    "blobSha": "07fd0404429680b599b43431daa85dbb53168347",
-    "proofCommit": "df93aabdfa07bdbbb346987239cc51aa82636a59",
-    "workflowRun": 52343144700,
-    "leanJob": 161891367541,
-    "demoJob": 161891368065,
+    "blobSha": "2335cf1fb480e729c0425ddc72d1fe4774c08816",
+    "proofCommit": "7d317968162754851bcf97e0fe983de24638e4c4",
+    "workflowRun": 52361898651,
+    "leanJob": 161955718850,
     "status": "kernel-replay-passed",
-    "buildJobs": 6376,
+    "buildJobs": 6398,
     "axioms": [
       "propext",
       "Classical.choice",
@@ -30,6 +29,17 @@
       "EnergyLib.Storage.cyclic_iff",
       "EnergyLib.Storage.example_feasible",
       "EnergyLib.Storage.example_capacity_lower"
-    ]
+    ],
+    "pinBlobs": {
+      "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+      "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+    },
+    "mathlibRevision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "localEvidence": {
+      "kind": "local-kernel-replay",
+      "status": "kernel-replay-passed",
+      "path": "docs/receipts/prefix-capacity-module.md",
+      "blobSha": "18ae47def080024f0ff2da758df1888a488b5a06"
+    }
   }
 ]
