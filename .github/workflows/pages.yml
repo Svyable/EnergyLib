@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: '22'
       - name: Cheap exact demo and receipt inventory tests
-        run: node --test tests/storage.test.js tests/catalog.test.js
+        run: node --test tests/*.test.js
       - name: Generate artifact from authored docs and current source
         run: |
           set -euo pipefail

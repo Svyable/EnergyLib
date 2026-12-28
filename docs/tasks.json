@@ -1,0 +1,1760 @@
+{
+  "schemaVersion": 1,
+  "library": "EnergyLib",
+  "tasks": [
+    {
+      "id": "E001",
+      "family": "Units",
+      "title": "Energy From Power certificate",
+      "declaration": "EnergyLib.Foundations.Units.energyFromPower",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Energy in kWh from constant kW and duration in hours.",
+      "statement": "For d≥0, energyFromPower (p+q) d = energyFromPower p d + energyFromPower q d.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E002",
+      "family": "Units",
+      "title": "Average Power certificate",
+      "declaration": "EnergyLib.Foundations.Units.averagePower",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Average kW from kWh over a positive duration.",
+      "statement": "For d>0, energyFromPower (averagePower e d) d = e.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E001"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E003",
+      "family": "Units",
+      "title": "Mwh To Kwh certificate",
+      "declaration": "EnergyLib.Foundations.Units.mwhToKwh",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Convert MWh to kWh.",
+      "statement": "Conversion preserves addition and is strictly monotone.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E004",
+      "family": "Units",
+      "title": "Joules To Kwh certificate",
+      "declaration": "EnergyLib.Foundations.Units.joulesToKwh",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Convert joules to kWh.",
+      "statement": "joulesToKwh (3600000*e)=e; demonstrate 3.6 MJ=1 kWh.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E005",
+      "family": "Units",
+      "title": "Weighted Energy certificate",
+      "declaration": "EnergyLib.Foundations.Units.weightedEnergy",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Total energy from possibly unequal period lengths.",
+      "statement": "For pointwise nonnegative duration, pointwise power order implies total energy order.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E001"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E006",
+      "family": "Units",
+      "title": "Total Hours certificate",
+      "declaration": "EnergyLib.Foundations.Units.totalHours",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Total physical duration of finite intervals.",
+      "statement": "Strict positivity of one duration and nonnegativity of remaining durations imply positive total.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E007",
+      "family": "Units",
+      "title": "Time Average Power certificate",
+      "declaration": "EnergyLib.Foundations.Units.timeAveragePower",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Duration-weighted mean kW; positive total duration required for inference.",
+      "statement": "For nonnegative duration and positive total, pointwise a≤power≤b implies a≤mean≤b.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E005",
+        "E006"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E008",
+      "family": "Units",
+      "title": "Power Ramp certificate",
+      "declaration": "EnergyLib.Foundations.Units.powerRamp",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Signed average kW change per hour.",
+      "statement": "For d>0, powerRamp a b d = -(powerRamp b a d).",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E009",
+      "family": "Units",
+      "title": "Heat Energy certificate",
+      "declaration": "EnergyLib.Foundations.Units.heatEnergy",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Ideal sensible heat in units consistent with mass and specific heat.",
+      "statement": "For common c,T, heatEnergy (m₁+m₂) c T = sum of individual heat energies.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E010",
+      "family": "Units",
+      "title": "Energy Density certificate",
+      "declaration": "EnergyLib.Foundations.Units.energyDensity",
+      "module": "EnergyLib.Foundations.Units",
+      "description": "Stored energy per unit volume, volume positive for physical interpretation.",
+      "statement": "For V>0, e/V≤d iff e≤d*V.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E011",
+      "family": "DemandSupply",
+      "title": "Net Demand certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.netDemand",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Signed unmet power before balancing (kW).",
+      "statement": "netDemand d s = 0 iff d=s.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E012",
+      "family": "DemandSupply",
+      "title": "Power Shortfall certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.powerShortfall",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Positive unmet power (kW).",
+      "statement": "For s≤s', shortfall d s'≤shortfall d s.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E011"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E013",
+      "family": "DemandSupply",
+      "title": "Power Surplus certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.powerSurplus",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Positive surplus power (kW).",
+      "statement": "Surplus and shortfall cannot both be positive; netDemand = shortfall − surplus.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E011",
+        "E012"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E014",
+      "family": "DemandSupply",
+      "title": "Served Power certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.servedPower",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Served power when demand and available supply are nonnegative (kW).",
+      "statement": "For d,s≥0, servedPower d s + powerShortfall d s = d.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E012"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E015",
+      "family": "DemandSupply",
+      "title": "Unserved Energy certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.unservedEnergy",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Unserved energy across finite schedule (kWh).",
+      "statement": "Pointwise supply increases cannot increase unservedEnergy for nonnegative durations.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E012"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E016",
+      "family": "DemandSupply",
+      "title": "Load Shift certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.loadShift",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Load shifting preserves duration-weighted energy in kWh.",
+      "statement": "Prove transitivity of loadShift and give unequal-duration counterexample to preservation of unweighted sums.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E005"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E017",
+      "family": "DemandSupply",
+      "title": "Peak Demand certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.peakDemand",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Peak-cap feasibility condition (kW).",
+      "statement": "Conjunction of peak feasibility for two profiles yields peak feasibility of their sum at summed ceilings.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E018",
+      "family": "DemandSupply",
+      "title": "Shiftable Load certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.shiftableLoad",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Instantaneous feasible load adjustment interval (kW).",
+      "statement": "A nonempty interval iff lower≤upper, provide witness.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E019",
+      "family": "DemandSupply",
+      "title": "Aggregate Demand certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.aggregateDemand",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Aggregate simultaneous power demand (kW).",
+      "statement": "Subset inclusion of nonnegative loads increases aggregation.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E020",
+      "family": "DemandSupply",
+      "title": "Reserve Margin certificate",
+      "declaration": "EnergyLib.Foundations.DemandSupply.reserveMargin",
+      "module": "EnergyLib.Foundations.DemandSupply",
+      "description": "Dimensionless fractional planning margin for positive peak.",
+      "statement": "For peak>0, margin≥r iff capacity≥(1+r)*peak.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E021",
+      "family": "StorageOperations",
+      "title": "Stored Increment certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.storedIncrement",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Net stored kWh, charge/discharge are grid-side energy and discharge efficiency positive.",
+      "statement": "For unit efficiencies, increment equals charge−discharge.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E022",
+      "family": "StorageOperations",
+      "title": "Storage Step certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.storageStep",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "One step with retention fraction and prescribed net stored kWh.",
+      "statement": "For 0≤retained≤1 and equal increment, difference contraction factor retained.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E023",
+      "family": "StorageOperations",
+      "title": "Storage Bounds certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.storageBounds",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Feasible stored kWh interval.",
+      "statement": "Existence iff reserve≤capacity.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E024",
+      "family": "StorageOperations",
+      "title": "Charge Limit certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.chargeLimit",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Charge energy limited by constant input power over a period.",
+      "statement": "For hours>0, upper bound is equivalent to average charging power≤power.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E025",
+      "family": "StorageOperations",
+      "title": "Discharge Limit certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.dischargeLimit",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Discharge energy limited by constant output power over a period.",
+      "statement": "For power,hours≥0, zero is feasible; sums of two feasible discharges satisfy summed limits.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E026",
+      "family": "StorageOperations",
+      "title": "Storage Net Energy certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.storageNetEnergy",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Total stored-energy change from grid-side charging and discharging.",
+      "statement": "For positive discharge efficiency and cyclic balance, total discharge=ηc*ηd*total charge.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E021"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E027",
+      "family": "StorageOperations",
+      "title": "Usable Stored Energy certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.usableStoredEnergy",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Stored kWh above required reserve.",
+      "statement": "For reserve≤state, usable+reserve=state.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E028",
+      "family": "StorageOperations",
+      "title": "Deliverable Energy certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.deliverableEnergy",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Grid-side deliverable kWh ignoring power cap; efficiency nonnegative.",
+      "statement": "For ηd≥0, increasing reserve weakly reduces deliverable energy.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E027"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E029",
+      "family": "StorageOperations",
+      "title": "Duration At Power certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.durationAtPower",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Ideal discharge duration in hours at positive power.",
+      "statement": "For p>0, durationAtPower e p ≥ h iff e≥p*h.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E030",
+      "family": "StorageOperations",
+      "title": "Cyclic Stored Balance certificate",
+      "declaration": "EnergyLib.Foundations.StorageOperations.cyclicStoredBalance",
+      "module": "EnergyLib.Foundations.StorageOperations",
+      "description": "Zero total stored-energy change required for a cyclic lossless-retention schedule.",
+      "statement": "Bridge to actual EnergyLib.Storage.cyclic_iff by mapping finite grid-side increments to Nat prefix increments.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E026"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E031",
+      "family": "Efficiency",
+      "title": "Conversion Output certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.conversionOutput",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Delivered energy in kWh after one fractional conversion.",
+      "statement": "For input≥0 and efficiency∈[0,1], output lies in [0,input].",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E032",
+      "family": "Efficiency",
+      "title": "Conversion Loss certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.conversionLoss",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Energy lost (kWh).",
+      "statement": "For input≥0 and efficiency∈[0,1], loss≥0 and output+loss=input.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E031"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E033",
+      "family": "Efficiency",
+      "title": "Series Efficiency certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.seriesEfficiency",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Net efficiency of sequential conversions.",
+      "statement": "If all η∈[0,1], product∈[0,1].",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E034",
+      "family": "Efficiency",
+      "title": "Required Input certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.requiredInput",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Input needed for prescribed output at positive efficiency.",
+      "statement": "For η>0, conversionOutput (requiredInput e η) η=e.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E031"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E035",
+      "family": "Efficiency",
+      "title": "Round Trip Efficiency certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.roundTripEfficiency",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Round-trip efficiency of ideal no-leakage storage stages.",
+      "statement": "For efficiencies∈[0,1], round trip≤each factor.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E036",
+      "family": "Efficiency",
+      "title": "Retained Energy certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.retainedEnergy",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Energy retained after repeated identical leakage-only steps.",
+      "statement": "For 0≤r≤1 and e≥0, retainedEnergy e r (n+1)≤retainedEnergy e r n.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E037",
+      "family": "Efficiency",
+      "title": "Thermal COPInput certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.thermalCOPInput",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Electric energy required for heat output and positive coefficient of performance.",
+      "statement": "For positive COP, increasing COP reduces required input for nonnegative heat.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E038",
+      "family": "Efficiency",
+      "title": "Line Loss Energy certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.lineLossEnergy",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Ideal resistive energy loss in consistent W/A/ohm/hour units (Wh).",
+      "statement": "Nonnegative R,h imply nonnegative loss; doubling current quadruples loss.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E039",
+      "family": "Efficiency",
+      "title": "Recovered Waste Heat certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.recoveredWasteHeat",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Useful heat-equivalent energy under two fractional recovery factors.",
+      "statement": "For waste≥0 and factors∈[0,1], recovery≤waste.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E040",
+      "family": "Efficiency",
+      "title": "Weighted Efficiency certificate",
+      "declaration": "EnergyLib.Foundations.Efficiency.weightedEfficiency",
+      "module": "EnergyLib.Foundations.Efficiency",
+      "description": "Energy-weighted mean efficiency for positive total input.",
+      "statement": "Nonnegative input and positive total imply weightedEfficiency lies between lower and upper efficiencies.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E031"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E041",
+      "family": "Renewables",
+      "title": "Solar Energy certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.solarEnergy",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Ideal constant solar output kWh from kW/m², m², fraction, hours.",
+      "statement": "For nonnegative irradiance, efficiency and hours, solarEnergy is additive in area.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E042",
+      "family": "Renewables",
+      "title": "Available Wind Power certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.availableWindPower",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Ideal kinetic wind power in watts before turbine extraction.",
+      "statement": "For nonnegative inputs, doubling speed multiplies available power by eight.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E043",
+      "family": "Renewables",
+      "title": "Turbine Power certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.turbinePower",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Ideal extracted power clipped at nameplate in consistent units.",
+      "statement": "For available,extraction,nameplate≥0, power∈[0,nameplate].",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E044",
+      "family": "Renewables",
+      "title": "Hydro Energy certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.hydroEnergy",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Ideal hydropower energy kWh from consistent SI and duration seconds.",
+      "statement": "For nonnegative factors, additive in flow under fixed head.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E045",
+      "family": "Renewables",
+      "title": "Capacity Factor certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.capacityFactor",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Dimensionless realized energy fraction of nameplate maximum.",
+      "statement": "For positive nameplate,hours and 0≤energy≤nameplate*hours, capacity factor∈[0,1].",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E046",
+      "family": "Renewables",
+      "title": "Renewable Potential certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.renewablePotential",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Available kW at each period for given fractional availability.",
+      "statement": "Nonnegative capacity and availability in [0,1] imply output bounded by nameplate.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E047",
+      "family": "Renewables",
+      "title": "Curtailed Power certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.curtailedPower",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Unused renewable potential in kW.",
+      "statement": "For 0≤dispatch≤potential, curtailment+dispatch=potential.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E048",
+      "family": "Renewables",
+      "title": "Renewable Share certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.renewableShare",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Fraction of total energy from renewables, positive total needed.",
+      "statement": "For positive total and 0≤renewable≤total, share lies in [0,1].",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E049",
+      "family": "Renewables",
+      "title": "Complementary Output certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.complementaryOutput",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Combined contemporaneous renewable kW.",
+      "statement": "Show joint minimum≥sum of lower bounds and exhibit complementary profiles with strict slack.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E050",
+      "family": "Renewables",
+      "title": "Annual Energy certificate",
+      "declaration": "EnergyLib.Foundations.Renewables.annualEnergy",
+      "module": "EnergyLib.Foundations.Renewables",
+      "description": "Annual energy estimate kWh from kW and dimensionless capacity factor.",
+      "statement": "For positive capacity and hours, capacityFactor of annualEnergy recovers factor.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E045"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E051",
+      "family": "Dispatch",
+      "title": "Generation Total certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.generationTotal",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Total dispatch kW across sources.",
+      "statement": "Generation total is additive for superposed vectors.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E052",
+      "family": "Dispatch",
+      "title": "Balance certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.balance",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Instantaneous power balance in kW.",
+      "statement": "Solve exact import requirement and give negative-import falsifier to nonnegative-import feasibility.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E053",
+      "family": "Dispatch",
+      "title": "Generator Feasible certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.generatorFeasible",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Generator operating interval (kW).",
+      "statement": "Existence iff min≤max.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E054",
+      "family": "Dispatch",
+      "title": "Ramp Feasible certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.rampFeasible",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Power transition with distinct up/down bounds (kW per interval).",
+      "statement": "Reversing transition swaps ramp limits.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E055",
+      "family": "Dispatch",
+      "title": "Dispatch Cost certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.dispatchCost",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Linear operating cost in currency from kW, currency/kWh, hours.",
+      "statement": "Nonnegative costs and hours yield monotonic dispatch cost.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E056",
+      "family": "Dispatch",
+      "title": "Startup Cost certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.startupCost",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Fees for off-to-on commitment transitions (currency).",
+      "statement": "Nonnegative fees yield nonnegative cost; unchanged commitment costs zero.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E057",
+      "family": "Dispatch",
+      "title": "Import Cost certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.importCost",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Grid purchase of kWh at currency/kWh.",
+      "statement": "At nonnegative price, increasing import increases cost.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E058",
+      "family": "Dispatch",
+      "title": "Net Trade Cost certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.netTradeCost",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Net trading cost (currency) allowing revenue from export.",
+      "statement": "For nonnegative spread buy≥sell, equal increasing import/export cannot lower cost.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E059",
+      "family": "Dispatch",
+      "title": "Flexible Balance certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.flexibleBalance",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Power balance with bounded voluntary curtailment and unmet load.",
+      "statement": "For nonnegative load/supply, construct feasible shed or curtail when thermal dispatch fixed.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E060",
+      "family": "Dispatch",
+      "title": "Merit Exchange certificate",
+      "declaration": "EnergyLib.Foundations.Dispatch.meritExchange",
+      "module": "EnergyLib.Foundations.Dispatch",
+      "description": "Cost saving from shifting kWh from high-price to low-price source.",
+      "statement": "For high≥low and shift≥0, savings nonnegative; strict for positive shift and spread.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E061",
+      "family": "Reliability",
+      "title": "Scenario EUE certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.scenarioEUE",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Expected unserved kWh for nonnegative normalized scenario weights.",
+      "statement": "Nonnegative probabilities imply monotonicity in losses.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E062",
+      "family": "Reliability",
+      "title": "Loss Of Load Weight certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.lossOfLoadWeight",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Probability of positive shortage for normalized weights.",
+      "statement": "Show bounds [0,1] given weights nonnegative and summing1.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E063",
+      "family": "Reliability",
+      "title": "Expected Shortage Hours certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.expectedShortageHours",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Duration-weighted shortage hours for one path.",
+      "statement": "Nonnegative durations imply ≤totalHours.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E006"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E064",
+      "family": "Reliability",
+      "title": "Adequate In All Scenarios certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.adequateInAllScenarios",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Robust capacity adequacy across finite scenarios.",
+      "statement": "Adequacy stable under pointwise capacity increases.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E065",
+      "family": "Reliability",
+      "title": "Firm Retirement Feasible certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.firmRetirementFeasible",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Single-scenario firm-capacity retirement condition (kW).",
+      "statement": "Find exact upper bound min(firm,firm+replacement-demand).",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E066",
+      "family": "Reliability",
+      "title": "Reserve Requirement certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.reserveRequirement",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Additional reserve kW for specified contingency.",
+      "statement": "Monotone in contingency; reserveRequirement d a 0 equals shortfall.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E012"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E067",
+      "family": "Reliability",
+      "title": "Availability Expectation certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.availabilityExpectation",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Expected available kW of all-or-nothing outage model.",
+      "statement": "For nonnegative capacity and p∈[0,1], expected availability≤nameplate.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E068",
+      "family": "Reliability",
+      "title": "Value Lost Load certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.valueLostLoad",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Monetary loss assigned to unserved energy under linear valuation.",
+      "statement": "Additive in lost energy; nonnegative under nonnegative valuation.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E069",
+      "family": "Reliability",
+      "title": "Risk Budget certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.riskBudget",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Expected loss budget in units of loss.",
+      "statement": "Show loss monotonicity preserves budget; include high-loss rare-event counterexample to worst-case guarantee.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E061"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E070",
+      "family": "Reliability",
+      "title": "Tail Excess certificate",
+      "declaration": "EnergyLib.Foundations.Reliability.tailExcess",
+      "module": "EnergyLib.Foundations.Reliability",
+      "description": "Expected loss above threshold (stop-loss transform).",
+      "statement": "For nonnegative weights, nonincreasing in threshold; 1-Lipschitz when weights sum1.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E071",
+      "family": "Transmission",
+      "title": "Edge Feasible certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.edgeFeasible",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Symmetric signed real-power transfer bound (kW).",
+      "statement": "For nonnegative capacity, iff abs flow≤capacity.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E072",
+      "family": "Transmission",
+      "title": "Net Injection certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.netInjection",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Net outgoing transfer at node (kW).",
+      "statement": "Sum netInjection over nodes is zero.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E073",
+      "family": "Transmission",
+      "title": "Node Balance certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.nodeBalance",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Lossless nodal balance (kW).",
+      "statement": "Combine with netInjection to prove total generation equals total demand.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E072"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E074",
+      "family": "Transmission",
+      "title": "Cut Export certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.cutExport",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Net exported power across directed boundary of region (kW).",
+      "statement": "Show cutExport equals sum of regional node netInjection.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E072"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E075",
+      "family": "Transmission",
+      "title": "Cut Capacity certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.cutCapacity",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Directed outgoing regional cut capacity (kW).",
+      "statement": "For nonnegative directed flows respecting capacities, cutExport≤cutCapacity.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E074"
+      ],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E076",
+      "family": "Transmission",
+      "title": "Dc Line Flow certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.dcLineFlow",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Linearized lossless active-power proxy in consistent units; not AC power flow.",
+      "statement": "Swapping angles reverses sign; common angular offset leaves flow unchanged.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E077",
+      "family": "Transmission",
+      "title": "Delivered Transfer certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.deliveredTransfer",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Received kW after fractional transport loss.",
+      "statement": "For nonnegative sent and efficiency∈[0,1], received≤sent.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E078",
+      "family": "Transmission",
+      "title": "Corridor Expansion certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.corridorExpansion",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Expanded directed transfer capacity (kW).",
+      "statement": "Increasing nonnegative expansion preserves feasibility of existing flow.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E071"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E079",
+      "family": "Transmission",
+      "title": "Congestion Rent certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.congestionRent",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Per-hour energy congestion rent in currency/h (kW times price/kWh).",
+      "statement": "Nonnegative directed flow along increasing price gives nonnegative rent.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E080",
+      "family": "Transmission",
+      "title": "Transport Cost certificate",
+      "declaration": "EnergyLib.Foundations.Transmission.transportCost",
+      "module": "EnergyLib.Foundations.Transmission",
+      "description": "Linear transfer toll per hour (currency/h), tariffs nonnegative.",
+      "statement": "Triangle inequality gives subadditivity under nonnegative tariffs.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E081",
+      "family": "Emissions",
+      "title": "Direct Emissions certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.directEmissions",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Direct carbon-equivalent mass (kgCO₂e) from kWh and kg/kWh.",
+      "statement": "Nonnegative intensity yields monotonic cumulative emissions.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E082",
+      "family": "Emissions",
+      "title": "Portfolio Emissions certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.portfolioEmissions",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Aggregate direct emissions mass from multiple sources.",
+      "statement": "Additive in energy vector at fixed intensity.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E081"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E083",
+      "family": "Emissions",
+      "title": "Emissions Intensity certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.emissionsIntensity",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Average emitted mass per kWh, positive energy required.",
+      "statement": "For energy>0, intensity≤cap iff emissions≤cap*energy.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E084",
+      "family": "Emissions",
+      "title": "Avoided Emissions certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.avoidedEmissions",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Signed reduction in kgCO₂e against specified baseline.",
+      "statement": "Avoided emissions telescope across sequential baseline replacements.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E085",
+      "family": "Emissions",
+      "title": "Carbon Cost certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.carbonCost",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Model carbon charge (currency) at price per kgCO₂e.",
+      "statement": "Nonnegative price implies emissions reductions do not increase charge.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E086",
+      "family": "Emissions",
+      "title": "Emissions Budget certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.emissionsBudget",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Upper aggregate emissions cap in kgCO₂e.",
+      "statement": "Nonnegative intensities imply feasibility preserved by pointwise energy reductions.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E082"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E087",
+      "family": "Emissions",
+      "title": "Lifecycle Intensity certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.lifecycleIntensity",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Average modeled direct+embodied carbon mass per lifetime kWh.",
+      "statement": "Prove inverse monotonicity with positive lifetime energy and fixed nonnegative total emissions.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "intermediate",
+      "status": "open"
+    },
+    {
+      "id": "E088",
+      "family": "Emissions",
+      "title": "Replacement Savings certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.replacementSavings",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Avoided carbon mass from replacing energy source under equal kWh.",
+      "statement": "Equals difference of directEmissions; nonnegative under lower intensity.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E081"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E089",
+      "family": "Emissions",
+      "title": "Abatement Cost Per Kg certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.abatementCostPerKg",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Marginal comparison in currency/kgCO₂e for positive avoided mass.",
+      "statement": "For avoided>0, additionalCost≤carbonPrice*avoided iff unit abatement cost≤carbonPrice.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E090",
+      "family": "Emissions",
+      "title": "Emissions Exposure certificate",
+      "declaration": "EnergyLib.Foundations.Emissions.emissionsExposure",
+      "module": "EnergyLib.Foundations.Emissions",
+      "description": "Expected emissions mass under scenario weights.",
+      "statement": "For normalized nonnegative weights, uniform emissions bound passes to exposure.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E091",
+      "family": "Planning",
+      "title": "Present Value certificate",
+      "declaration": "EnergyLib.Foundations.Planning.presentValue",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Present value of period cash flow in currency; discount factor in [0,1].",
+      "statement": "For nonnegative cash and discount∈[0,1], present value decreases with period.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E092",
+      "family": "Planning",
+      "title": "Net Present Value certificate",
+      "declaration": "EnergyLib.Foundations.Planning.netPresentValue",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Finite net present value of net cashflows.",
+      "statement": "Additivity across independent cashflow vectors at same discount.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [
+        "E091"
+      ],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E093",
+      "family": "Planning",
+      "title": "Levelized Cost certificate",
+      "declaration": "EnergyLib.Foundations.Planning.levelizedCost",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Cost per discounted kWh, positive denominator required.",
+      "statement": "For positive energy, levelizedCost≤price iff costs≤price*energy.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E094",
+      "family": "Planning",
+      "title": "Fixed Variable Cost certificate",
+      "declaration": "EnergyLib.Foundations.Planning.fixedVariableCost",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Fixed plus proportional operating cost (currency).",
+      "statement": "Under nonnegative marginal, total cost increases with energy; average cost decreases if fixed≥0 and positive energy.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E095",
+      "family": "Planning",
+      "title": "Break Even Revenue certificate",
+      "declaration": "EnergyLib.Foundations.Planning.breakEvenRevenue",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Cost recovery from constant energy price (currency).",
+      "statement": "For energy>0, economic break-even iff price≥cost/energy.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E096",
+      "family": "Planning",
+      "title": "Investment Feasible certificate",
+      "declaration": "EnergyLib.Foundations.Planning.investmentFeasible",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Finite indivisible investment portfolio under capital budget.",
+      "statement": "With nonnegative costs, removing projects preserves budget feasibility.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E097",
+      "family": "Planning",
+      "title": "Capacity Value certificate",
+      "declaration": "EnergyLib.Foundations.Planning.capacityValue",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Annual payment for firm kW at currency/kW-year.",
+      "statement": "Nonnegative price gives exact additive value of incremental certified capacity.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E098",
+      "family": "Planning",
+      "title": "Storage Arbitrage Margin certificate",
+      "declaration": "EnergyLib.Foundations.Planning.storageArbitrageMargin",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Ideal gross arbitrage margin (currency), no fixed/power/cycle cost.",
+      "statement": "Positive charge implies nonnegative gross margin iff sellPrice*roundTrip≥buyPrice.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E099",
+      "family": "Planning",
+      "title": "Resilience Investment Gain certificate",
+      "declaration": "EnergyLib.Foundations.Planning.resilienceInvestmentGain",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Net expected monetary gain relative to baseline.",
+      "statement": "Gain≥0 iff investment cost≤avoided expected loss.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    },
+    {
+      "id": "E100",
+      "family": "Planning",
+      "title": "Energy Welfare certificate",
+      "declaration": "EnergyLib.Foundations.Planning.energyWelfare",
+      "module": "EnergyLib.Foundations.Planning",
+      "description": "Finite social surplus in consistent monetary units; externally assigned cost.",
+      "statement": "Prove exact welfare comparison via incremental benefit and three cost differences.",
+      "acceptance": [
+        "Formalize the stated mathematical property using the named declaration and native Mathlib operations; state all domain assumptions.",
+        "Include a concrete finite example or a missing-premise control when appropriate.",
+        "Pass warning-fatal Lean and a named standard-axiom audit; no unproved proof obligations."
+      ],
+      "dependencies": [],
+      "difficulty": "starter",
+      "status": "open"
+    }
+  ]
+}

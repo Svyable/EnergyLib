@@ -46,6 +46,29 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
+      - name: Seed catalog integrity and named definition axioms
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/seed-first-100' }}
+        run: |
+          set -euo pipefail
+          node --test tests/tasks.test.js
+          printf 'import EnergyLib\n' > SeedAudit.lean
+          node -e 'for(const t of require("./docs/tasks.json").tasks) console.log("#print axioms "+t.declaration)' >> SeedAudit.lean
+          lake env lean -DwarningAsError=true SeedAudit.lean | tee seed-audit.log
+          python3 - <<'PY'
+          import json,re
+          text=open('seed-audit.log').read()
+          for t in json.load(open('docs/tasks.json'))['tasks']:
+            n=t['declaration']
+            m=re.search(r"'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",text)
+            if m:
+              assert {a.strip() for a in m.group(1).split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, n
+            else:
+              assert "'"+n+"' does not depend on any axioms" in text, n
+          print('All 100 named definition axiom audits passed')
+          PY
+      - name: Seed independent fresh replay
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/seed-first-100' }}
+        run: lake env leanchecker --fresh EnergyLib
       - name: Named axioms (manual replay workflow only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay }}
         run: |
