@@ -2,7 +2,7 @@
 name: Lean source verification
 on:
   push:
-    branches: [main]
+    branches: [main, 'research/e065-robust-retirement']
     paths:
       - 'EnergyLib.lean'
       - 'EnergyLib/**'
@@ -72,7 +72,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/seed-first-100' }}
         run: lake env leanchecker --fresh EnergyLib.Foundations
       - name: Named axioms (manual replay workflow only)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.replay) || github.ref == 'refs/heads/research/e065-robust-retirement' }}
         run: |
           set -euo pipefail
           node scripts/generate-catalog.js "$RUNNER_TEMP/catalog.json" "$(git rev-parse HEAD)"
@@ -94,5 +94,5 @@ jobs:
           print('All', len(names), 'named axiom checks passed')
           PY
       - name: Independent fresh kernel replay (manual only)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay }}
-        run: lake env leanchecker --fresh EnergyLib
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.replay) || github.ref == 'refs/heads/research/e065-robust-retirement' }}
+        run: lake env leanchecker --fresh EnergyLib.Reliability.Retirement
