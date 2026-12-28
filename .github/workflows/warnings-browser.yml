@@ -1,0 +1,28 @@
+name: Warning Desk comparisons
+on:
+  push:
+    branches: [research/warnings-verification]
+    paths:
+      - 'docs/warnings/**'
+      - 'scripts/*-warnings.py'
+      - '.github/workflows/warnings-browser.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Browser controls and independent LP comparison
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git hash-object docs/warnings/index.html
+          python3 -m venv "$RUNNER_TEMP/desk"
+          source "$RUNNER_TEMP/desk/bin/activate"
+          pip install playwright==1.55.0 scipy==1.15.3
+          CHROMIUM="$(command -v google-chrome)" python scripts/check-warnings.py
+          python scripts/compare-warnings.py

@@ -1,0 +1,200 @@
+<!doctype html>
+<!-- 0BSD code / CC0-1.0 text / OpenAI Codex assisted -->
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Warning Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{max-width:1030px;margin:auto;padding:0 4vw 40px;color:#132e3a;background:#f5f3ea;font:16px/1.5 system-ui}
+header,footer,.line,nav{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;align-items:center}
+header,footer{padding:18px 0;border-bottom:1px solid #9caea8}header,small,th{font:600 12px/1.35 monospace;letter-spacing:.04em}
+a{color:inherit}h1{font:normal clamp(37px,6vw,66px)/1.04 Georgia;letter-spacing:-.045em;margin:30px 0 15px}
+p{max-width:75ch}nav{justify-content:flex-start;margin:20px 0}button,input{border:1px solid #96aba9;background:white;border-radius:7px;font:inherit;padding:8px 10px;color:inherit;min-width:0}
+button{cursor:pointer;font-size:14px;background:transparent}button:hover{background:#c2e7d7}button:disabled{opacity:.4}
+input{width:100%;font-variant-numeric:tabular-nums}input:focus{outline:3px solid #e99444}
+section{background:#192f46;color:#fff;padding:22px;border-radius:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+strong{display:block;font:500 clamp(32px,5vw,54px)/1.2 system-ui;color:#ffcf80;overflow-wrap:anywhere}section p{margin:6px 0;font-size:14px}
+.bar{display:flex;height:12px;border-radius:10px;background:#42616a;overflow:hidden;margin:10px 0}i{display:block;height:100%;background:#93ddbe}b{font-weight:600}
+h2{font-size:21px;margin:22px 0 8px}summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #afc0b9;margin-top:20px;padding:15px 0}
+#sites{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{background:#e5ebe5;padding:14px;border-radius:14px}article h3{margin:0 0 12px}article:last-child{background:#e1e7ed}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}label{font-size:13px}label input{margin-top:4px;font-size:16px}
+.row{display:grid;grid-template-columns:23px repeat(6,1fr) 34px;gap:8px;margin:9px 0;align-items:center}
+.row small{letter-spacing:0}.row button{padding:8px 0}
+table{width:100%;font-variant-numeric:tabular-nums;text-align:right;border-collapse:collapse}
+th,td{padding:9px 5px;border-bottom:1px solid #a6bab7;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}td:nth-child(2){color:#105c51;font-weight:650}
+#schedule{margin:22px 0;background:white;padding:12px;border-radius:12px}#schedule p{margin:8px 0;font-size:14px}footer{border-top:1px solid #9caea8;font-size:14px}
+@media(max-width:740px){section,#sites{grid-template-columns:1fr}section{gap:8px;padding:16px}.row{grid-template-columns:13px repeat(6,1fr) 22px;gap:4px}.row input{font-size:14px;padding:8px 2px}.row small{font-size:11px}label{font-size:12px}input{padding:7px 4px}button{padding:8px 6px}#schedule{padding:8px}table{font-size:13px;table-layout:fixed}th,td{padding:7px 2px}th{font-size:10px}th:first-child{width:8%}}
+#network{background:#fff;border-radius:14px;margin:18px 0;padding:15px}
+#network svg{display:block;width:100%;max-height:235px}
+#network p{margin:5px auto 0;font-size:14px;text-align:center}
+#comparison{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+#comparison article{min-width:0}article h3{font-weight:600}article .big{font-size:32px}
+h1{font-size:clamp(35px,5vw,60px)}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#costs{margin-bottom:15px}#costs input{background:#fdf9f1}
+button[aria-pressed=true]{background:#163f4e;color:white}
+th:first-child{width:22%}table{table-layout:fixed}.grid input{font-size:16px}
+@media(max-width:660px){#comparison{gap:7px}#comparison article{padding:9px}article h3{font-size:16px}article .big{font-size:24px}#comparison p{font-size:13px}#network{padding:6px}
+#network p{font-size:12px}.grid{grid-template-columns:1fr 1fr}th{font-size:11px}section{margin-top:12px}}
+</style>
+<header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / WARNING DESK</a><span>02 HOURS · 02 PATHS</span></header>
+<h1>What is an hour of warning worth?</h1>
+<p>A solar hub serves two towns. One feeder will fail at the start of hour two. Compare the capacity that can retire if operators learn which feeder fails before charging, or only when the outage begins.</p>
+<nav><button id=demo>Two feeders</button><button id=abundant>Abundant sun</button><button id=scarce>Scarce sun</button></nav>
+<section aria-live=polite><div><small id=tag></small><strong id=result></strong><p id=why></p></div><div><small>BREAK-EVEN WARNING FEE</small><strong id=fee></strong><p id=net></p></div></section>
+<div id=comparison></div>
+<div class=line><h2>First-hour allocation</h2><div><button id=west>West fails</button> <button id=east>East fails</button></div></div>
+<div id=network></div>
+<h2>Edit the system</h2>
+<p>Both batteries start empty. Each hour lasts 60 minutes. Available hub power is shared, and surplus can be spilled. Firm retirement must be chosen before either path is revealed.</p>
+<div class=grid id=costs></div>
+<div id=sites></div>
+<h2>Check both paths</h2>
+<div id=ledger></div>
+<details open><summary>What the model measures</summary>
+<p>Without advance notice, first-hour flows and battery actions must agree in both paths. With a reliable warning, the flows may differ. The retirement split is fixed across paths in either case. The fee is the extra kW times the common value per kW over the chosen planning period. Use the same period for the warning price.</p>
+<p>Two one-hour intervals, lossless storage and lines, no reverse flow. Each battery can charge or discharge its full capacity in one hour. Reserve is zero. The surviving feeder is limited by both its rating and the hour-two ceiling. Inputs range from 0 to 9999.99. The solver compares exact rational values before rounding. Tables show one optimum. Rounded readings are unsuitable as dispatch instructions.</p>
+<p>If only the warned case works, there is no feasible baseline for a finite fee comparison. No forecast errors, probabilities, grid physics or reliability valuation are included. The Lean proof covers the mathematical model. The calculator has separate numerical checks.</p></details>
+<footer><a href="https://svyable.github.io/EnergyLib/regional/">Regional Desk</a><a href="https://svyable.github.io/EnergyLib/">EnergyLib proofs</a></footer>
+<script>
+// Exact two-phase dictionary simplex. All entries share a positive denominator.
+// Each row initially means basic = RHS - sum(entry * nonbasic).
+function maximize(rows,n){
+ const m=rows.length, B=rows.map((_,i)=>n+i),N=Array.from({length:n+1},(_,i)=>i===n?-1:i)
+ const A=rows.map(row=>[...row.slice(0,n),-1n,row[n]])
+ A.push(Array(n+2).fill(0n),Array(n+2).fill(0n))
+ A[m][0]=A[m][1]=-1n; A[m+1][n]=1n
+ let den=1n,count=0
+ function pivot(i,j){
+  if(++count>1000)throw Error('Pivot limit reached. Try fewer intervals.')
+  const p=A[i][j],sign=p<0n?-1n:1n
+  for(let u=0;u<m+2;u++)if(u!==i){
+   const a=A[u][j]
+   for(let v=0;v<n+2;v++)if(v!==j){
+    const x=(p*A[u][v]-a*A[i][v])*sign
+    if(x%den!==0n)throw Error('Inexact pivot')
+    A[u][v]=x/den
+   }
+   A[u][j]=-sign*a
+  }
+  for(let v=0;v<n+2;v++)A[i][v]*=sign
+  A[i][j]=sign*den;den=sign*p
+  ;[B[i],N[j]]=[N[j],B[i]]
+ }
+ function phase(obj){
+  for(;;){
+   let j=-1,i=-1
+   for(let v=0;v<=n;v++)if(N[v]!==-1&&A[obj][v]<0n&&(j<0||N[v]<N[j]))j=v
+   if(j<0)return
+   for(let u=0;u<m;u++)if(A[u][j]>0n){
+    if(i<0){i=u;continue}
+    const d=A[u][n+1]*A[i][j]-A[i][n+1]*A[u][j]
+    if(d<0n||(d===0n&&B[u]<B[i]))i=u
+   }
+   if(i<0)throw Error('Unexpected unbounded direction')
+   pivot(i,j)
+  }
+ }
+ let i=0
+ for(let u=1;u<m;u++)if(A[u][n+1]<A[i][n+1])i=u
+ if(A[i][n+1]<0n){
+  pivot(i,n);phase(m+1)
+  if(A[m+1][n+1]!==0n)return null
+  i=B.indexOf(-1)
+  if(i>=0){const j=A[i].slice(0,n+1).findIndex(a=>a!==0n);if(j>=0)pivot(i,j)}
+ }
+ phase(m)
+ const x=Array(n).fill(0n)
+ B.forEach((v,j)=>{if(v>=0&&v<n)x[v]=A[j][n+1]})
+ if(x.some(v=>v<0n)||rows.some(r=>x.reduce((z,v,j)=>z+v*r[j],0n)>den*r[n])||A[m][n+1]!==x[0]+x[1])throw Error('Primal check failed')
+ if(N.some((v,j)=>v!==-1&&A[m][j]<0n))throw Error('Reduced cost check failed')
+ return {x,den}
+}
+function solve([day,night,limit,...data],warn){
+ const rows=[]
+ function add(rhs,...terms){
+  const row=Array(11).fill(0n)
+  for(const [j,c] of terms)row[j]+=BigInt(c)
+  row[10]=rhs
+  rows.push(row)
+ }
+ for(let i=0;i<2;i++){
+  const [F,L,D,B,K]=data.slice(5*i)
+  add(F,[i,1])
+  if(!warn)for(const a of [-1,1])add(0n,[2+i,a],[6+i,-a])
+  for(let s=0;s<2;s++){
+   const q=2+4*s+i,v=q+2
+   add(K,[q,1])
+   add(i===s?0n:K<limit?K:limit,[v,1])
+   add(F-L,[i,1],[q,-1])
+   // Hour two must work with both the energy cap and the first-hour surplus.
+   add(F-D+B,[i,1],[v,-1])
+   add(2n*F-L-D,[i,2],[q,-1],[v,-1])
+  }
+ }
+ for(const j of [2,6]){
+  add(day,[j,1],[j+1,1])
+  add(night,[j+2,1],[j+3,1])
+ }
+ return maximize(rows,10)
+}
+const el=id=>document.getElementById(id),towns=['West','East'],names=['On failure','One hour ahead']
+const fields=(labels,j)=>labels.map((l,i)=>'<label>'+l+'<input type=number min=0 max=9999.99 step=.01 id=x'+(i+j)+'></label>').join('')
+el('costs').innerHTML=fields(['Solar 1 · kW','Solar 2 · kW','Feeder ceiling 2 · kW'],0)+fields(['Value · $/kW','Warning price · $'],13)
+el('sites').innerHTML=towns.map((n,i)=>'<article><h3>'+n+'</h3><div class=grid>'+fields(['Firm · kW','Load 1 · kW','Load 2 · kW','Battery · kWh','Feeder · kW'],3+5*i)+'</div></article>').join('')
+let path=0
+const fmt=(a,d)=> (Number(a)/Number(d)/100).toLocaleString('en-US',{maximumFractionDigits:3})
+function draw(){
+ for(const id of ['comparison','fee','why','net','network','ledger','result','tag'])el(id).textContent=''
+ towns.forEach((n,i)=>el(n.toLowerCase()).setAttribute('aria-pressed',i===path))
+ try{
+ const a=Array.from({length:15},(_,i)=>{
+  const t=el('x'+i)
+  if(!t.validity.valid||!/^\d+(\.\d{1,2})?$/.test(t.value))throw Error('Enter values from 0 to 9999.99 with at most two decimal places.')
+  return BigInt(Math.round(t.valueAsNumber*100))
+ })
+ const pair=[solve(a,false),solve(a,true)], [u,v]=pair
+ const total=o=>o.x[0]+o.x[1]
+ el('tag').textContent='ADDITIONAL RETIREMENT'
+ if(u&&v){
+  const d=u.den*v.den,g=total(v)*u.den-total(u)*v.den,net=g*a[13]-100n*d*a[14]
+  el('result').textContent=fmt(g,d)+' kW'
+  el('why').textContent=g?'Early notice lets the hub prioritize the town that will lose its line.':'Early notice adds no retirement capacity.'
+  el('fee').textContent='$'+fmt(g*a[13],100n*d)
+  el('net').textContent=net===0n?'Exactly breaks even':(net>0n?'Net gain of $':'Net cost of $')+fmt(net>0n?net:-net,100n*d)
+ }else{
+  el('result').textContent=v?'Service restored':'Infeasible'
+  el('why').textContent=v?'Only the warned system meets both loads at zero retirement.':'Even with notice the full fleet falls short.'
+  el('fee').textContent='Unavailable'
+ }
+ let svg='',ledger=''
+ pair.forEach((o,j)=>{
+  const val=i=>fmt(o.x[i],o.den)
+  el('comparison').innerHTML+='<article><h3>'+names[j]+'</h3>'+(o?'<div class=big>'+fmt(total(o),o.den)+' kW</div>Retire by town<p>West '+val(0)+' · East '+val(1)+' kW</p>':'Short at zero')+'</article>'
+  if(!o)return
+  const y=42+88*j
+  svg+='<g transform="translate(0 '+y+')"><text y="-24">'+names[j]+'</text>'
+  for(const i of [0,1]){
+   const k=2+4*path+i,dir=i?1:-1
+   svg+='<path d="M0 0h'+(dir*118)+'" stroke="'+(i===path?'#bc5d2c':'#26766b')+'" stroke-width="5"/><text x="'+(dir*145)+'" y="5">'+towns[i]+'</text><text x="'+(dir*74)+'" y="-9">'+val(k)+'</text>'
+  }
+  svg+='<rect x="-23" y="-15" width="46" height="30" fill="#192f46" rx="9"/><text fill="white" y="5">Hub</text></g>'
+  ledger+='<h3>'+names[j]+'</h3><table><thead><tr><th>Failed line</th><th>Town</th><th>In 1<br>kW</th><th>Stored 1<br>kWh</th><th>In 2<br>kW</th><th>End<br>kWh</th></tr></thead><tbody>'
+  for(const s of [0,1])for(const i of [0,1]){
+   const k=2+4*s+i,[f,l,h,b]=a.slice(3+i*5),{x,den:d}=o
+   const cap=t=>t>b*d?b*d:t,stored=cap((f-l)*d-x[i]+x[k]),end=cap(stored+(f-h)*d-x[i]+x[k+2])
+   if(stored<0n||end<0n)throw Error('Energy check failed')
+   ledger+='<tr>'+[towns[s],towns[i],val(k),fmt(stored,d),val(k+2),fmt(end,d)].map(t=>'<td>'+t+'</td>').join('')+'</tr>'
+  }
+  ledger+='</tbody></table>'
+ })
+ el('ledger').innerHTML=ledger||'No feasible schedule.'
+ el('network').innerHTML=svg?'<svg aria-hidden="true" viewBox="-180 0 360 155" text-anchor="middle" font-size="14">'+svg+'</svg><p>Transfers in kW · Orange marks the '+towns[path]+' feeder that fails next hour.</p>':'No feasible transfers.'
+ }catch(e){el('result').textContent='Check inputs';el('why').textContent=e.message}
+}
+function preset(sun){
+ ;[sun,4,4,2,2,4,4,6,2,2,4,4,6,120,150].forEach((v,i)=>el('x'+i).value=v)
+ path=0;draw()
+}
+document.addEventListener('input',draw)
+towns.forEach((n,i)=>el(n.toLowerCase()).onclick=()=>{path=i;draw()})
+;['demo','abundant','scarce'].forEach((id,i)=>el(id).onclick=()=>preset([8,12,6][i]))
+preset(8)
+</script></html>
