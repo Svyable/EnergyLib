@@ -59,5 +59,41 @@
   "EnergyLib.Storage.example_capacity_lower": {
     "family": "Controls",
     "statement": "No capacity below 5 serves that same schedule, even with freely chosen initial energy."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_zero": {
+    "family": "Reliability",
+    "statement": "Without a contingency the reserve is exactly the baseline power shortfall."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_mono": {
+    "family": "Reliability",
+    "statement": "A larger contingency cannot lower required reserve."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_split": {
+    "family": "Reliability",
+    "statement": "For nonnegative loss, reserve equals baseline shortfall plus the loss left after spare capacity."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_covers_iff": {
+    "family": "Reliability",
+    "statement": "A block covers a row exactly when it is nonnegative and restores adequacy after the loss."
+  },
+  "EnergyLib.Foundations.Reliability.peakReserve_le_iff": {
+    "family": "Reliability",
+    "statement": "A common block covers the maximum requirement exactly when it is nonnegative and covers every alternative case."
+  },
+  "EnergyLib.Foundations.Reliability.peakReserve_least": {
+    "family": "Reliability",
+    "statement": "The largest row requirement is the least feasible common reserve on a nonempty finite set."
+  },
+  "EnergyLib.Foundations.Reliability.peakReserve_stability": {
+    "family": "Reliability",
+    "statement": "If no loss grows by more than ε ≥ 0, the required common block grows by at most ε."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_example": {
+    "family": "Reliability",
+    "statement": "At 100 kW demand and 110 kW available, losses of 25 and 30 require 15 and 20 kW respectively."
+  },
+  "EnergyLib.Foundations.Reliability.negative_loss_breaks_split": {
+    "family": "Reliability",
+    "statement": "A negative loss can reduce an existing deficit, invalidating the additive decomposition."
   }
 }
