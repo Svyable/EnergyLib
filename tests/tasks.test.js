@@ -29,3 +29,20 @@ test('home, task page and data links exist',()=>{
   const page=fs.readFileSync('docs/tasks/index.html','utf8');
   assert(page.includes('../tasks.json'));assert(page.includes('tasks.v1.js'));assert(fs.existsSync('docs/tasks/tasks.v1.js'));
 });
+
+test('exact definition receipt is separate from proposed task and invalidated by changed source or pins',()=>{
+ const {buildDefinitionInventory}=require('../scripts/generate-catalog.js');
+ const receipt=require('../docs/definition-receipts.json');
+ const sources=Object.fromEntries(Object.keys(receipt.sourceBlobs).map(f=>[f,fs.readFileSync(f,'utf8')]));
+ const pins=Object.fromEntries(Object.keys(receipt.pinBlobs).map(f=>[f,fs.readFileSync(f,'utf8')]));
+ let rows=buildDefinitionInventory(sources,tasks,receipt,pins,receipt.proofCommit);
+ assert.equal(rows.length,100);assert(rows.every(d=>d.status==='kernel-checked-definition'&&d.evidence.scope==='definition'));
+ assert(tasks.every(t=>t.status==='open'));
+ const changed={...sources,[Object.keys(sources)[0]]:sources[Object.keys(sources)[0]]+'\n-- changed'};
+ assert(buildDefinitionInventory(changed,tasks,receipt,pins,receipt.proofCommit).every(d=>d.status==='source-only'&&!d.evidence));
+ const changedPins={...pins,[Object.keys(pins)[0]]:pins[Object.keys(pins)[0]]+'\n'};
+ assert(buildDefinitionInventory(sources,tasks,receipt,changedPins,receipt.proofCommit).every(d=>d.status==='source-only'));
+ const page=fs.readFileSync('docs/tasks/index.html','utf8');
+ assert(page.includes('../mark.svg')&&page.includes('Historical minds'));
+ assert(fs.existsSync('docs/mark.svg'));
+});
