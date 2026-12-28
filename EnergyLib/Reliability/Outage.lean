@@ -135,12 +135,13 @@ theorem limit_iff (he : 0 < η) (hp : 0 ≤ P) (hh : ∀ i < n, 0 < h i)
     Supports n F r P B C R η D h ↔ 0 ≤ r ∧ r ≤ limit n F P ((B - R) * η) D h := by
   rw [supports_iff he hp hh, energy_iff (mul_nonneg (sub_nonneg.mpr hr) he.le) hh]
   unfold limit
-  rw [Finset.le_min'_iff]
+  erw [Finset.le_min'_iff]
+  unfold bounds
   constructor
   · rintro ⟨a, b, _, power, energy⟩
     refine ⟨a, fun x hx => ?_⟩
     rcases Finset.mem_insert.mp hx with eq | rest
-    · exact eq.symm ▸ b
+    · rw [eq]; exact b
     rcases Finset.mem_union.mp rest with one | many
     · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp one
       exact power i (Finset.mem_range.mp hi)
