@@ -239,5 +239,53 @@
   "EnergyLib.Storage.Bids.zero_purchase": {
     "family": "Storage bids",
     "statement": "An idle trade can break even even when a positive purchase would lose money."
+  },
+  "EnergyLib.Regional.local_valid": {
+    "family": "Regional retirement",
+    "statement": "Adjusting load for signed net export preserves the battery model’s validity conditions."
+  },
+  "EnergyLib.Regional.works_iff": {
+    "family": "Regional retirement",
+    "statement": "A retirement vector and routing work exactly when each adjusted site passes the chronological battery test."
+  },
+  "EnergyLib.Regional.stock_joint": {
+    "family": "Regional retirement",
+    "statement": "Battery inventory varies continuously with both retirement choices and transfers."
+  },
+  "EnergyLib.Regional.compact_choices": {
+    "family": "Regional retirement",
+    "statement": "The joint set of feasible retirements and routings is compact."
+  },
+  "EnergyLib.Regional.best": {
+    "family": "Regional retirement",
+    "statement": "A feasible grid admits a retirement split and path-dependent transfers maximizing total retirement."
+  },
+  "EnergyLib.Regional.lower": {
+    "family": "Regional retirement",
+    "statement": "Reinstating firm generation at any sites preserves feasibility with unchanged routing."
+  },
+  "EnergyLib.Regional.optimal_interval": {
+    "family": "Regional retirement",
+    "statement": "All totals between zero and the attained maximum are feasible."
+  },
+  "EnergyLib.Regional.corridor_screen": {
+    "family": "Regional retirement",
+    "statement": "Each two-region time slice passes the corridor test with remaining fleet and battery power ratings."
+  },
+  "EnergyLib.Regional.corridor_bound": {
+    "family": "Regional retirement",
+    "statement": "Each time slice’s E066 network reserve gives an upper bound on total retirement."
+  },
+  "EnergyLib.Regional.daylight_attained": {
+    "family": "Regional retirement",
+    "statement": "A daylight transfer can sustain 2 kW retirement at each site after disconnection."
+  },
+  "EnergyLib.Regional.daylight_max": {
+    "family": "Regional retirement",
+    "statement": "The maximum two-zone retirement is 4 kW with the charging window open."
+  },
+  "EnergyLib.Regional.early_failure": {
+    "family": "Regional retirement",
+    "statement": "An earlier line failure destroys baseline feasibility for the same demand and generation."
   }
 }
