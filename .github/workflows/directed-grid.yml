@@ -36,7 +36,7 @@ jobs:
       - name: Build, audit and independently replay GridReserve
         run: lake env bash Bridges/check-grid.sh .mel
   calculator:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
