@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: 0BSD
-import EnergyLib.Reliability.Retirement
-import EnergyLib.Foundations.StorageOperations
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.Order.Compact
+module
+
+public import EnergyLib.Reliability.Retirement
+public import EnergyLib.Foundations.StorageOperations
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.Order.Compact
 
 /-!
 # Retiring firm generation with lossy, curtailable renewable recharge
@@ -12,6 +14,7 @@ Use available supply for demand first. Surplus can charge up to the input rating
 or be curtailed. Only deficits discharge. No simultaneous cycling or export.
 The clipped inventory argument adapts the spill-capacity construction to retention.
 -/
+@[expose] public section
 namespace EnergyLib.Recharge
 open EnergyLib.Foundations.StorageOperations EnergyLib.Foundations.Reliability
 noncomputable section
@@ -228,6 +231,20 @@ theorem sunset_max : IsGreatest {r | Feasible sunset 2 r} 2 := by
     rw [max_eq_right (neg_nonneg.mpr neg)] at b
     norm_num [margin, sunset] at b
     linarith
+
+/-- Reversing the same two intervals leaves the first deficit uncovered,
+even with zero retirement. No choice of curtailment can fix it. -/
+def darkFirst : Plan :=
+  { sunset with
+    demand := fun i => if i = 0 then 14 else 10
+    renewable := fun i => if i = 0 then 0 else 20 }
+
+theorem darkFirst_impossible : ¬ ∃ r, Feasible darkFirst 2 r := by
+  have v : Valid darkFirst := by constructor <;> norm_num [darkFirst, sunset]
+  rintro ⟨r, hr⟩
+  have base := feasible_lower v hr (s := 0) le_rfl hr.1.1
+  have h := ((feasible_iff v).mp base).2.2 1 (by decide)
+  norm_num [stock, storageStep, gain, drain, margin, darkFirst, sunset, min_def, max_def] at h
 
 end
 end EnergyLib.Recharge
