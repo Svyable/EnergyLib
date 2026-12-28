@@ -26,6 +26,7 @@ def atService (t : ℝ) : Grid W I J :=
 
 def weight (r : W × Finset I) : ℝ := ∑ i ∈ r.2, d r.1 i
 
+omit [Fintype J] in
 theorem shifted (t : ℝ) (r : W × Finset I) :
     (atService G d t).deficit r = G.deficit r + t * weight d r := by
   simp only [Grid.deficit, atService, weight, Finset.sum_add_distrib, Finset.mul_sum]
@@ -118,6 +119,7 @@ theorem optimum {B u : ℝ} {y : J → ℝ} (start : Plan G d c B u y) :
   exact ⟨_, _, p, (encode G d c B z).mp hz, hp, he,
     fun _ _ h => (ceiling G d c h hp).trans_eq he.symm⟩
 
+omit [Fintype J] in
 theorem reprice (B D : ℝ) (p : Bool ⊕ (W × Finset I) → ℝ) :
     dotProduct (limits G D) p =
       dotProduct (limits G B) p + (D - B) * p (.inl false) := by
@@ -130,5 +132,28 @@ theorem budget_bound {B D t v : ℝ} {x : J → ℝ} {p : Bool ⊕ (W × Finset 
     v ≤ t + (D - B) * p (.inl false) := by
   rw [he, ← reprice]
   exact ceiling G d c hx hp
+
+/-- At strictly larger budgets every matching budget price is weakly lower. -/
+theorem diminishing {B D t v : ℝ} {x y : J → ℝ}
+    {p q : Bool ⊕ (W × Finset I) → ℝ} (h : B < D)
+    (hx : Plan G d c B t x) (hy : Plan G d c D v y)
+    (hp : FiniteLP.Covers (rows G d c) objective p)
+    (hq : FiniteLP.Covers (rows G d c) objective q)
+    (he : t = dotProduct (limits G B) p) (hf : v = dotProduct (limits G D) q) :
+    q (.inl false) ≤ p (.inl false) := by
+  apply le_of_mul_le_mul_left _ (sub_pos.mpr h)
+  linarith [budget_bound G d c hp he hy, budget_bound G d c hq hf hx]
+
+/-- Desk example. The two receiving cuts and the whole-grid cut suffice
+for the upper bound. The displayed dispatch imports 8/3 and 16/3 kW. -/
+theorem example_bound (t l r x y : ℝ) (hy : 0 ≤ y)
+    (west : 6*t ≤ l+x) (east : 6*t ≤ r+y) (hub : 12*t ≤ 8+x+y)
+    (money : 20*l+30*r+100*x+120*y ≤ 480) : t ≤ 8/9 := by
+  linarith
+
+theorem example_attains :
+    ∃ l r x y : ℝ, 0 ≤ l ∧ 0 ≤ r ∧ 0 ≤ x ∧ 0 ≤ y ∧ l+r ≤ 8 ∧
+      6*(8/9) ≤ l+x ∧ 6*(8/9) ≤ r+y ∧ 20*l+30*r+100*x+120*y = 480 := by
+  exact ⟨8/3, 16/3, 8/3, 0, by norm_num⟩
 
 end EnergyLib.GridReserve.Portfolio
