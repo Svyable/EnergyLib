@@ -14,15 +14,29 @@ for path in MathEconLib/ForMathlib/LinearAlgebra/Farkas MathEconLib/Optimization
   echo "$path $(git -C "$mel" hash-object "$path.lean")"
   lean -R "$mel" -DautoImplicit=false -DwarningAsError=true -o "$out/$path.olean" "$mel/$path.lean"
 done
+if [[ -f Bridges/LineValue.lean ]]; then
+  echo "LINE_BLOB=$(git hash-object Bridges/LineValue.lean)"
+  if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' Bridges/LineValue.lean; then exit 1; fi
+fi
 echo "HEAD=$(git rev-parse HEAD) BLOB=$(git hash-object Bridges/GridReserve.lean)"
 if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' Bridges/GridReserve.lean; then exit 1; fi
 lean -R Bridges -DautoImplicit=false -DwarningAsError=true -o "$out/GridReserve.olean" Bridges/GridReserve.lean
+if [[ -f Bridges/LineValue.lean ]]; then
+  lean -R Bridges -DautoImplicit=false -DwarningAsError=true -o "$out/LineValue.olean" Bridges/LineValue.lean
+fi
 python3 - "$out" <<'PY'
 import pathlib,re,sys
 folder=pathlib.Path(sys.argv[1])
 names=re.findall(r'^(?:theorem|def) (\w+)',pathlib.Path('Bridges/GridReserve.lean').read_text(),re.M)
 assert len(names)>=10
-(folder/'Audit.lean').write_text('import GridReserve\n'+''.join('#print axioms EnergyLib.GridReserve.'+n+'\n' for n in names))
+imports='import GridReserve\n'
+line=pathlib.Path('Bridges/LineValue.lean')
+if line.is_file():
+    extra=re.findall(r'^(?:theorem|def) (\w+)',line.read_text(),re.M)
+    assert len(extra)>=18
+    names+=['LineValue.'+n for n in extra]
+    imports+='import LineValue\n'
+(folder/'Audit.lean').write_text(imports+''.join('#print axioms EnergyLib.GridReserve.'+n+'\n' for n in names))
 PY
 lean -DwarningAsError=true "$out/Audit.lean" | tee "$out/audit.log"
 python3 - "$out" <<'PY'
@@ -39,5 +53,9 @@ for n in names:
 print('Checked',len(names),'bridge declarations')
 PY
 echo 'Starting independent replay'
-leanchecker --fresh GridReserve
+if [[ -f Bridges/LineValue.lean ]]; then
+  leanchecker --fresh LineValue
+else
+  leanchecker --fresh GridReserve
+fi
 echo 'Independent replay passed'
