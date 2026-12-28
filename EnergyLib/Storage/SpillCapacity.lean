@@ -103,10 +103,14 @@ theorem spillState_clip (net : ℕ → ℝ) (capacity offset : ℝ) (k : ℕ) :
   rw [runningHigh]
   rcases le_total (cumEnergy net (k + 1)) (runningHigh net offset k) with h | h
   · rw [prefix_succ] at h
-    rw [prefix_succ, max_eq_left h, min_eq_right (by linarith)]
+    have hclip : capacity + cumEnergy net k - runningHigh net offset k + net k ≤ capacity := by
+      linarith
+    rw [prefix_succ, max_eq_left h, min_eq_right hclip]
     ring
   · rw [prefix_succ] at h
-    rw [prefix_succ, max_eq_right h, min_eq_left (by linarith)]
+    have hclip : capacity ≤ capacity + cumEnergy net k - runningHigh net offset k + net k := by
+      linarith
+    rw [prefix_succ, max_eq_right h, min_eq_left hclip]
     ring
 
 /-- The state ledger after any number of periods accounts for cumulative spill. -/
