@@ -108,7 +108,8 @@ theorem exists_runShortfall_eq_drawdown (demand refill : ℕ → ℝ) (k : ℕ) 
 
 /-- The worst run shortfall inside the first `n` periods; the empty run gives at least zero. -/
 def worstShortfall (n : ℕ) (demand refill : ℕ → ℝ) : ℝ :=
-  (Finset.range (n + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos n)⟩ (drawdown demand refill)
+  (Finset.range (n + 1)).sup' (Finset.nonempty_range_iff.mpr (Nat.succ_ne_zero n))
+    (drawdown demand refill)
 
 theorem drawdown_le_worstShortfall {n k : ℕ} (h : k ≤ n) :
     drawdown demand refill k ≤ worstShortfall n demand refill :=
@@ -145,7 +146,7 @@ theorem exists_worst_run (n : ℕ) (demand refill : ℕ → ℝ) :
     ∃ i j, i ≤ j ∧ j ≤ n ∧
       runShortfall demand refill i j = worstShortfall n demand refill := by
   obtain ⟨j, hj, he⟩ := Finset.exists_mem_eq_sup' (s := Finset.range (n + 1))
-    ⟨0, Finset.mem_range.mpr (Nat.succ_pos n)⟩ (drawdown demand refill)
+    (Finset.nonempty_range_iff.mpr (Nat.succ_ne_zero n)) (drawdown demand refill)
   obtain ⟨i, hi, hr⟩ := exists_runShortfall_eq_drawdown demand refill j
   exact ⟨i, j, hi, Nat.le_of_lt_succ (Finset.mem_range.mp hj), hr.trans he.symm⟩
 
@@ -555,7 +556,10 @@ theorem daily_balance_not_sufficient :
       ¬ ∃ initial added state,
         ∀ n, Supplies n 0 1 initial steadyDemand (middayRefill 3) added state := by
   refine ⟨?_, midday_oneDay 3 le_rfl, ?_⟩
-  · norm_num [runShortfall, Finset.sum_Ico_succ_top, steadyDemand, middayRefill]
+  · change runShortfall steadyDemand (middayRefill 3) 0 (0 + 1 + 1 + 1) = 0
+    rw [runShortfall_succ (by norm_num), runShortfall_succ (by norm_num),
+      runShortfall_succ (by norm_num), runShortfall_self]
+    norm_num [steadyDemand, middayRefill]
   · rintro ⟨initial, added, state, h⟩
     have h1 := (smallestStore_isLeast (demand := steadyDemand) (refill := middayRefill 3) (2 * 3) 0
       (fun _ _ => by norm_num [steadyDemand])
@@ -573,7 +577,12 @@ theorem always_on_needs_more :
     (fun k => middayRefill 9 k - steadyDemand k) (by norm_num)).1
   have h2 := (prefix_mem_interval (n := 3) (k := 2)
     (fun k => middayRefill 9 k - steadyDemand k) (by norm_num)).2
-  norm_num [cumEnergy, Finset.sum_range_succ, middayRefill, steadyDemand] at h1 h2
+  have c1 : cumEnergy (fun k => middayRefill 9 k - steadyDemand k) 1 = -1 := by
+    norm_num [cumEnergy, Finset.sum_range_succ, middayRefill, steadyDemand]
+  have c2 : cumEnergy (fun k => middayRefill 9 k - steadyDemand k) 2 = 7 := by
+    norm_num [cumEnergy, Finset.sum_range_succ, middayRefill, steadyDemand]
+  rw [c1] at h1
+  rw [c2] at h2
   unfold requiredCapacity
   linarith
 
