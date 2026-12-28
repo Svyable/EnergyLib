@@ -127,5 +127,33 @@
       "EnergyLib.Outage.maximum",
       "EnergyLib.Outage.three_hours"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Recharge.lean",
+    "blobSha": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+    "proofCommit": "0bcd06b1b2481fb9ad43fb8e1d12d65714e8feba",
+    "workflowRun": 52383696138,
+    "leanJob": 162030416462,
+    "demoJob": 162032400613,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6414,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Recharge.dominates",
+      "EnergyLib.Recharge.realize",
+      "EnergyLib.Recharge.feasible_iff",
+      "EnergyLib.Recharge.stock_antitone",
+      "EnergyLib.Recharge.stock_continuous",
+      "EnergyLib.Recharge.feasible_lower",
+      "EnergyLib.Recharge.optimal",
+      "EnergyLib.Recharge.deficit_bound",
+      "EnergyLib.Recharge.sunset_max",
+      "EnergyLib.Recharge.darkFirst_impossible"
+    ]
   }
 ]

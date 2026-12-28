@@ -175,5 +175,45 @@
   "EnergyLib.Foundations.Reliability.stranded_surplus": {
     "family": "Reliability",
     "statement": "With a balanced aggregate and only 5 kW of line capacity, a 20 kW eastern deficit requires 15 kW locally."
+  },
+  "EnergyLib.Recharge.dominates": {
+    "family": "Recharge",
+    "statement": "Taking all usable surplus up to capacity gives at least as much stored energy at every boundary as any feasible dispatch."
+  },
+  "EnergyLib.Recharge.realize": {
+    "family": "Recharge",
+    "statement": "The clipped state trajectory can be realized by an explicit accepted charge whenever it respects reserve."
+  },
+  "EnergyLib.Recharge.feasible_iff": {
+    "family": "Recharge",
+    "statement": "A retirement is feasible exactly when fleet, power and greedy state checks pass."
+  },
+  "EnergyLib.Recharge.stock_antitone": {
+    "family": "Recharge",
+    "statement": "More retirement cannot increase stored energy at any boundary under the greedy policy."
+  },
+  "EnergyLib.Recharge.stock_continuous": {
+    "family": "Recharge",
+    "statement": "Greedy inventory varies continuously with the retirement decision."
+  },
+  "EnergyLib.Recharge.feasible_lower": {
+    "family": "Recharge",
+    "statement": "Every smaller nonnegative retirement remains feasible."
+  },
+  "EnergyLib.Recharge.optimal": {
+    "family": "Recharge",
+    "statement": "A feasible baseline yields an attained maximum and the entire closed feasible interval."
+  },
+  "EnergyLib.Recharge.deficit_bound": {
+    "family": "Recharge",
+    "statement": "For a deficit interval, stored withdrawal cannot exceed retained full capacity less reserve."
+  },
+  "EnergyLib.Recharge.sunset_max": {
+    "family": "Recharge",
+    "statement": "The sunny then dark two-hour schedule permits exactly 2 kW of retirement."
+  },
+  "EnergyLib.Recharge.darkFirst_impossible": {
+    "family": "Recharge",
+    "statement": "Reversing those same two intervals makes even the original fleet inadequate."
   }
 }
