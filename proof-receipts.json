@@ -56,5 +56,28 @@
       "EnergyLib.Foundations.Reliability.reserve_example",
       "EnergyLib.Foundations.Reliability.negative_loss_breaks_split"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Deliverability.lean",
+    "blobSha": "7381bf12a8b110c473b9b0789ac000cb656e584d",
+    "proofCommit": "68784107eb92e4b3d3fbbff505b9ece75c9d85a8",
+    "workflowRun": 52378521843,
+    "leanJob": 162012711541,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6404,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.corridor_iff",
+      "EnergyLib.Foundations.Reliability.import_peak_iff",
+      "EnergyLib.Foundations.Reliability.deliverable_iff",
+      "EnergyLib.Foundations.Reliability.networkReserve_iff",
+      "EnergyLib.Foundations.Reliability.networkReserve_least",
+      "EnergyLib.Foundations.Reliability.stranded_surplus"
+    ]
   }
 ]

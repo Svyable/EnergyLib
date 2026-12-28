@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corridor • Two-region reserve | EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px 4vw;max-width:980px;background:#f4f4ec;color:#173c37;font:16px/1.5 system-ui}header,.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header,small{font:600 12px monospace;letter-spacing:1px;text-transform:uppercase}a{color:inherit}h1{font:normal clamp(38px,6vw,66px)/1.1 Georgia;letter-spacing:-.045em;margin:36px 0 12px}h2{font:normal 28px Georgia;margin:0}article,section{padding:24px;border-radius:18px;margin:18px 0;background:white}article{background:#113d39;color:#effcf6}strong{display:block;color:#d1fa83;font:500 clamp(38px,5vw,58px) system-ui;letter-spacing:-.04em}p{max-width:74ch}button,input{font:inherit;padding:8px 12px;border:1px solid #a3bcb7;border-radius:8px;color:inherit;background:transparent}button{cursor:pointer;font-size:14px}button:hover{background:#e6f4cc}button:disabled{opacity:.4}input{width:100%;max-width:110px;text-align:right}table{border-collapse:collapse;width:100%;margin:12px 0;font-variant-numeric:tabular-nums;text-align:right}th,td{padding:9px 5px;border-bottom:1px solid #e2e8e3}th{font-size:13px}th:first-child{text-align:left}td:last-child{width:24%}output{display:block}#diagram{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;text-align:center;margin:20px auto 0;max-width:620px}.node{background:#23625a;border:1px solid #6a9c93;padding:14px 2px;border-radius:14px}.node b{display:block;font-size:clamp(18px,3vw,30px)}.tie{font-size:13px;border-top:3px dashed #b6e478;padding:8px 0}#why{color:#27534b;background:#eff5e3;padding:15px;border-radius:10px}footer{font-size:14px}#premium{color:#ffd690} @media(max-width:580px){body{padding:24px 12px}section,article{padding:14px}td,th{font-size:12px;padding:8px 2px}input{padding:8px 2px;max-width:67px;font-size:15px}button{padding:8px}.tie{font-size:11px}.node{font-size:13px}small{font-size:11px}}
+#diagram[hidden]{display:none}.node,td,strong{overflow-wrap:anywhere}.node{min-width:0}</style>
+<header>EnergyLib / Reliability <a href="https://svyable.github.io/EnergyLib/reserve/">Single system ↗</a></header>
+<h1>Where must reserve sit?</h1>
+<p>Two regions share one transmission line. Install reserve once, then change the transfer for each outage. Enter net demand after the outage in whole kW. A negative number means spare power.</p>
+<article aria-live="polite"><div class="line"><div><small>Minimum installed</small><strong id="total"></strong></div><div><small>Extra due to line limits</small><strong id="premium"></strong></div></div>
+<div id="diagram"><div class="node">West<b id="west"></b></div><div class="tie">Bidirectional line</div><div class="node">East<b id="east"></b></div></div>
+<output id="caption"></output></article>
+<section><div class="line"><h2>Outage cases</h2><small>All values in kW</small></div>
+<p class="line"><button onclick="example(0)">Alternating peaks</button><button onclick="example(1)">Stranded surplus</button><button onclick="example(2)">Strong line</button></p>
+<table><thead><tr><th>Case</th><th>West<br>net</th><th>East<br>net</th><th>Line<br>limit</th><th>Transfer</th></tr></thead><tbody></tbody></table>
+<div class="line"><button onclick="add(0,0,0)">+ Add case</button><button onclick="removeCase()">Remove last</button><button id="save">Save JSON</button></div>
+<p id="why"></p><output id="explain"></output></section>
+<footer><b>How to read this</b><p>The two boxes show one optimal installation. Transfers use the smallest absolute flow that can cover each case at that installation. W → E sends power from west to east. The objective is total installed kW. Site-specific prices are excluded.</p>
+<p>Static, lossless transfer with free curtailment, divisible reserve and full local delivery. Cases are alternatives. No duration, ramping, voltage, network loops or equipment certification. The Lean proof concerns real arithmetic. The browser and inputs are tested separately.</p>
+<a href="https://github.com/Svyable/EnergyLib/blob/68784107eb92e4b3d3fbbff505b9ece75c9d85a8/EnergyLib/Reliability/Deliverability.lean">Lean source ↗</a> · <a href="https://github.com/Svyable/EnergyLib/actions/runs/52378521843/job/162012711541">Kernel checks ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id),rows=document.querySelector('tbody')
+function solve(data){
+ let west=0,east=0,pooled=0
+ for(const [w,e,k] of data){
+  west=Math.max(west,w-k);east=Math.max(east,e-k);pooled=Math.max(pooled,w+e)
+ }
+ const total=Math.max(pooled,west+east),x=west,y=total-west
+ return {west,east,pooled,total,x,y,premium:total-pooled,
+  cases:data.map(([w,e,k])=>({westNet:w,eastNet:e,lineLimit:k,westToEast:Math.max(0,e-y)-Math.max(0,w-x)}))}
+}
+function add(w,e,k){
+ const n=rows.rows.length+1,row=rows.insertRow()
+ row.innerHTML='<th scope="row">'+n+'</th>'+['West','East','Limit'].map(s=>'<td><input aria-label="'+s+' '+n+'"></td>').join('')+'<td></td>'
+ ;[w,e,k].forEach((v,i)=>{const a=row.cells[i+1].firstChild;a.value=v;a.oninput=render})
+ render()
+}
+function removeCase(){if(rows.rows.length>1)rows.lastChild.remove();render()}
+function example(i){
+ rows.replaceChildren()
+ ;[[[40,0,5],[0,40,5]],[[-20,20,5]],[[40,0,40],[0,40,40]]][i].forEach(v=>add(...v))
+}
+function render(){
+ const list=[...rows.rows],data=list.map(r=>[...r.querySelectorAll('input')].map(a=>/^-?\d{1,8}$/.test(a.value)?Number(a.value):NaN))
+ const bad=data.some(v=>v.some(Number.isNaN)||v[2]<0),s=solve(data)
+ for(const [id,v] of Object.entries({total:s.total,premium:s.premium,west:s.x,east:s.y}))el(id).textContent=bad?'—':v+' kW'
+ el('diagram').hidden=bad
+ el('caption').textContent=bad?'Use whole numbers up to eight digits and nonnegative line limits.':''
+ el('why').textContent=bad?'Correct the inputs to calculate reserve.':'West needs at least '+s.west+' kW locally and east needs at least '+s.east+' kW. Without line limits the system needs '+s.pooled+' kW.'
+ el('explain').textContent=bad?'':'Take the larger of '+(s.west+s.east)+' kW (local minima added together) and '+s.pooled+' kW (system peak). '+(s.west+s.east===s.total?'The optimal split is unique.':'At the optimum, west can hold any amount from '+s.west+' to '+(s.total-s.east)+' kW, with the balance in the east.')
+ list.forEach((r,i)=>{const f=s.cases[i].westToEast;r.cells[4].textContent=bad?'—':f===0?'0':Math.abs(f)+(f>0?' W → E':' E → W')})
+ el('save').disabled=bad
+ el('save').onclick=()=>{
+  if(bad)return
+  const report={unit:'kW',model:'Alternative outages, lossless symmetric corridor, free curtailment. No duration or safety guarantee.',source:'https://github.com/Svyable/EnergyLib/blob/68784107eb92e4b3d3fbbff505b9ece75c9d85a8/EnergyLib/Reliability/Deliverability.lean',westMinimum:s.west,eastMinimum:s.east,systemMinimum:s.pooled,installedWest:s.x,installedEast:s.y,installedTotal:s.total,extra:s.premium,cases:s.cases}
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+  a.download='corridor.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+}
+example(0)
+</script></html>

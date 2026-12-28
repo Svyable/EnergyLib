@@ -95,5 +95,29 @@
   "EnergyLib.Foundations.Reliability.negative_loss_breaks_split": {
     "family": "Reliability",
     "statement": "A negative loss can reduce an existing deficit, invalidating the additive decomposition."
+  },
+  "EnergyLib.Foundations.Reliability.corridor_iff": {
+    "family": "Reliability",
+    "statement": "A signed lossless transfer exists exactly when the two local cuts and aggregate adequacy hold."
+  },
+  "EnergyLib.Foundations.Reliability.import_peak_iff": {
+    "family": "Reliability",
+    "statement": "The reserve needed after a full import allowance is an E066 peak."
+  },
+  "EnergyLib.Foundations.Reliability.deliverable_iff": {
+    "family": "Reliability",
+    "statement": "Two fixed reserve blocks are deliverable exactly when they meet both site minima and the pooled minimum."
+  },
+  "EnergyLib.Foundations.Reliability.networkReserve_iff": {
+    "family": "Reliability",
+    "statement": "Every total at or above the network threshold admits a feasible installation, and smaller totals cannot work."
+  },
+  "EnergyLib.Foundations.Reliability.networkReserve_least": {
+    "family": "Reliability",
+    "statement": "The network threshold is attained and is the least possible total installed reserve."
+  },
+  "EnergyLib.Foundations.Reliability.stranded_surplus": {
+    "family": "Reliability",
+    "statement": "With a balanced aggregate and only 5 kW of line capacity, a 20 kW eastern deficit requires 15 kW locally."
   }
 }
