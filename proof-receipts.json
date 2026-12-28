@@ -1,0 +1,35 @@
+[
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/PrefixCapacity.lean",
+    "blobSha": "07fd0404429680b599b43431daa85dbb53168347",
+    "proofCommit": "df93aabdfa07bdbbb346987239cc51aa82636a59",
+    "workflowRun": 52343144700,
+    "leanJob": 161891367541,
+    "demoJob": 161891368065,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6376,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.prefix_zero",
+      "EnergyLib.Storage.prefix_succ",
+      "EnergyLib.Storage.state_eq_prefix",
+      "EnergyLib.Storage.exists_feasible_iff",
+      "EnergyLib.Storage.prefixValues_nonempty",
+      "EnergyLib.Storage.prefix_mem_interval",
+      "EnergyLib.Storage.minPrefix_attained",
+      "EnergyLib.Storage.maxPrefix_attained",
+      "EnergyLib.Storage.fixed_initial_iff",
+      "EnergyLib.Storage.free_initial_iff",
+      "EnergyLib.Storage.requiredInitial_unique",
+      "EnergyLib.Storage.minimum_capacity_attained",
+      "EnergyLib.Storage.cyclic_iff",
+      "EnergyLib.Storage.example_feasible",
+      "EnergyLib.Storage.example_capacity_lower"
+    ]
+  }
+]

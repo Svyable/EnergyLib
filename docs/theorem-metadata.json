@@ -1,0 +1,63 @@
+{
+  "__license": "CC0-1.0",
+  "EnergyLib.Storage.prefix_zero": {
+    "family": "Balance",
+    "statement": "The cumulative stored-energy change before the first period is zero."
+  },
+  "EnergyLib.Storage.prefix_succ": {
+    "family": "Balance",
+    "statement": "The next cumulative change equals the previous change plus the prescribed period increment."
+  },
+  "EnergyLib.Storage.state_eq_prefix": {
+    "family": "Balance",
+    "statement": "Any feasible trajectory is uniquely forced to equal initial energy plus cumulative net change at each boundary."
+  },
+  "EnergyLib.Storage.exists_feasible_iff": {
+    "family": "Feasibility",
+    "statement": "A state trajectory exists exactly when every prescribed prefix fits the reserve and capacity."
+  },
+  "EnergyLib.Storage.prefixValues_nonempty": {
+    "family": "Extrema",
+    "statement": "The finite set of cumulative changes is nonempty because it includes the initial boundary."
+  },
+  "EnergyLib.Storage.prefix_mem_interval": {
+    "family": "Extrema",
+    "statement": "Every cumulative change is bounded by its finite minimum and maximum."
+  },
+  "EnergyLib.Storage.minPrefix_attained": {
+    "family": "Extrema",
+    "statement": "The minimum cumulative change is attained at an actual time boundary."
+  },
+  "EnergyLib.Storage.maxPrefix_attained": {
+    "family": "Extrema",
+    "statement": "The maximum cumulative change is attained at an actual time boundary."
+  },
+  "EnergyLib.Storage.fixed_initial_iff": {
+    "family": "Feasibility",
+    "statement": "Fixed-start feasibility is equivalent to two inequalities using the attained cumulative minimum and maximum."
+  },
+  "EnergyLib.Storage.free_initial_iff": {
+    "family": "Sharp sizing",
+    "statement": "A freely chosen initial state and feasible trajectory exist if and only if capacity is at least reserve + max P − min P."
+  },
+  "EnergyLib.Storage.requiredInitial_unique": {
+    "family": "Sharp sizing",
+    "statement": "At the minimum total capacity, initial energy must be exactly reserve − min P."
+  },
+  "EnergyLib.Storage.minimum_capacity_attained": {
+    "family": "Sharp sizing",
+    "statement": "The exact minimum total capacity and corresponding initial energy are simultaneously attainable."
+  },
+  "EnergyLib.Storage.cyclic_iff": {
+    "family": "Cyclic closure",
+    "statement": "A feasible schedule returns to its initial state if and only if its total net stored-energy change is zero."
+  },
+  "EnergyLib.Storage.example_feasible": {
+    "family": "Controls",
+    "statement": "The three increments (2, −5, 3) admit capacity 5 and initial energy 3 with zero reserve."
+  },
+  "EnergyLib.Storage.example_capacity_lower": {
+    "family": "Controls",
+    "statement": "No capacity below 5 serves that same schedule, even with freely chosen initial energy."
+  }
+}

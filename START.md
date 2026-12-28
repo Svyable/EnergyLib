@@ -6,7 +6,7 @@
    appropriate. Do not copy another project's source without verified permission.
 3. State the theorem, physical regime, limitations, units, and non-vacuity example.
 4. Run warning-fatal Lean, inspect named axiom dependencies, and independently replay the
-   proof with `leanchecker --fresh`. Keep source and CI receipts pinned to the exact commit.
+   proof with `leanchecker --fresh`. The repository's manual Lean workflow can run these checks. Keep source and CI receipts pinned to the exact commit and source-file Git blob; the generated Pages inventory distinguishes stale receipts and uncovered discoveries.
 5. Self-referee correctness, model fidelity, reuse, scope, and attribution. Independent
    review remains separate from a successful build.
 6. Open a focused PR only for a verified and useful contribution. Avoid claiming physical,

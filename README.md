@@ -35,14 +35,13 @@ lake env lean -DwarningAsError=true EnergyLib/Storage/PrefixCapacity.lean
 lake env leanchecker --fresh EnergyLib.Storage.PrefixCapacity
 ```
 
-The formal source uses Mathlib. CI reports warning-fatal build, named axiom dependencies,
-and fresh kernel replay independently. A planned or queued check is not a verified result.
+The formal source uses pinned Mathlib. [The exact initial proof receipt](https://github.com/Svyable/EnergyLib/actions/runs/52343144700/job/161891367541) records 15 standard-only named declarations, warning-fatal build, and independent fresh kernel replay. [Demo tests](https://github.com/Svyable/EnergyLib/actions/runs/52343144700/job/161891368065) are separately green. A source-only workflow runs the focused build when Lean or pins change; manual workflow dispatch also runs named audits and fresh replay. A skipped or queued check is not a verified result.
 No application or downstream library interoperability is claimed until the actual imports and
 client theorem pass verification.
 
 ## Explore
 
-The static `docs/index.html` demonstrates the exact integer prefix calculation. Its
+[The public site](https://svyable.github.io/EnergyLib/) is generated from authored `docs/` plus current Lean source and exact proof receipts. A content-bound receipt marks only the matching source blob as verified; new or edited declarations are discovered, not silently certified. The static instrument demonstrates the exact integer prefix calculation. Its
 visualization is illustrative and not a dispatch or device safety tool.
 
 ## Contributing

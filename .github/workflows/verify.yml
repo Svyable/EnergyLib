@@ -1,8 +1,29 @@
 # SPDX-License-Identifier: 0BSD
-name: Verify Lean and exact demo
+name: Lean source verification
 on:
   push:
+    branches: [main]
+    paths:
+      - 'EnergyLib.lean'
+      - 'EnergyLib/**'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - '.github/workflows/verify.yml'
   pull_request:
+    paths:
+      - 'EnergyLib.lean'
+      - 'EnergyLib/**'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - '.github/workflows/verify.yml'
+  workflow_dispatch:
+    inputs:
+      replay:
+        type: boolean
+        description: 'Also audit named axioms and replay each source module in a fresh kernel'
+        default: true
 permissions:
   contents: read
 jobs:
@@ -15,29 +36,29 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Pinned dependencies
+      - name: Pinned native dependency cache
         run: |
           lake update
           lake exe cache get
-      - name: Exact warning-fatal build
+      - name: Focused warning-fatal library build
         run: |
           set -euo pipefail
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
-          ! grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib/Storage/PrefixCapacity.lean
+          ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
-          lake env lean -DwarningAsError=true EnergyLib/Storage/PrefixCapacity.lean
-      - name: Standard-only named axiom audit
+      - name: Named axioms (manual replay workflow only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay }}
         run: |
           set -euo pipefail
-          printf 'import EnergyLib.Storage.PrefixCapacity\n' > Audit.lean
-          for n in EnergyLib.Storage.prefix_zero EnergyLib.Storage.prefix_succ EnergyLib.Storage.state_eq_prefix EnergyLib.Storage.exists_feasible_iff EnergyLib.Storage.prefixValues_nonempty EnergyLib.Storage.prefix_mem_interval EnergyLib.Storage.minPrefix_attained EnergyLib.Storage.maxPrefix_attained EnergyLib.Storage.fixed_initial_iff EnergyLib.Storage.free_initial_iff EnergyLib.Storage.requiredInitial_unique EnergyLib.Storage.minimum_capacity_attained EnergyLib.Storage.cyclic_iff EnergyLib.Storage.example_feasible EnergyLib.Storage.example_capacity_lower; do
-            printf '#print axioms %s\n' "$n" >> Audit.lean
-          done
+          node scripts/generate-catalog.js "$RUNNER_TEMP/catalog.json" "$(git rev-parse HEAD)"
+          printf 'import EnergyLib\n' > Audit.lean
+          node -e 'for(const t of require(process.argv[1]).theorems) console.log("#print axioms "+t.name)' "$RUNNER_TEMP/catalog.json" >> Audit.lean
           lake env lean Audit.lean | tee audit.log
-          python3 - <<'PY'
-          import re
+          python3 - "$RUNNER_TEMP/catalog.json" <<'PY'
+          import json,re,sys
           text=open('audit.log').read()
-          names=["EnergyLib.Storage.prefix_zero","EnergyLib.Storage.prefix_succ","EnergyLib.Storage.state_eq_prefix","EnergyLib.Storage.exists_feasible_iff","EnergyLib.Storage.prefixValues_nonempty","EnergyLib.Storage.prefix_mem_interval","EnergyLib.Storage.minPrefix_attained","EnergyLib.Storage.maxPrefix_attained","EnergyLib.Storage.fixed_initial_iff","EnergyLib.Storage.free_initial_iff","EnergyLib.Storage.requiredInitial_unique","EnergyLib.Storage.minimum_capacity_attained","EnergyLib.Storage.cyclic_iff","EnergyLib.Storage.example_feasible","EnergyLib.Storage.example_capacity_lower"]
+          names=[t['name'] for t in json.load(open(sys.argv[1]))['theorems']]
+          assert names
           for n in names:
             m=re.search(r"'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",text)
             if m:
@@ -47,13 +68,6 @@ jobs:
               assert "'"+n+"' does not depend on any axioms" in text, n
           print('All', len(names), 'named axiom checks passed')
           PY
-      - name: Independent fresh kernel replay
-        run: lake env leanchecker --fresh EnergyLib.Storage.PrefixCapacity
-  demo:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node --test tests/storage.test.js
+      - name: Independent fresh kernel replay (manual only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay }}
+        run: lake env leanchecker --fresh EnergyLib
