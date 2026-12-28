@@ -304,6 +304,12 @@ theorem spill_capacity_iff (n : ℕ) (reserve capacity : ℝ) (net : ℕ → ℝ
   · intro hc
     exact ⟨by linarith, by linarith⟩
 
+/-- The computed exact minimum is feasible, not only an infimum. -/
+theorem spill_minimum_capacity_attained (n : ℕ) (reserve : ℝ) (net : ℕ → ℝ) :
+    ∃ initial spill state, SpillFeasible n reserve (reserve + maxDrawdown net n)
+      initial net spill state :=
+  (spill_capacity_iff n reserve _ net).mpr le_rfl
+
 /-- Optional spill makes a monotonically charging schedule require no spare
 capacity, despite its generally positive full prefix range. -/
 theorem positive_schedule_zero_spare (n : ℕ) (reserve : ℝ) :
