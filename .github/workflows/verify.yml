@@ -2,7 +2,7 @@
 name: Lean source verification
 on:
   push:
-    branches: [main]
+    branches: [main, research/e065-renewable-recharge]
     paths:
       - 'EnergyLib.lean'
       - 'EnergyLib/**'
@@ -48,6 +48,13 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
+      - name: Recharge audit and independent replay
+        run: |
+          set -euo pipefail
+          echo 'import EnergyLib.Reliability.Recharge' > Audit.lean
+          awk '/^(theorem|def|structure) /{print "#print axioms EnergyLib.Recharge."$2}' EnergyLib/Reliability/Recharge.lean >> Audit.lean
+          lake env lean -DwarningAsError=true Audit.lean
+          lake env leanchecker -v --fresh EnergyLib.Reliability.Recharge
       - name: Seed catalog integrity and named definition axioms
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/seed-first-100' }}
         run: |
