@@ -31,5 +31,30 @@
       "EnergyLib.Storage.example_feasible",
       "EnergyLib.Storage.example_capacity_lower"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Contingency.lean",
+    "blobSha": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+    "proofCommit": "8aecb326d860a86f8eebe4ee33f3b389fcda314b",
+    "workflowRun": 52365736324,
+    "leanJob": 161968803767,
+    "status": "kernel-replay-passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.reserve_zero",
+      "EnergyLib.Foundations.Reliability.reserve_mono",
+      "EnergyLib.Foundations.Reliability.reserve_split",
+      "EnergyLib.Foundations.Reliability.reserve_covers_iff",
+      "EnergyLib.Foundations.Reliability.peakReserve_le_iff",
+      "EnergyLib.Foundations.Reliability.peakReserve_least",
+      "EnergyLib.Foundations.Reliability.peakReserve_stability",
+      "EnergyLib.Foundations.Reliability.reserve_example",
+      "EnergyLib.Foundations.Reliability.negative_loss_breaks_split"
+    ]
   }
 ]
