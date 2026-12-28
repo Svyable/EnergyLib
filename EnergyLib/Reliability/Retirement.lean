@@ -73,7 +73,9 @@ theorem retirement_optimum_iff :
 /-- The evening peak in the interactive example. -/
 theorem retirement_evening :
     IsGreatest {r | firmRetirementFeasible 100 r 106 18} 12 := by
-  have h : min (100 : ℝ) (100 + 18 - 106) = 12 := by norm_num
+  have h : min (100 : ℝ) (100 + 18 - 106) = 12 := by
+    rw [min_eq_right (by norm_num : (100 : ℝ) + 18 - 106 ≤ 100)]
+    norm_num
   rw [← h]
   exact retirement_greatest (by rw [h]; norm_num)
 
