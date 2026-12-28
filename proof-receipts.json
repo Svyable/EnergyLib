@@ -179,5 +179,35 @@
       "EnergyLib.Storage.Bids.quoted_spread_loss",
       "EnergyLib.Storage.Bids.zero_purchase"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Regional.lean",
+    "blobSha": "fab71f844343d5a60a6788e0cae7f47b1770b756",
+    "proofCommit": "03fa8033fd960121af47f26c9676c8963d1619cf",
+    "workflowRun": 52394943411,
+    "leanJob": 162068634325,
+    "demoJob": 162069218007,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6416,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Regional.local_valid",
+      "EnergyLib.Regional.works_iff",
+      "EnergyLib.Regional.stock_joint",
+      "EnergyLib.Regional.compact_choices",
+      "EnergyLib.Regional.best",
+      "EnergyLib.Regional.lower",
+      "EnergyLib.Regional.optimal_interval",
+      "EnergyLib.Regional.corridor_screen",
+      "EnergyLib.Regional.corridor_bound",
+      "EnergyLib.Regional.daylight_attained",
+      "EnergyLib.Regional.daylight_max",
+      "EnergyLib.Regional.early_failure"
+    ]
   }
 ]
