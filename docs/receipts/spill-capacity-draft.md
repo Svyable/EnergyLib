@@ -1,6 +1,6 @@
-# Chronological drawdown and optional spill — held draft
+# Chronological drawdown and optional spill — held verified source
 
-**Lean source staged, not yet compiled or kernel replayed.** The local cloud reconnected without its prior Lean toolchain/cache; no new broad hosted CI was triggered. This file is a proof outline and exact finite numerical check, not a proof receipt.
+**Locally verified exact Lean source.** Warning-fatal source builds, actual public umbrella check, all 20 named axiom audits and independent module kernel replay succeeded after the shared exact Mathlib cache became available. No hosted CI, upstream publication or merge was performed.
 
 ## Scope
 
@@ -24,6 +24,52 @@ For free opening, choose (I=C). Exact capacity is (R+\max_{0\le i\le j\le n}(p_i
 
 An independent exhaustive integer-state enumerator checked all 3,906 sequences of lengths 0 through 5 with increments in {−2,−1,0,1,2}, capacities 0 through 10, reserve 0 and each integer initial state. It enumerated every allowed integer spill and compared the reachable set to the fixed/free criteria, clipping, opening-offset formula and maximal-state property: 257,796 fixed-initial cases, 42,966 free-initial cases, 1,224,630 clipping/ledger controls and 983,106 nonempty reachable-set maxima checks passed. These are finite numerical controls, not a universal Lean proof.
 
-## Pending gate
+## Exact local verification
 
-Frozen base EnergyLib #2 `fb75282f4e6dfb4475e4a4faa1429d9eb987a134` (module-compatible PrefixCapacity). Before promotion, compile the new module and actual umbrella with warning-fatal Lean 4.36.0, audit named axioms, and replay the exact new module independently. No proof status is assigned until those checks pass. No external submission.
+Frozen base EnergyLib #2 `fb75282f4e6dfb4475e4a4faa1429d9eb987a134` (module-compatible PrefixCapacity). Lean 4.36.0, Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842, exact native migrated PrefixCapacity blob 2335cf1fb480e729c0425ddc72d1fe4774c08816. Shared official Mathlib cache verified by the cache owner; this check consumed it read-only. No external submission.
+
+Exact checked source commit: `df0bbd551bf1c1c53b35485655791c1872dc36b2`; source blob `302ecbcad2a6d445f8c76313676886bc2bf82e8a`; SHA256 `e1d7d9a476f7f1d9d37d7647b8e2d199991b71e8fca3ee2d0e88363bade6b1d5`. No source drift between checked local file and this commit. Both native PrefixCapacity and new SpillCapacity compiled from their checked source with `lean -DwarningAsError=true -o ...` at shared exact dependency pin. The unchanged Energy foundation children and public EnergyLib umbrella with new import also compiled warning-fatal exit 0. The following actual public importer check succeeded warning-fatal:
+
+```lean
+import EnergyLib
+
+open EnergyLib.Storage
+
+example : ∃ initial spill state,
+    SpillFeasible 3 0 2 initial spillExampleNet spill state :=
+  (spill_example_capacity 2).mpr le_rfl
+
+example : requiredCapacity 3 0 spillExampleNet = 4 :=
+  spill_example_no_spill_capacity
+
+example (n : ℕ) (R : ℝ) :
+    ∃ initial spill state, SpillFeasible n R R initial (fun _ => 1) spill state :=
+  positive_schedule_zero_spare n R
+```
+
+A separate module importer containing all 20 named #print axioms returned exit 0; every declaration uses precisely [propext, Classical.choice, Quot.sound]. Actual stdout:
+
+```
+'EnergyLib.Storage.prefix_le_runningHigh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.runningHigh_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.greedySpill_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spillState_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spillState_clip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_interval_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_fixed_initial_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_free_initial_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spillState_maximal_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spillState_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.maxDrawdown_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.maxDrawdown_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_capacity_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_minimum_capacity_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.positive_schedule_zero_spare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.positive_schedule_no_spill_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_example_drawdown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_example_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EnergyLib.Storage.spill_example_no_spill_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+The separately launched `leanchecker --verbose EnergyLib.Storage.SpillCapacity` printed `replaying EnergyLib.Storage.SpillCapacity` and returned exit 0. This independently rechecks this module in its imported kernel environment, not all dependency declarations or an external kernel. The full 20-name audit passed a standard-axiom allowlist. No sorry, admit, native_decide, unsafe, or custom axiom text in the new module. No additional CI was triggered. Keep the source branch held pending integration review.
