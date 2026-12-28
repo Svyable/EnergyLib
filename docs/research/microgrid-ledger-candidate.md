@@ -1,6 +1,6 @@
-# Microgrid energy ledger — held, unverified candidate
+# Microgrid energy ledger — unverified candidate
 
-**Status: UNVERIFIED.** The Lean toolchain and shared artifact cache are absent in the current executor. Compilation, named axiom audit and kernel replay have not been performed. This source must not be reported as a verified theorem, credited as an accepted external contribution, or merged until its exact source passes the appropriate checks. No hosted CI was started.
+**Status: UNVERIFIED.** The Lean toolchain and shared artifact cache are absent in the current executor. Compilation, named axiom audit and kernel replay have not been performed. This source must not be reported as a verified theorem, credited as an accepted external contribution, or merged until its exact source passes the appropriate checks. The ordinary draft PR workflow is configured to check the exact source, 17 named declarations and a fresh module replay; its result remains pending. No additional cold local toolchain restore.
 
 ## Source provenance
 
@@ -26,6 +26,6 @@ Two-interval control: opening 1 kWh, first interval 2 h with supply 5 kW, demand
 
 - Local independent exact rational arithmetic checked 1,458 one-period identities and nonnegative-loss cases, including the two-interval and idle-retention examples. This checks arithmetic of the specification only, not Lean proofs or empirical feasibility.
 - Lean draft has eight theorem statements and nine definitions; no passed proof count is asserted. Use `lake build EnergyLib`, `lake env lean -DwarningAsError=true tests/MicrogridLedgerAudit.lean` and `lake env leanchecker -v EnergyLib.Storage.MicrogridLedger` under the exact pinned Lean environment. Audit all 17 named declarations and reject any nonstandard axiom.
-- No task status, proof-receipt catalog, workflow or dependency changes; no external contact or upstream PR.
+- No task status, proof-receipt catalog, or dependency changes. One focused step in the existing native workflow checks the proposed port. No external contact or donor-repository PR.
 
 Original code 0BSD, documentation CC0. AI-assisted.
