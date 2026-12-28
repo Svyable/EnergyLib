@@ -56,5 +56,53 @@
       "EnergyLib.Foundations.Reliability.reserve_example",
       "EnergyLib.Foundations.Reliability.negative_loss_breaks_split"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Retirement.lean",
+    "blobSha": "d73015a22ef26eefb09279a60a50244906c802d6",
+    "proofCommit": "636eba4c4523443edde914213dd326f157a43c26",
+    "workflowRun": 52365053906,
+    "leanJob": 161966475045,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6402,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.retirement_iff",
+      "EnergyLib.Foundations.Reliability.retirement_exists_iff",
+      "EnergyLib.Foundations.Reliability.retirement_greatest",
+      "EnergyLib.Foundations.Reliability.retirement_deficit",
+      "EnergyLib.Foundations.Reliability.retirement_all_iff",
+      "EnergyLib.Foundations.Reliability.retirement_witness",
+      "EnergyLib.Foundations.Reliability.retirement_optimum_iff",
+      "EnergyLib.Foundations.Reliability.retirement_evening"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Outage.lean",
+    "blobSha": "f13c4e3d902e333ba4e9f4e3867cafed2bc22f8e",
+    "proofCommit": "c2e0a5e9eec70cd02e1242ab6be6189184acf9c0",
+    "workflowRun": 52379901077,
+    "leanJob": 162017446285,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6404,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Outage.trajectory_iff",
+      "EnergyLib.Outage.supports_iff",
+      "EnergyLib.Outage.energy_iff",
+      "EnergyLib.Outage.limit_iff",
+      "EnergyLib.Outage.maximum",
+      "EnergyLib.Outage.three_hours"
+    ]
   }
 ]

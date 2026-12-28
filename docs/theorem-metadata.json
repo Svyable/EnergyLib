@@ -60,6 +60,62 @@
     "family": "Controls",
     "statement": "No capacity below 5 serves that same schedule, even with freely chosen initial energy."
   },
+  "EnergyLib.Foundations.Reliability.retirement_iff": {
+    "family": "Reliability",
+    "statement": "A retirement is feasible exactly between zero and the smaller of fleet size and spare power."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_exists_iff": {
+    "family": "Reliability",
+    "statement": "A negative upper endpoint rules out even zero retirement."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_greatest": {
+    "family": "Reliability",
+    "statement": "A nonnegative upper endpoint is the greatest feasible retirement."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_deficit": {
+    "family": "Reliability",
+    "statement": "With 4 kW firm, 1 kW replacement and 6 kW demand, no retirement is feasible."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_all_iff": {
+    "family": "Reliability",
+    "statement": "The lowest spare power across a nonempty finite set of cases bounds a shared retirement, subject to fleet size."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_witness": {
+    "family": "Reliability",
+    "statement": "A single limiting scenario gives exactly the same feasible set as all scenarios together."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_optimum_iff": {
+    "family": "Reliability",
+    "statement": "When any common decision exists, the capped minimum spare power is the greatest feasible decision."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_evening": {
+    "family": "Reliability",
+    "statement": "With 100 kW firm, 18 kW replacement and 106 kW demand, the greatest feasible retirement is 12 kW."
+  },
+  "EnergyLib.Outage.trajectory_iff": {
+    "family": "Outage",
+    "statement": "For discharge alone, the initial capacity and total deliverable energy suffice to check every storage boundary."
+  },
+  "EnergyLib.Outage.supports_iff": {
+    "family": "Outage",
+    "statement": "Covering each interval’s shortfall minimizes discharge energy while maintaining adequacy."
+  },
+  "EnergyLib.Outage.energy_iff": {
+    "family": "Outage",
+    "statement": "A positive-part energy budget is equivalent to a bound for every nonempty subset of hours."
+  },
+  "EnergyLib.Outage.limit_iff": {
+    "family": "Outage",
+    "statement": "The feasible retirements form the interval from zero to the smallest fleet, power or energy bound. A negative bound means infeasibility."
+  },
+  "EnergyLib.Outage.maximum": {
+    "family": "Outage",
+    "statement": "The nonnegative minimum of the fleet, power and energy ceilings is attained."
+  },
+  "EnergyLib.Outage.three_hours": {
+    "family": "Outage",
+    "statement": "With 20 kWh deliverable and an 18 kW inverter, the three-hour example permits exactly 4 kW of firm retirement."
+  },
   "EnergyLib.Foundations.Reliability.reserve_zero": {
     "family": "Reliability",
     "statement": "Without a contingency the reserve is exactly the baseline power shortfall."
