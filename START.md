@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # Contributor start
 
-1. Check the roadmap and open issues for overlap, and ask about scope before large changes.
+1. Browse the [open community tasks](docs/tasks.json), check the roadmap and open issues for overlap, and ask about scope before large changes.
 2. Use the native Mathlib definitions and existing energy/economics/engineering APIs where
    appropriate. Do not copy another project's source without verified permission.
 3. State the theorem, physical regime, limitations, units, and non-vacuity example.

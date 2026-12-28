@@ -44,6 +44,10 @@ client theorem pass verification.
 [The public site](https://svyable.github.io/EnergyLib/) is generated from authored `docs/` plus current Lean source and exact proof receipts. A content-bound receipt marks only the matching source blob as verified; new or edited declarations are discovered, not silently certified. The static instrument demonstrates the exact integer prefix calculation. Its
 visualization is illustrative and not a dispatch or device safety tool.
 
+## Community foundations
+
+Ten thematic Lean modules contain 100 distinct model definitions, with a corresponding [100-task community catalog](https://svyable.github.io/EnergyLib/tasks/) and [machine-readable backlog](docs/tasks.json). Each task is an open proposal with explicit acceptance and dependencies, not a proved theorem. Existing proof receipts remain separate. Model quantities have stated unit conventions rather than an additional competing dimensional type system.
+
 ## Contributing
 
 Read [START.md](START.md) and [ROADMAP.md](ROADMAP.md). Prefer one reusable theorem with a

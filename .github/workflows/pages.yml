@@ -11,24 +11,37 @@ on:
       - 'scripts/generate-catalog.js'
       - 'tests/**'
       - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'EnergyLib/**'
+      - 'EnergyLib.lean'
+      - 'proof-receipts.json'
+      - 'scripts/generate-catalog.js'
+      - 'tests/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Cheap exact demo and receipt inventory tests
-        run: node --test tests/storage.test.js tests/catalog.test.js
+        run: node --test tests/*.test.js
       - name: Generate artifact from authored docs and current source
         run: |
           set -euo pipefail
@@ -36,12 +49,19 @@ jobs:
           cp -R docs/. _site/
           node scripts/generate-catalog.js _site/catalog.json "$(git rev-parse HEAD)"
       - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: _site
   deploy:
     runs-on: ubuntu-latest
     needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
