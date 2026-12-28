@@ -42,7 +42,9 @@ function buildCatalog(sources,receipts,meta,sourceCommit){
    const m=meta[d.name]||{};
    const receipt=receipts.find(r=>r.source===file&&r.blobSha===hash&&
        r.theoremNames.includes(d.name)&&r.status==='kernel-replay-passed');
-   const evidence=receipt?{proofCommit:receipt.proofCommit,workflowRun:receipt.workflowRun,
+   if(receipt?.workflowRepo && (receipt.workflowRepo!=='Svyable/matheconlib' ||
+      !/^[0-9a-f]{40}$/.test(receipt.workflowCommit||''))) throw Error('Invalid external replay provenance');
+   const evidence=receipt?{...(receipt.workflowRepo?{workflowRepo:receipt.workflowRepo,workflowCommit:receipt.workflowCommit}:{}),proofCommit:receipt.proofCommit,workflowRun:receipt.workflowRun,
        leanJob:receipt.leanJob,demoJob:receipt.demoJob,sourceBlob:hash}:null;
    const ref=evidence?evidence.proofCommit:sourceCommit;
    theorems.push({...d,source:file,sourceUrl:repo+'/blob/'+ref+'/'+file+'#L'+d.line,

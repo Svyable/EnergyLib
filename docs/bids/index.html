@@ -17,9 +17,20 @@
 <h2></h2><div class=row>Break-even buy <b></b></div><div class=row>Proposed margin <b></b></div>
 <div class=row>Best margin <b></b></div><div class=row>Foregone margin <b></b></div>
 <div class=track><div id=bar></div></div><span></span></output></article></section>
+<details id="audit" style="margin-top:24px;padding:20px;background:#fff;border-radius:16px">
+<summary style="font-size:19px;cursor:pointer">Audit two decisions · Did a price cut reduce purchases?</summary>
+<p>Compare two actual purchases independently of the cycle above. Both quantities must have been feasible on both dates, with the same revenue and costs apart from the purchase price.</p>
+<form onsubmit="return false" style="padding:0">
+<label>Old price · $/MWh<input value="4"></label><label>New price · $/MWh<input value="2"></label>
+<label>Old buy · MWh<input value="10"></label><label>New buy · MWh<input value="0"></label>
+</form>
+<p id="bound" role="status" style="background:#dff2d2;padding:16px;border-radius:8px;overflow-wrap:anywhere"></p>
+<p>Multiply the price cut by the drop in purchases. This gives a lower bound on combined foregone profit. At the default values, a fixed return of $3/MWh on the menu {0, 10} loses $10 each time. A change in capacity or sale terms can invalidate the comparison.</p>
+<a href="https://github.com/Svyable/matheconlib/pull/355">Inspect the comparison proof ↗</a></details>
 <footer><strong>Read the result</strong>
 <p>Green shows the fraction delivered, orange the fraction lost. Margin = purchased MWh × (sale price × charge efficiency × discharge efficiency − purchase price). A zero purchase always earns zero. At the threshold every feasible purchase ties.</p>
 <p>Enter up to two decimal places. Efficiencies must be 0–100%. Set the input cap from an independently feasible schedule. Assumes divisible energy, fixed prices, constant efficiencies and one complete cycle. Excludes fees, wear, network constraints and forecast risk. This browser calculation uses exact decimal arithmetic and has separate tests. Lean checks the mathematics only.</p>
+<p><a href="https://github.com/Svyable/matheconlib/actions/runs/52394770733/job/162068039582">Fresh replay · ten theorems</a></p>
 <details><summary>Read the Lean proof · EnergyLib · E098</summary><pre style="overflow:auto">-- SPDX-License-Identifier: 0BSD
 module
 
@@ -99,19 +110,34 @@ theorem zero_purchase :
 end EnergyLib.Storage.Bids
 </pre></details></footer>
 <script>
-const all=s=>[...document.querySelectorAll(s)],inputs=all('input'),out=document.querySelector('output')
+const all=s=>[...document.querySelectorAll(s)],inputs=all('section form input'),out=document.querySelector('output')
 function fmt(n,k=2){
  const t=(n<0n?-n:n).toString().padStart(k+1,'0')
  return (n<0n?'−':'')+t.slice(0,-k)+'.'+t.slice(-k).replace(/0+$/,'').padEnd(2,'0')
 }
-function update(){
- out.hidden=true;out.style.display='none'
- try{
- const [b,s,a,d,c,q]=inputs.map(i=>{
+function decimal(i){
  let v=i.value.trim()
  if(!/^-?\d{1,7}(\.\d{1,2})?$/.test(v))throw Error('Use 1–7 digits before the point and up to two decimals.')
  let [x,y='']=v.replace('-','').split('.')
- return BigInt(x+y.padEnd(2,'0'))*(v.startsWith('-')?-1n:1n)})
+ return BigInt(x+y.padEnd(2,'0'))*(v.startsWith('-')?-1n:1n)
+}
+const observations=all('#audit input')
+function compare(){
+ const result=document.querySelector('#bound')
+ try{
+  const [p,b,x,y]=observations.map(decimal)
+  if(x<0||y<0)throw Error('Use nonnegative purchases.')
+  if(p<=b)throw Error('Enter a lower new price to test a price cut.')
+  result.textContent=x<=y?'No reversal. This test cannot establish optimality.':
+   'At least $'+fmt((p-b)*(x-y),4)+' in combined foregone profit across the two decisions.'
+ }catch(e){result.textContent=e.message}
+}
+observations.forEach(i=>i.oninput=compare)
+compare()
+function update(){
+ out.hidden=true;out.style.display='none'
+ try{
+ const [b,s,a,d,c,q]=inputs.map(decimal)
  if(a<0||a>10000||d<0||d>10000)throw Error('Use efficiencies between 0 and 100%.')
  if(q<0||c<0||q>c)throw Error('Use 0 ≤ proposal ≤ input cap.')
  const limit=s*a*d,m=limit-b*100000000n,best=m>0?m*c:0n
