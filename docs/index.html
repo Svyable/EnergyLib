@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EnergyLib · Storage sizing</title>
+<meta name="description" content="Explore exact finite-period storage sizing in an ideal energy balance.">
+<style>
+:root{color-scheme:light;--ink:#112a39;--muted:#516b74;--line:#dce9e7;--blue:#15658a;--green:#0b865f;--bg:#f2f8f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.55}main{max-width:1020px;margin:auto;padding:1.4rem}
+header{background:linear-gradient(125deg,#0b3d5d,#147e78);color:white;padding:2.5rem 1.4rem 2.9rem}header>div{max-width:970px;margin:auto}header h1{font-size:clamp(2rem,6vw,3.3rem);margin:.25rem 0;letter-spacing:-.04em}header p{max-width:650px;color:#e0fffa}
+a{color:var(--blue)}.badge{display:inline-block;background:#d5f3e6;color:#075d45;border-radius:1rem;padding:.3rem .85rem;font-weight:650;font-size:.9rem}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1rem;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:1rem;padding:1.3rem;box-shadow:0 8px 24px #163c4520}.card h2{margin-top:0;font-size:1.35rem}.muted{color:var(--muted)}label{display:block;font-weight:650;margin:.8rem 0 .25rem}
+textarea,input{width:100%;border:1px solid #a8c4c4;border-radius:.6rem;padding:.7rem;font:inherit;color:var(--ink);background:#faffff}textarea{min-height:5rem;resize:vertical}button{border:0;background:var(--green);color:white;padding:.75rem 1rem;border-radius:.55rem;font-weight:bold;margin-top:1rem;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f4b942;outline-offset:3px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-top:1rem}.stat{border:1px solid var(--line);border-radius:.65rem;background:#f4fbfa;padding:.7rem;min-width:0}.stat strong{display:block;color:var(--green);font-size:clamp(1.3rem,4vw,2.1rem);overflow-wrap:anywhere}.stat span{font-size:.88rem;color:var(--muted)}
+#plot{width:100%;height:auto;display:block;background:#f7fbfa;border-radius:.6rem}.message{min-height:1.5em;color:#9c3527}.formula{background:#e6f4f2;border-radius:.6rem;padding:.8rem 1rem;overflow-wrap:anywhere;font-weight:650}.note{margin-top:1.2rem;padding:1rem;border-left:4px solid var(--blue);background:white}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:.35rem;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}footer{font-size:.9rem;color:var(--muted);padding:1rem 0}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.card{padding:1rem}main{padding:1rem}}
+</style></head>
+<body><header><div><span class="badge">Public-good mathematics</span><h1>EnergyLib</h1><p>Exact, inspectable mathematical foundations for energy decisions. Start with a small question: how much storage does a prescribed energy schedule require?</p></div></header>
+<main><div class="layout">
+<section class="card"><h2>Explore a storage schedule</h2><p class="muted">Enter signed stored-energy changes in integer energy units. Positive adds energy; negative withdraws energy. The first boundary is included.</p>
+<label for="net">Net change by period</label><textarea id="net" spellcheck="false">2, -5, 3</textarea><label for="reserve">Minimum reserve</label><input id="reserve" type="number" step="1" min="0" value="0"><button id="calc">Calculate exact minimum</button><p id="error" class="message" role="alert"></p>
+<div class="stats" aria-live="polite"><div class="stat"><span>Minimum total capacity</span><strong id="cap">5</strong></div><div class="stat"><span>Required initial energy</span><strong id="init">3</strong></div><div class="stat"><span>Net change after last period</span><strong id="netTotal">0</strong></div><div class="stat"><span>Cycle closes?</span><strong id="cyclic">Yes</strong></div></div>
+<p class="muted">Arithmetic uses exact integers. The plotted line is a visual aid, not a physical simulation.</p></section>
+<section class="card"><h2>Boundary energy trajectory</h2><svg id="plot" viewBox="0 0 420 220" role="img" aria-label="Battery energy at discrete period boundaries"></svg><p id="summary" aria-live="polite"></p><div style="max-height:260px;overflow:auto"><table><thead><tr><th>Boundary</th><th>Prefix</th><th>Energy</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div>
+<section class="card" style="margin-top:1rem"><h2>The exact theorem</h2><p>Let <var>P</var><sub>k</sub> be the cumulative net energy before boundary <var>k</var>. If initial energy is freely chosen, the least total capacity is</p><div class="formula">reserve + max<sub>k</sub> P<sub>k</sub> − min<sub>k</sub> P<sub>k</sub>.</div><p>The unique initial state at that capacity is reserve − min<sub>k</sub> P<sub>k</sub>. For fixed initial energy, check that every prefix-adjusted state stays between reserve and capacity. A cycle returns to its initial energy exactly when the total net change is zero.</p><p><a href="https://github.com/Svyable/EnergyLib">View the repository and its verification status.</a></p></section>
+<aside class="note"><strong>Scope.</strong> Prescribed net energy changes, ideal lossless storage, discrete boundaries, no charging/discharging limits, curtailment or grid purchase decision. This calculation is not a device-sizing recommendation or safety certificate. <a href="https://github.com/englib-community/Englib/blob/main/docs/kinds/storage.md">Englib</a> provides a complementary per-step certificate model with explicit efficiency and dispatch limits.</aside>
+<footer>EnergyLib · A reusable foundation for auditable energy mathematics. Original code: 0BSD. Original documentation/data: CC0-1.0. <a href="https://github.com/Svyable/EnergyLib/blob/main/LIBLICENSE.md">LibLicense covenant and legal grants.</a></footer></main>
+<script src="storage.js"></script><script>
+const $=id=>document.getElementById(id);
+function calc(){
+ try{
+ const {net,reserve}=EnergyStorage.parse($('net').value,$('reserve').value);
+ const result=EnergyStorage.solve(net,reserve);
+ const {prefixes:p,capacity:cap,initial:start,states:state,total}=result;
+ $('error').textContent='';$('cap').textContent=cap.toString();$('init').textContent=start.toString();$('netTotal').textContent=total.toString();$('cyclic').textContent=total===0n?'Yes':'No';
+ $('summary').textContent='Every boundary lies between reserve '+reserve+' and capacity '+cap+'.';
+ const x=i=>34+i*(368/(p.length-1));
+ const range=cap-reserve;const y=v=>range===0n?108:188-150*Number(v-reserve)/Number(range);
+ const ns='http://www.w3.org/2000/svg',svg=$('plot');svg.replaceChildren();
+ function el(tag,attrs){const a=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))a.setAttribute(k,v);svg.append(a);return a;}
+ for(const [v,label]of [[reserve,'Reserve'],[cap,'Capacity']]){
+   el('line',{x1:34,y1:y(v),x2:402,y2:y(v),stroke:'#a3c8c6','stroke-dasharray':'4 5'});
+   const t=el('text',{x:34,y:y(v)-7,fill:'#426c71','font-size':12});t.textContent=label;
+ }
+ el('polyline',{points:state.map((v,i)=>x(i)+','+y(v)).join(' '),fill:'none',stroke:'#15658a','stroke-width':3,'stroke-linejoin':'round'});
+ state.forEach((v,i)=>el('circle',{cx:x(i),cy:y(v),r:state.length>30?2:4,fill:'#0b865f'}));
+ const rows=$('rows');rows.replaceChildren();
+ state.forEach((v,i)=>{const tr=document.createElement('tr');for(const text of [i,p[i],v]){const td=document.createElement('td');td.textContent=String(text);tr.append(td)}rows.append(tr)});
+ }catch(e){$('error').textContent=e.message}
+}
+$('calc').addEventListener('click',calc);calc();
+</script></body></html>

@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: 0BSD
+name: Verify Lean and exact demo
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install exact Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pinned dependencies
+        run: |
+          lake update
+          lake exe cache get
+      - name: Exact warning-fatal build
+        run: |
+          set -euo pipefail
+          echo "EXACT_HEAD=$(git rev-parse HEAD)"
+          ! grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib/Storage/PrefixCapacity.lean
+          lake build EnergyLib
+          lake env lean -DwarningAsError=true EnergyLib/Storage/PrefixCapacity.lean
+      - name: Standard-only named axiom audit
+        run: |
+          set -euo pipefail
+          printf 'import EnergyLib.Storage.PrefixCapacity\n' > Audit.lean
+          for n in EnergyLib.Storage.prefix_zero EnergyLib.Storage.prefix_succ EnergyLib.Storage.state_eq_prefix EnergyLib.Storage.exists_feasible_iff EnergyLib.Storage.prefixValues_nonempty EnergyLib.Storage.prefix_mem_interval EnergyLib.Storage.minPrefix_attained EnergyLib.Storage.maxPrefix_attained EnergyLib.Storage.fixed_initial_iff EnergyLib.Storage.free_initial_iff EnergyLib.Storage.requiredInitial_unique EnergyLib.Storage.minimum_capacity_attained EnergyLib.Storage.cyclic_iff EnergyLib.Storage.example_feasible EnergyLib.Storage.example_capacity_lower; do
+            printf '#print axioms %s\n' "$n" >> Audit.lean
+          done
+          lake env lean Audit.lean | tee audit.log
+          python3 - <<'PY'
+          import re
+          text=open('audit.log').read()
+          names=["EnergyLib.Storage.prefix_zero","EnergyLib.Storage.prefix_succ","EnergyLib.Storage.state_eq_prefix","EnergyLib.Storage.exists_feasible_iff","EnergyLib.Storage.prefixValues_nonempty","EnergyLib.Storage.prefix_mem_interval","EnergyLib.Storage.minPrefix_attained","EnergyLib.Storage.maxPrefix_attained","EnergyLib.Storage.fixed_initial_iff","EnergyLib.Storage.free_initial_iff","EnergyLib.Storage.requiredInitial_unique","EnergyLib.Storage.minimum_capacity_attained","EnergyLib.Storage.cyclic_iff","EnergyLib.Storage.example_feasible","EnergyLib.Storage.example_capacity_lower"]
+          for n in names:
+            m=re.search(r"'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",text)
+            if m:
+              axioms={a.strip() for a in m.group(1).split(',') if a.strip()}
+              assert axioms <= {'propext','Classical.choice','Quot.sound'}, (n,axioms)
+            else:
+              assert "'"+n+"' does not depend on any axioms" in text, n
+          print('All', len(names), 'named axiom checks passed')
+          PY
+      - name: Independent fresh kernel replay
+        run: lake env leanchecker --fresh EnergyLib.Storage.PrefixCapacity
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/storage.test.js
