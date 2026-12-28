@@ -108,7 +108,7 @@ theorem prefix_balance (n : ℕ)
   induction n with
   | zero => simp
   | succ n ih =>
-    have hp := ih (fun i hi => hb i (Nat.lt.step hi)) (fun i hi => hs i (Nat.lt.step hi))
+    have hp := ih (fun i hi => hb i (Nat.lt_succ_of_lt hi)) (fun i hi => hs i (Nat.lt_succ_of_lt hi))
     have hstep := one_interval_balance (supply n) (discharge n) (imports n) (demand n)
       (charge n) (exports n) (hours n) (state n) (retain n) ηc ηd
       (hb n (Nat.lt_succ_self n))
