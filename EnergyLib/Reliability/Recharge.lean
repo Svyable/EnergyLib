@@ -161,7 +161,7 @@ theorem optimal (v : Valid p) (base : Feasible p n 0) :
     ∃ m, IsGreatest {r | Feasible p n r} m ∧
       ∀ r, Feasible p n r ↔ 0 ≤ r ∧ r ≤ m := by
   have closed : IsClosed {r | Test p n r} := by
-    simp only [Test, Set.setOf_and, Set.setOf_forall]
+    simp only [Test, Set.ofPred_and, Set.ofPred_forall]
     refine isClosed_Icc.inter (IsClosed.inter ?_ ?_)
     · refine isClosed_iInter fun i => isClosed_iInter fun _ =>
         isClosed_le ?_ continuous_const
