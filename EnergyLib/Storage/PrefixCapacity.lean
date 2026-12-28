@@ -65,6 +65,7 @@ theorem exists_feasible_iff (n : ℕ) (reserve capacity initial : ℝ) (net : �
     refine ⟨fun k => initial + cumEnergy net k, ?_, ?_, h⟩
     · simp
     · intro k _
+      change initial + cumEnergy net (k + 1) = initial + cumEnergy net k + net k
       rw [prefix_succ, add_assoc]
 
 /-- The cumulative sums form a finite nonempty set, including the initial zero. -/
