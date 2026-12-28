@@ -138,7 +138,7 @@ theorem stock_antitone (v : Valid p) (i : ℕ) : Antitone (fun r => stock p r i)
     have hd := v.discharge
     have ht := v.hours i
     have hr := v.retain i
-    gcongr <;> first | exact hm i | exact ih
+    gcongr <;> exact hm i
 
 theorem stock_continuous (p : Plan) (i : ℕ) : Continuous (fun r => stock p r i) := by
   induction i with
@@ -161,21 +161,73 @@ theorem optimal (v : Valid p) (base : Feasible p n 0) :
     ∃ m, IsGreatest {r | Feasible p n r} m ∧
       ∀ r, Feasible p n r ↔ 0 ≤ r ∧ r ≤ m := by
   have closed : IsClosed {r | Test p n r} := by
-    unfold Test
+    simp only [Test, Set.setOf_and, Set.setOf_forall]
     refine isClosed_Icc.inter (IsClosed.inter ?_ ?_)
-    · refine isClosed_setOf_forall fun i => isClosed_setOf_forall fun _ =>
+    · refine isClosed_iInter fun i => isClosed_iInter fun _ =>
         isClosed_le ?_ continuous_const
       unfold margin
       fun_prop
-    · exact isClosed_setOf_forall fun i => isClosed_setOf_forall fun _ =>
+    · exact isClosed_iInter fun i => isClosed_iInter fun _ =>
         isClosed_le continuous_const (stock_continuous p i)
   have compact : IsCompact {r | Test p n r} :=
-    isCompact_Icc.of_isClosed_subset closed (fun _ h => h.1)
+    (show IsCompact (Set.Icc (0 : ℝ) p.firm) from isCompact_Icc).of_isClosed_subset closed (fun _ h => h.1)
   obtain ⟨m, hm, upper⟩ := compact.exists_isGreatest ⟨0, (feasible_iff v).mp base⟩
   have witness := (feasible_iff v).mpr hm
   have bound (x : ℝ) (hx : Feasible p n x) : x ≤ m := upper ((feasible_iff v).mp hx)
   exact ⟨m, ⟨witness, fun x hx => bound x hx⟩, fun x =>
     ⟨fun hx => ⟨hx.1.1, bound x hx⟩, fun hx => feasible_lower v witness hx.1 hx.2⟩⟩
+
+/-- No earlier surplus can supply more than retained full capacity above reserve. -/
+theorem deficit_bound (v : Valid p) (hr : Feasible p n r) {i : ℕ} (hi : i < n)
+    (hd : margin p r i ≤ 0) :
+    drain p r i ≤ p.retain i * p.capacity - p.reserve := by
+  obtain ⟨_, _, x, a, d⟩ := hr
+  obtain ⟨_, ha, hx⟩ := d.2.1 i hi
+  have zero : gain p r i = 0 := by
+    unfold gain
+    rw [max_eq_left hd, min_eq_right v.input, zero_mul, mul_zero]
+  rw [zero] at ha
+  have lo := (d.2.2 (i+1) hi).1
+  have up := mul_le_mul_of_nonneg_left (d.2.2 i (Nat.le_of_lt hi)).2 (v.retain i)
+  unfold storageStep at hx
+  linarith
+
+/-- Two one-hour periods, 20 kW renewable then darkness. -/
+def sunset : Plan where
+  firm := 10
+  input := 16
+  output := 10
+  initial := 0
+  capacity := 10
+  reserve := 0
+  chargeEff := 3 / 4
+  dischargeEff := 3 / 4
+  demand i := if i = 0 then 10 else 14
+  renewable i := if i = 0 then 20 else 0
+  hours _ := 1
+  retain _ := 4 / 5
+
+theorem sunset_max : IsGreatest {r | Feasible sunset 2 r} 2 := by
+  have v : Valid sunset := by constructor <;> norm_num [sunset]
+  constructor
+  · apply (feasible_iff v).mpr
+    refine ⟨by norm_num [Set.mem_Icc, sunset], ?_, ?_⟩
+    · intro i hi
+      interval_cases i <;> norm_num [margin, sunset, max_def]
+    · intro i hi
+      interval_cases i <;> norm_num [stock, storageStep, gain, drain, margin, sunset,
+        min_def, max_def]
+  · intro r hr
+    have h : Feasible sunset 2 r := hr
+    have pos := h.1.1
+    have neg : margin sunset r 1 ≤ 0 := by
+      norm_num [margin, sunset]
+      linarith
+    have b := deficit_bound v h (i := 1) (by decide) neg
+    unfold drain at b
+    rw [max_eq_right (neg_nonneg.mpr neg)] at b
+    norm_num [margin, sunset] at b
+    linarith
 
 end
 end EnergyLib.Recharge
