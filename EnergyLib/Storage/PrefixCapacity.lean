@@ -25,16 +25,16 @@ open scoped BigOperators
 noncomputable section
 
 /-- Signed cumulative stored-energy change before period `k`. -/
-def prefix (net : ℕ → ℝ) (k : ℕ) : ℝ :=
+def cumEnergy (net : ℕ → ℝ) (k : ℕ) : ℝ :=
   ∑ i ∈ Finset.range k, net i
 
-@[simp] theorem prefix_zero (net : ℕ → ℝ) : prefix net 0 = 0 := by
-  simp [prefix]
+@[simp] theorem prefix_zero (net : ℕ → ℝ) : cumEnergy net 0 = 0 := by
+  simp [cumEnergy]
 
 /-- Every additional period adds exactly its prescribed net energy. -/
 theorem prefix_succ (net : ℕ → ℝ) (k : ℕ) :
-    prefix net (k + 1) = prefix net k + net k := by
-  simp [prefix, Finset.sum_range_succ]
+    cumEnergy net (k + 1) = cumEnergy net k + net k := by
+  simp [cumEnergy, Finset.sum_range_succ]
 
 /-- A feasible boundary-state trajectory for `n` prescribed increments. -/
 def Feasible (n : ℕ) (reserve capacity initial : ℝ) (net state : ℕ → ℝ) : Prop :=
@@ -45,7 +45,7 @@ def Feasible (n : ℕ) (reserve capacity initial : ℝ) (net state : ℕ → ℝ
 /-- Energy conservation forces a unique boundary state at every time on the horizon. -/
 theorem state_eq_prefix {n : ℕ} {reserve capacity initial : ℝ} {net state : ℕ → ℝ}
     (h : Feasible n reserve capacity initial net state) :
-    ∀ k ≤ n, state k = initial + prefix net k := by
+    ∀ k ≤ n, state k = initial + cumEnergy net k := by
   intro k
   induction k with
   | zero => intro _; simpa using h.1
@@ -53,23 +53,23 @@ theorem state_eq_prefix {n : ℕ} {reserve capacity initial : ℝ} {net state : 
     intro hk
     rw [h.2.1 k (by omega), ih (by omega), prefix_succ, add_assoc]
 
-/-- The prefix inequalities are necessary and sufficient for actual trajectory feasibility. -/
+/-- The cumEnergy inequalities are necessary and sufficient for actual trajectory feasibility. -/
 theorem exists_feasible_iff (n : ℕ) (reserve capacity initial : ℝ) (net : ℕ → ℝ) :
     (∃ state, Feasible n reserve capacity initial net state) ↔
-      ∀ k ≤ n, reserve ≤ initial + prefix net k ∧ initial + prefix net k ≤ capacity := by
+      ∀ k ≤ n, reserve ≤ initial + cumEnergy net k ∧ initial + cumEnergy net k ≤ capacity := by
   constructor
   · rintro ⟨state, h⟩ k hk
     rw [← state_eq_prefix h k hk]
     exact h.2.2 k hk
   · intro h
-    refine ⟨fun k => initial + prefix net k, ?_, ?_, h⟩
+    refine ⟨fun k => initial + cumEnergy net k, ?_, ?_, h⟩
     · simp
     · intro k _
       rw [prefix_succ, add_assoc]
 
 /-- The cumulative sums form a finite nonempty set, including the initial zero. -/
 def prefixValues (n : ℕ) (net : ℕ → ℝ) : Finset ℝ :=
-  (Finset.range (n + 1)).image (prefix net)
+  (Finset.range (n + 1)).image (cumEnergy net)
 
 theorem prefixValues_nonempty (n : ℕ) (net : ℕ → ℝ) :
     (prefixValues n net).Nonempty := by
@@ -87,21 +87,21 @@ def maxPrefix (n : ℕ) (net : ℕ → ℝ) : ℝ :=
 
 /-- Every cumulative change is between its attained extrema. -/
 theorem prefix_mem_interval {n k : ℕ} (net : ℕ → ℝ) (hk : k ≤ n) :
-    minPrefix n net ≤ prefix net k ∧ prefix net k ≤ maxPrefix n net := by
-  have h : prefix net k ∈ prefixValues n net :=
+    minPrefix n net ≤ cumEnergy net k ∧ cumEnergy net k ≤ maxPrefix n net := by
+  have h : cumEnergy net k ∈ prefixValues n net :=
     Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr (by omega), rfl⟩
   exact ⟨Finset.min'_le _ _ h, Finset.le_max' _ _ h⟩
 
 /-- The minimum cumulative change occurs at an actual time. -/
 theorem minPrefix_attained (n : ℕ) (net : ℕ → ℝ) :
-    ∃ k ≤ n, prefix net k = minPrefix n net := by
+    ∃ k ≤ n, cumEnergy net k = minPrefix n net := by
   obtain ⟨k, hk, he⟩ := Finset.mem_image.mp (Finset.min'_mem (prefixValues n net)
     (prefixValues_nonempty n net))
   exact ⟨k, by have := Finset.mem_range.mp hk; omega, he⟩
 
 /-- The maximum cumulative change occurs at an actual time. -/
 theorem maxPrefix_attained (n : ℕ) (net : ℕ → ℝ) :
-    ∃ k ≤ n, prefix net k = maxPrefix n net := by
+    ∃ k ≤ n, cumEnergy net k = maxPrefix n net := by
   obtain ⟨k, hk, he⟩ := Finset.mem_image.mp (Finset.max'_mem (prefixValues n net)
     (prefixValues_nonempty n net))
   exact ⟨k, by have := Finset.mem_range.mp hk; omega, he⟩
@@ -164,7 +164,7 @@ theorem minimum_capacity_attained (n : ℕ) (reserve : ℝ) (net : ℕ → ℝ) 
 /-- Returning to the initial state requires and is guaranteed by zero net total energy. -/
 theorem cyclic_iff {n : ℕ} {reserve capacity initial : ℝ} {net state : ℕ → ℝ}
     (h : Feasible n reserve capacity initial net state) :
-    state n = state 0 ↔ prefix net n = 0 := by
+    state n = state 0 ↔ cumEnergy net n = 0 := by
   rw [state_eq_prefix h n le_rfl, h.1]
   constructor <;> intro he <;> linarith
 
@@ -176,7 +176,7 @@ def exampleNet (k : ℕ) : ℝ :=
 theorem example_feasible : ∃ state, Feasible 3 0 5 3 exampleNet state := by
   apply (exists_feasible_iff 3 0 5 3 exampleNet).mpr
   intro k hk
-  interval_cases k <;> norm_num [prefix, exampleNet, Finset.sum_range_succ]
+  interval_cases k <;> norm_num [cumEnergy, exampleNet, Finset.sum_range_succ]
 
 /-- Capacity below five cannot serve this schedule, even if initial energy is freely chosen. -/
 theorem example_capacity_lower {C : ℝ} (h : ∃ initial state, Feasible 3 0 C initial exampleNet state) :
@@ -186,8 +186,8 @@ theorem example_capacity_lower {C : ℝ} (h : ∃ initial state, Feasible 3 0 C 
   have h2 := hs.2.2 2 (by omega)
   rw [state_eq_prefix hs 1 (by omega)] at h1
   rw [state_eq_prefix hs 2 (by omega)] at h2
-  have hp1 : prefix exampleNet 1 = 2 := by norm_num [prefix, exampleNet, Finset.sum_range_succ]
-  have hp2 : prefix exampleNet 2 = -3 := by norm_num [prefix, exampleNet, Finset.sum_range_succ]
+  have hp1 : cumEnergy exampleNet 1 = 2 := by norm_num [cumEnergy, exampleNet, Finset.sum_range_succ]
+  have hp2 : cumEnergy exampleNet 2 = -3 := by norm_num [cumEnergy, exampleNet, Finset.sum_range_succ]
   rw [hp1] at h1
   rw [hp2] at h2
   linarith only [h1.2, h2.1]
