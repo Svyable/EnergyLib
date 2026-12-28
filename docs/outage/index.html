@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- 0BSD code / CC0-1.0 text / Codex-assisted -->
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Outage desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f2e9;color:#123b35;font:16px/1.5 system-ui;margin:auto;max-width:950px;padding:4vw}
+header,nav,.pair,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}header,footer{border-block:1px solid #9bb8a9;padding:15px 0}
+header,small,label{font:600 13px/1.4 monospace}a{color:inherit}h1{font:normal clamp(38px,6vw,64px)/1.1 Georgia;margin:30px 0 12px;letter-spacing:-.04em}
+h2{font-size:20px}nav{justify-content:start}button,input{font:inherit;color:inherit;border:1px solid #97aca2;background:white;padding:8px;border-radius:7px;min-width:0}button{cursor:pointer;background:transparent;font-size:14px}button:hover{background:#d4efb3}input{width:100%;display:block;font:16px system-ui;margin-top:5px}button:disabled{opacity:.4}
+section{background:#0c3d36;color:white;border-radius:16px;padding:22px;margin:22px 0}
+strong{font-size:clamp(30px,5vw,50px);display:block;color:#b8f790;overflow-wrap:anywhere}section p{margin:5px 0}
+.grid,.row{display:grid;gap:12px;align-items:center;grid-template-columns:repeat(6,1fr)}
+.row{grid-template-columns:32px 1fr 1fr 1fr 1fr 34px;margin:10px 0;border-bottom:1px solid #c8d9cc;padding-bottom:10px}
+.row output{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}i{height:7px;display:block;background:#22816f;border-radius:5px;margin-top:4px}
+details{margin:22px 0}summary{cursor:pointer;font-weight:bold}footer{font-size:14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.row{gap:5px;font-size:13px;grid-template-columns:20px 1fr 1fr 1fr 1fr 24px}small,label{font-size:11px}input,button{padding:8px 2px}section{padding:15px}}
+</style>
+<header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / OUTAGE DESK</a><span>POWER × TIME</span></header>
+<h1>Will the battery last?</h1>
+<p>Find the most firm capacity you can retire while meeting every load in one outage. Change the demands, durations or battery below.</p>
+<nav><button id=demo>Three hours</button><button id=peak>Brief peak</button><button id=short>Energy deficit</button></nav>
+<section aria-live=polite><small id=tag></small><strong id=answer></strong><p id=why></p><p id=limits></p></section>
+<div class=grid id=fields></div>
+<div class=pair><h2>Outage schedule</h2><button id=add>+ Interval</button></div>
+<div class=row><small>ID</small><small>Load<br>kW</small><small>Time<br>h</small><small>Output<br>kW</small><small>End<br>kWh</small></div>
+<div id=rows></div>
+<p id=caption></p>
+<details open><summary>What sets the limit?</summary>
+<p>Each interval needs the positive part of load minus remaining firm power. The battery must cover that gap in kW. Multiply each gap by its hours and add. This total must fit within (start − reserve) × discharge efficiency.</p>
+<p>For each group of intervals, add deliverable energy to the energy margin of the original fleet in that group, then divide by its total hours. The smallest group limit, the power limit and fleet size together determine the answer. Ties show one witness.</p>
+<p>One discharge-only outage with constant load per row, free spill, fixed efficiency and no leakage, recharge, ramp or network constraints. Use net load after any guaranteed background generation. No equipment or safety certification. Enter up to 10 intervals, quantities 0–9999.99 with two decimal places, positive durations and whole efficiency percentages 1–100.</p>
+<p>Bounds are compared as integer fractions. The displayed decision rounds down to whole watts, and the schedule uses that decision. Charge readings round to three decimals. The Lean proof covers the real-valued model. The browser is tested separately.</p></details>
+<footer><a href="https://svyable.github.io/EnergyLib/tasks/#E065">E065 · Firm retirement</a><a href="https://svyable.github.io/lightcone/libs/field/#energy">Lightcone · Energy</a></footer>
+<script>
+const el=id=>document.getElementById(id),rows=el('rows'),fields=el('fields')
+for(const label of ['Firm kW','Power kW','Start kWh','Size kWh','Reserve kWh','Eff. %'])fields.insertAdjacentHTML('beforeend','<label>'+label+'<input inputmode=decimal></label>')
+const inputs=[...fields.querySelectorAll('input')]
+function add(d,t){
+ const a=document.createElement('div');a.className='row'
+ a.innerHTML='<span></span><input inputmode=decimal><input inputmode=decimal><output></output><output></output><button>×</button>'
+ const [,u,v,,,b]=a.children;u.value=d;v.value=t;b.onclick=()=>{a.remove();update()};rows.append(a)
+}
+function read(e){if(!/^\d{1,4}(\.\d{1,2})?$/.test(e.value))throw Error('Use up to four digits and two decimal places.');return BigInt(Math.round(100*Number(e.value)))}
+function solve(f,p,e,data){
+ let m=f,k='Fleet size'
+ data.forEach(([d],i)=>{if(f+p-d<m){m=f+p-d;k='Power in interval '+(i+1)}})
+ let a=m,b=1n
+ for(let mask=1;mask<1<<data.length;mask++){
+  let x=e,y=0n,ids=[]
+  data.forEach(([d,t],i)=>{if(mask&(1<<i)){x+=(f-d)*t;y+=t;ids.push(i+1)}})
+  if(x*b<a*y){a=x;b=y;k='Energy over '+(ids.length===1?'interval ':'intervals ')+ids.join(', ')}
+ }
+ return {a,b,k,m}
+}
+function update(){
+ const list=[...rows.children]
+ el('add').disabled=list.length>=10
+ list.forEach((a,i)=>{const [l,u,v,q,z,b]=a.children;l.textContent=i+1;b.disabled=list.length===1
+ ;[u,v,b].forEach((x,j)=>x.setAttribute('aria-label',['Load','Hours','Remove'][j]+' '+(i+1)))
+ q.textContent=z.textContent='—'})
+ el('caption').textContent=el('limits').textContent=''
+ try{
+ const [f,p,s,c,r,w]=inputs.map(read),eff=w/100n
+ if(w%100n||eff<1n||eff>100n||s>c||r>s)throw Error('Require reserve ≤ start ≤ size and whole efficiency from 1 to 100%.')
+ const data=list.map(a=>[read(a.children[1]),read(a.children[2])])
+ if(data.some(x=>!x[1]))throw Error('Every interval needs positive hours.')
+ const e=(s-r)*eff,{a,b,k,m}=solve(f,p,e,data)
+ el('limits').textContent='Power-only ceiling '+Number(m)/100+' kW · Deliverable '+Number(e)/10000+' kWh'
+ el('why').textContent=k+' sets the limit.'
+ el('tag').textContent=a<0n?'NO FEASIBLE RETIREMENT':'MAXIMUM AT WHOLE WATTS'
+ if(a<0n){el('answer').textContent='Short at zero retirement';return}
+ const retire=a*10n/b
+ el('answer').textContent=Number(retire)/1000+' kW'
+ let left=s*eff*10n
+ data.forEach(([d,t],i)=>{
+ const gap=(d-f)*10n+retire,q=gap>0n?gap:0n
+ left-=q*t
+ const z=Number(left)/Number(eff)/1000
+ list[i].children[3].textContent=Number(q)/1000
+ list[i].children[4].innerHTML=z.toFixed(3)+'<i style="width:'+(c?10000*z/Number(c):0)+'%"></i>'
+ })
+ el('caption').textContent='Keep '+Number(f*10n-retire)/1000+' kW firm. Bars show stored energy as a share of battery size. One more watt of retirement fails.'
+ }catch(err){el('tag').textContent='CHECK INPUTS';el('answer').textContent='—';el('why').textContent=err.message}
+}
+function preset(values,data){inputs.forEach((e,i)=>e.value=values[i]);rows.replaceChildren();data.forEach(x=>add(...x));update()}
+el('demo').onclick=()=>preset([100,18,30,40,5,80],[[106,1],[101,2]])
+el('peak').onclick=()=>preset([100,18,30,40,5,80],[[106,.25],[80,4]])
+el('short').onclick=()=>preset([100,18,30,40,5,80],[[106,4]])
+el('add').onclick=()=>{add(100,1);update()}
+document.oninput=update;el('demo').click()
+</script></html>

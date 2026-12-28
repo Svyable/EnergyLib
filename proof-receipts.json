@@ -56,5 +56,28 @@
       "EnergyLib.Foundations.Reliability.retirement_optimum_iff",
       "EnergyLib.Foundations.Reliability.retirement_evening"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Outage.lean",
+    "blobSha": "f13c4e3d902e333ba4e9f4e3867cafed2bc22f8e",
+    "proofCommit": "c2e0a5e9eec70cd02e1242ab6be6189184acf9c0",
+    "workflowRun": 52379901077,
+    "leanJob": 162017446285,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6404,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Outage.trajectory_iff",
+      "EnergyLib.Outage.supports_iff",
+      "EnergyLib.Outage.energy_iff",
+      "EnergyLib.Outage.limit_iff",
+      "EnergyLib.Outage.maximum",
+      "EnergyLib.Outage.three_hours"
+    ]
   }
 ]

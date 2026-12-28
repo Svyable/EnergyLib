@@ -91,5 +91,29 @@
   "EnergyLib.Foundations.Reliability.retirement_evening": {
     "family": "Reliability",
     "statement": "With 100 kW firm, 18 kW replacement and 106 kW demand, the greatest feasible retirement is 12 kW."
+  },
+  "EnergyLib.Outage.trajectory_iff": {
+    "family": "Outage",
+    "statement": "For discharge alone, the initial capacity and total deliverable energy suffice to check every storage boundary."
+  },
+  "EnergyLib.Outage.supports_iff": {
+    "family": "Outage",
+    "statement": "Covering each interval’s shortfall minimizes discharge energy while maintaining adequacy."
+  },
+  "EnergyLib.Outage.energy_iff": {
+    "family": "Outage",
+    "statement": "A positive-part energy budget is equivalent to a bound for every nonempty subset of hours."
+  },
+  "EnergyLib.Outage.limit_iff": {
+    "family": "Outage",
+    "statement": "The feasible retirements form the interval from zero to the smallest fleet, power or energy bound. A negative bound means infeasibility."
+  },
+  "EnergyLib.Outage.maximum": {
+    "family": "Outage",
+    "statement": "The nonnegative minimum of the fleet, power and energy ceilings is attained."
+  },
+  "EnergyLib.Outage.three_hours": {
+    "family": "Outage",
+    "statement": "With 20 kWh deliverable and an 18 kW inverter, the three-hour example permits exactly 4 kW of firm retirement."
   }
 }
