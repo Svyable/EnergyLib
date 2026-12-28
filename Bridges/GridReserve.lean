@@ -28,7 +28,7 @@ theorem incoming_eq (L : Fin n → Fin n → ℝ) (S : Finset (Fin n)) :
 
 theorem residual_iff (d x : Fin n → ℝ) (f : Fin n → Fin n → ℝ) (i : Fin n) :
     residual (d - x) f i ≤ 0 ↔ d i + netInjection n f i ≤ x i := by
-  simp only [residual, Pi.sub_apply, netInjection, Finset.sum_sub_distrib]
+  simp only [MathEconLib.Examples.AidEntry.residual, Pi.sub_apply, netInjection, Finset.sum_sub_distrib]
   constructor <;> intro h <;> linarith
 
 variable (d : Fin m → Fin n → ℝ) (L : Fin m → Fin n → Fin n → ℝ)
