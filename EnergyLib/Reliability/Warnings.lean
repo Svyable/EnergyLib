@@ -38,7 +38,7 @@ def Safe (z : Choice n m) : Prop := Works g T z ∧ Causal g T lead z
 def Optimum (b : ℝ) : Prop :=
   IsGreatest {x | ∃ z, Safe g T lead z ∧ total z = x} b
 
-theorem prefix {k t : ℕ} {s u : Fin m} (e : Same g T lead t s u) (hk : k ≤ t) :
+theorem history_prefix {k t : ℕ} {s u : Fin m} (e : Same g T lead t s u) (hk : k ≤ t) :
     Same g T lead k s u := by
   refine ⟨fun j hj h => e.1 j hj (by omega), fun i => ?_⟩
   obtain ⟨a,b,c,d,f,l,x,y,w⟩ := e.2 i
@@ -59,7 +59,7 @@ theorem dispatch_agrees {z : Choice n m} (hz : Safe g T lead z)
       gain (localPlan g z.2 s i) (z.1 i) k = gain (localPlan g z.2 u i) (z.1 i) k ∧
       drain (localPlan g z.2 s i) (z.1 i) k = drain (localPlan g z.2 u i) (z.1 i) k := by
     obtain ⟨load,gen,time,_⟩ := w k hk
-    have flow := hz.2 k (lt_of_le_of_lt hk ht) s u (prefix g T lead e hk)
+    have flow := hz.2 k (lt_of_le_of_lt hk ht) s u (history_prefix g T lead e hk)
     simp only [gain, drain, margin, localPlan, a, b, x, y, flow, load, gen, time, and_self]
   have eq (k : ℕ) (hk : k ≤ t) :
       stock (localPlan g z.2 s i) (z.1 i) k = stock (localPlan g z.2 u i) (z.1 i) k := by
@@ -150,6 +150,143 @@ theorem fee_iff {early : ℕ} {a b : ℝ} (ha : Optimum g T lead a) (hb : Optimu
     rw [ev]
     have up : total w ≤ a := ha.2 ⟨w,hw,rfl⟩
     linarith [mul_le_mul_of_nonneg_left up hp]
+
+/-- Two identical towns (0 and 1) depend on a solar hub (2). -/
+def town (i : Fin 3) : Plan where
+  firm := if i = 2 then 0 else 2
+  input := if i = 2 then 0 else 4
+  output := if i = 2 then 0 else 4
+  initial := 0
+  capacity := if i = 2 then 0 else 4
+  reserve := 0
+  chargeEff := 1
+  dischargeEff := 1
+  demand t := if i = 2 then 0 else if t = 0 then 2 else 4
+  renewable t := if i = 2 then (if t = 0 then 8 else 4) else 0
+  hours _ := 1
+  retain _ := 1
+
+/-- In path s the line to town s fails at the start of the second hour. -/
+def fork : Grid 3 2 where
+  firm i := if i = 2 then 0 else 2
+  line s t i j := if i = 2 ∧ j ≠ 2 then
+      (if t = 0 then 6 else if j.val = s.val then 0 else 4) else 0
+  plan _ := town
+  valid := by
+    intro _ i
+    fin_cases i <;> constructor <;> norm_num [town]
+  same := by intro _ _; rfl
+
+def policy (warn : Bool) : Choice 3 2 :=
+  (fun i => if i = 2 then 0 else if warn then 2 else 1,
+   fun s t i j => if i = 2 ∧ j ≠ 2 then
+     (if t = 0 then (if warn then (if j.val = s.val then 6 else 2) else 4)
+      else if j.val = s.val then 0 else if warn then 4 else 3) else 0)
+
+set_option maxHeartbeats 5000000 in
+theorem policy_works (w : Bool) : Works fork 2 (policy w) := by
+  apply (works_iff ..).mpr
+  refine ⟨⟨⟨fun i => ?_, fun s t i j => ?_⟩, ⟨fun i => ?_, fun s t i j => ?_⟩⟩, ?_⟩
+  · change (0 : ℝ) ≤ (policy w).1 i
+    cases w <;> fin_cases i <;> norm_num [policy]
+  · change (0 : ℝ) ≤ (policy w).2 s t i j
+    simp only [policy]
+    split_ifs <;> norm_num
+  · change (policy w).1 i ≤ fork.firm i
+    cases w <;> fin_cases i <;> norm_num [fork, policy]
+  · change (policy w).2 s t i j ≤ fork.line s t i j
+    simp only [fork, policy]
+    split_ifs <;> norm_num
+  · intro s i
+    refine ⟨?_, ?_, ?_⟩
+    · cases w <;> fin_cases i <;> norm_num [Set.mem_Icc, localPlan, fork, town, policy]
+    · intro t ht
+      cases w <;> fin_cases s <;> fin_cases i <;> interval_cases t <;>
+        norm_num [margin, localPlan, fork, town, policy, netInjection, Fin.sum_univ_succ, max_def]
+    · intro t ht
+      cases w <;> fin_cases s <;> fin_cases i <;> interval_cases t <;>
+        norm_num [stock, storageStep, gain, drain, margin, localPlan, fork, town, policy,
+          netInjection, Fin.sum_univ_succ, min_def, max_def]
+
+theorem policy_safe (w : Bool) : Safe fork 2 (if w then 1 else 0) (policy w) := by
+  refine ⟨policy_works w, fun t ht s u same => ?_⟩
+  by_cases h : 1 ≤ t + (if w then 1 else 0)
+  · have eq := congrFun (congrFun (same.1 1 (by decide) h) 2) 0
+    have su : s = u := by
+      fin_cases s <;> fin_cases u <;> norm_num [fork] at eq ⊢
+    rw [su]
+  · cases w
+    · have : t = 0 := by simp at h; omega
+      simp [this, policy]
+    · simp at h
+
+/-- Conservation over both hours for a town with unit efficiencies. -/
+theorem town_energy {p : Plan} {r : ℝ} (h : Feasible p 2 r)
+    (start : p.initial = 0) (res : p.reserve = 0)
+    (hc : p.chargeEff = 1) (hd : p.dischargeEff = 1)
+    (hr : ∀ i, p.retain i = 1) (hh : ∀ i, p.hours i = 1) :
+    0 ≤ margin p r 0 + margin p r 1 := by
+  obtain ⟨_,_,x,a,d⟩ := h
+  have step (i : ℕ) (hi : i < 2) : x (i+1) ≤ x i + margin p r i := by
+    obtain ⟨_,ha,hx⟩ := d.2.1 i hi
+    rw [hx]
+    simp only [storageStep, gain, drain, hr, hh, hc, hd, one_mul, mul_one, div_one] at ha ⊢
+    have up := ha.trans (min_le_right _ _)
+    rcases le_total 0 (margin p r i) with hm | hm
+    · rw [max_eq_right hm] at up
+      linarith [le_max_left (0 : ℝ) (-margin p r i)]
+    · rw [max_eq_left hm] at up
+      linarith [le_max_right (0 : ℝ) (-margin p r i)]
+  have endLo := (d.2.2 2 le_rfl).1
+  linarith [d.1, step 0 (by decide), step 1 (by decide)]
+
+/-- The isolated town must have received its full two-hour gap before failure. -/
+theorem preposition {z : Choice 3 2} (h : Works fork 2 z) (s : Fin 2) (i : Fin 3)
+    (hi : i ≠ 2) (his : i.val = s.val) : 2 + 2 * z.1 i ≤ z.2 s 0 2 i := by
+  have energy := town_energy (h.2 s i) rfl rfl rfl rfl (fun _ => rfl) (fun _ => rfl)
+  have lo (t : ℕ) (j k : Fin 3) : 0 ≤ z.2 s t j k := h.1.1.2 s t j k
+  have no (t : ℕ) (j : Fin 3) (hj : j ≠ 2) : z.2 s t j i ≤ 0 := by
+    have bound := h.1.2.2 s t j i
+    simpa [fork,hj] using bound
+  have broken : z.2 s 1 2 i ≤ 0 := by
+    have bound := h.1.2.2 s 1 2 i
+    simpa [fork,hi,his] using bound
+  norm_num [margin, localPlan, fork, town, hi, netInjection, Fin.sum_univ_succ] at energy
+  linarith [no 0 0 (by decide), no 0 1 (by decide), no 1 0 (by decide), no 1 1 (by decide),
+    lo 0 i 0, lo 0 i 1, lo 0 i 2, lo 1 i 0, lo 1 i 1, lo 1 i 2]
+
+theorem no_warning : Optimum fork 2 0 2 := by
+  constructor
+  · exact ⟨_,policy_safe false,by norm_num [total, policy, Fin.sum_univ_succ]⟩
+  · rintro _ ⟨z,h,rfl⟩
+    have same : Same fork 2 0 0 0 1 := by
+      constructor
+      · intro k _ hk
+        have : k = 0 := by omega
+        simp [this, fork]
+      · intro i
+        simp [Observed, fork]
+    have common := h.2 0 (by decide) 0 1 same
+    have west := preposition h.1 0 0 (by decide) rfl
+    have east := preposition h.1 1 1 (by decide) rfl
+    rw [← common] at east
+    have budget := ((h.1.2 0 2).2.1 0 (by decide)).2.2
+    have bound (j : Fin 3) : z.2 0 0 j 2 ≤ 0 := by
+      have b := h.1.1.2.2 0 0 j 2
+      simpa [fork] using b
+    have hub : z.1 2 ≤ 0 := h.1.1.2.1 2
+    have nonneg : 0 ≤ z.1 2 := h.1.1.1.1 2
+    norm_num [localPlan, fork, town, netInjection, Fin.sum_univ_succ] at budget
+    rw [total]
+    norm_num [Fin.sum_univ_succ]
+    linarith [bound 0, bound 1]
+
+theorem one_warning : Optimum fork 2 1 4 := by
+  constructor
+  · exact ⟨_,policy_safe true,by norm_num [total, policy, Fin.sum_univ_succ]⟩
+  · rintro _ ⟨z,h,rfl⟩
+    have up := Finset.sum_le_sum (s := Finset.univ) (fun i _ => h.1.1.2.1 i)
+    exact up.trans (by norm_num [fork, Fin.sum_univ_succ])
 
 end
 end EnergyLib.Warnings
