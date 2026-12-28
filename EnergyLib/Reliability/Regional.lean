@@ -59,8 +59,8 @@ theorem stock_joint (s : Fin m) (i : Fin n) (t : ℕ) :
   induction t with
   | zero => exact continuous_const
   | succ t ih =>
-    simp only [stock, storageStep, gain, drain, margin, localPlan, netInjection]
-    simp only [localPlan] at ih
+    simp only [stock, EnergyLib.Foundations.StorageOperations.storageStep, gain, drain, margin, localPlan, netInjection]
+    simp only [localPlan, netInjection] at ih
     fun_prop
 
 theorem compact_choices : IsCompact {z | Works g T z} := by
@@ -152,6 +152,72 @@ theorem corridor_bound [NeZero m] (a : Grid 2 m) {z : Choice 2 m}
       ⟨_, _, corridor_screen T a h ht, rfl⟩
   rw [total, Fin.sum_univ_two]
   linarith
+
+/-- Two-zone adaptation of the E065 sunset path. Only the east has storage. -/
+def sites (i : Fin 2) : Plan :=
+  if i = 0 then
+    { sunset with input := 0, output := 0, capacity := 0,
+      demand := fun t => if t = 0 then 10 else 8 }
+  else
+    { sunset with renewable := fun _ => 0, output := 6 }
+
+def daylight (k : ℝ) : Grid 2 1 where
+  firm := fun _ => 10
+  line := fun _ t i j => if t = 0 ∧ i = 0 ∧ j = 1 then k else 0
+  plan := fun _ => sites
+  valid := by
+    intro _ i
+    fin_cases i <;> constructor <;> norm_num [sites, sunset]
+  same := by
+    intro _ i
+    fin_cases i <;> norm_num [sites, sunset]
+
+set_option maxHeartbeats 800000 in
+theorem daylight_attained :
+    Works (daylight 18) 2 ((fun _ => 2), (daylight 18).line) := by
+  apply (works_iff ..).mpr
+  refine ⟨⟨⟨fun i => ?_, fun s t i j => ?_⟩, ⟨fun i => ?_, le_rfl⟩⟩, ?_⟩
+  · change (0 : ℝ) ≤ 2
+    norm_num
+  · change (0 : ℝ) ≤ if t = 0 ∧ i = 0 ∧ j = 1 then 18 else 0
+    split <;> norm_num
+  · change (2 : ℝ) ≤ 10
+    norm_num
+  · intro s i
+    refine ⟨?_, ?_, ?_⟩
+    · fin_cases i <;> norm_num [Set.mem_Icc, localPlan, daylight, sites, sunset]
+    · intro t ht
+      fin_cases i <;> interval_cases t <;>
+        norm_num [margin, localPlan, daylight, sites, sunset, netInjection, Fin.sum_univ_two,
+          max_def]
+    · intro t ht
+      fin_cases i <;> interval_cases t <;>
+        norm_num [stock, EnergyLib.Foundations.StorageOperations.storageStep, gain, drain,
+          margin, localPlan, daylight, sites, sunset, netInjection, Fin.sum_univ_two,
+          min_def, max_def]
+
+theorem daylight_max : IsGreatest {b | ∃ z, Works (daylight 18) 2 z ∧ total z = b} 4 := by
+  constructor
+  · exact ⟨_, daylight_attained, by norm_num [total, Fin.sum_univ_two]⟩
+  · rintro _ ⟨z, hz, rfl⟩
+    obtain ⟨f, _, l, r⟩ := (corridor_screen 2 _ hz (t := 1) (by decide)).2.2 0
+    norm_num [residual, daylight, sites, sunset] at l r
+    rw [total, Fin.sum_univ_two]
+    linarith
+
+/-- Losing the charging hour too destroys baseline feasibility. -/
+theorem early_failure : ¬ ∃ z, Works (daylight 0) 2 z := by
+  rintro ⟨z, hz⟩
+  have cap : (daylight 0).line = 0 := by
+    funext s t i j
+    simp [daylight]
+  have zero : z.2 = 0 := le_antisymm (hz.1.2.2.trans cap.le) hz.1.1.2
+  have h := lower _ _ hz 0 le_rfl hz.1.1.1
+  rw [zero] at h
+  have bad := (((works_iff ..).mp h).2 0 1).2.2 2 le_rfl
+  norm_num [stock, EnergyLib.Foundations.StorageOperations.storageStep, gain, drain,
+    margin, localPlan, daylight, sites, sunset, netInjection, Fin.sum_univ_two,
+    min_def, max_def] at bad
 
 end
 end EnergyLib.Regional
