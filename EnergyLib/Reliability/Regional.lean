@@ -156,8 +156,7 @@ theorem corridor_bound [NeZero m] (a : Grid 2 m) {z : Choice 2 m}
 /-- Two-zone adaptation of the E065 sunset path. Only the east has storage. -/
 def sites (i : Fin 2) : Plan :=
   if i = 0 then
-    { sunset with input := 0, output := 0, capacity := 0,
-      demand := fun t => if t = 0 then 10 else 8 }
+    { sunset with input := 0, output := 0, capacity := 0, demand := fun t => if t = 0 then 10 else 8 }
   else
     { sunset with renewable := fun _ => 0, output := 6 }
 
