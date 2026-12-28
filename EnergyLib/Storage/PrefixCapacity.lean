@@ -1,8 +1,10 @@
 -- SPDX-License-Identifier: 0BSD
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # Exact capacity sizing for a prescribed finite ideal storage schedule
@@ -17,6 +19,8 @@ The result is a mathematical sizing certificate, not a physical safety assessmen
 replacement for Englib's per-step storage certificate. Net increments can be supplied by
 a separately verified dispatch model.
 -/
+
+@[expose] public section
 
 namespace EnergyLib.Storage
 
