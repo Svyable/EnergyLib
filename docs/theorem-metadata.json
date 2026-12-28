@@ -60,6 +60,62 @@
     "family": "Controls",
     "statement": "No capacity below 5 serves that same schedule, even with freely chosen initial energy."
   },
+  "EnergyLib.Foundations.Reliability.retirement_iff": {
+    "family": "Reliability",
+    "statement": "A retirement is feasible exactly between zero and the smaller of fleet size and spare power."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_exists_iff": {
+    "family": "Reliability",
+    "statement": "A negative upper endpoint rules out even zero retirement."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_greatest": {
+    "family": "Reliability",
+    "statement": "A nonnegative upper endpoint is the greatest feasible retirement."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_deficit": {
+    "family": "Reliability",
+    "statement": "With 4 kW firm, 1 kW replacement and 6 kW demand, no retirement is feasible."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_all_iff": {
+    "family": "Reliability",
+    "statement": "The lowest spare power across a nonempty finite set of cases bounds a shared retirement, subject to fleet size."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_witness": {
+    "family": "Reliability",
+    "statement": "A single limiting scenario gives exactly the same feasible set as all scenarios together."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_optimum_iff": {
+    "family": "Reliability",
+    "statement": "When any common decision exists, the capped minimum spare power is the greatest feasible decision."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_evening": {
+    "family": "Reliability",
+    "statement": "With 100 kW firm, 18 kW replacement and 106 kW demand, the greatest feasible retirement is 12 kW."
+  },
+  "EnergyLib.Outage.trajectory_iff": {
+    "family": "Outage",
+    "statement": "For discharge alone, the initial capacity and total deliverable energy suffice to check every storage boundary."
+  },
+  "EnergyLib.Outage.supports_iff": {
+    "family": "Outage",
+    "statement": "Covering each interval’s shortfall minimizes discharge energy while maintaining adequacy."
+  },
+  "EnergyLib.Outage.energy_iff": {
+    "family": "Outage",
+    "statement": "A positive-part energy budget is equivalent to a bound for every nonempty subset of hours."
+  },
+  "EnergyLib.Outage.limit_iff": {
+    "family": "Outage",
+    "statement": "The feasible retirements form the interval from zero to the smallest fleet, power or energy bound. A negative bound means infeasibility."
+  },
+  "EnergyLib.Outage.maximum": {
+    "family": "Outage",
+    "statement": "The nonnegative minimum of the fleet, power and energy ceilings is attained."
+  },
+  "EnergyLib.Outage.three_hours": {
+    "family": "Outage",
+    "statement": "With 20 kWh deliverable and an 18 kW inverter, the three-hour example permits exactly 4 kW of firm retirement."
+  },
   "EnergyLib.Foundations.Reliability.reserve_zero": {
     "family": "Reliability",
     "statement": "Without a contingency the reserve is exactly the baseline power shortfall."
@@ -119,5 +175,69 @@
   "EnergyLib.Foundations.Reliability.stranded_surplus": {
     "family": "Reliability",
     "statement": "With a balanced aggregate and only 5 kW of line capacity, a 20 kW eastern deficit requires 15 kW locally."
+  },
+  "EnergyLib.Recharge.dominates": {
+    "family": "Recharge",
+    "statement": "Taking all usable surplus up to capacity gives at least as much stored energy at every boundary as any feasible dispatch."
+  },
+  "EnergyLib.Recharge.realize": {
+    "family": "Recharge",
+    "statement": "The clipped state trajectory can be realized by an explicit accepted charge whenever it respects reserve."
+  },
+  "EnergyLib.Recharge.feasible_iff": {
+    "family": "Recharge",
+    "statement": "A retirement is feasible exactly when fleet, power and greedy state checks pass."
+  },
+  "EnergyLib.Recharge.stock_antitone": {
+    "family": "Recharge",
+    "statement": "More retirement cannot increase stored energy at any boundary under the greedy policy."
+  },
+  "EnergyLib.Recharge.stock_continuous": {
+    "family": "Recharge",
+    "statement": "Greedy inventory varies continuously with the retirement decision."
+  },
+  "EnergyLib.Recharge.feasible_lower": {
+    "family": "Recharge",
+    "statement": "Every smaller nonnegative retirement remains feasible."
+  },
+  "EnergyLib.Recharge.optimal": {
+    "family": "Recharge",
+    "statement": "A feasible baseline yields an attained maximum and the entire closed feasible interval."
+  },
+  "EnergyLib.Recharge.deficit_bound": {
+    "family": "Recharge",
+    "statement": "For a deficit interval, stored withdrawal cannot exceed retained full capacity less reserve."
+  },
+  "EnergyLib.Recharge.sunset_max": {
+    "family": "Recharge",
+    "statement": "The sunny then dark two-hour schedule permits exactly 2 kW of retirement."
+  },
+  "EnergyLib.Recharge.darkFirst_impossible": {
+    "family": "Recharge",
+    "statement": "Reversing those same two intervals makes even the original fleet inadequate."
+  },
+  "EnergyLib.Storage.Bids.break_even": {
+    "family": "Storage bids",
+    "statement": "For a positive purchase, the trade covers its cost exactly when the buy price is at most the efficiency-adjusted sale price."
+  },
+  "EnergyLib.Storage.Bids.gap": {
+    "family": "Storage bids",
+    "statement": "Foregone margin equals unused profitable capacity times positive spread plus purchased units times adverse spread."
+  },
+  "EnergyLib.Storage.Bids.best": {
+    "family": "Storage bids",
+    "statement": "With a nonnegative input cap, maximum margin is the cap times the positive part of the adjusted spread."
+  },
+  "EnergyLib.Storage.Bids.optimal_iff": {
+    "family": "Storage bids",
+    "statement": "A positive adjusted spread calls for the full cap, a negative one calls for zero and every feasible purchase ties at zero spread."
+  },
+  "EnergyLib.Storage.Bids.quoted_spread_loss": {
+    "family": "Storage bids",
+    "statement": "Buying 100 units at 85 and selling at 100 with two 90% conversions loses 400."
+  },
+  "EnergyLib.Storage.Bids.zero_purchase": {
+    "family": "Storage bids",
+    "statement": "An idle trade can break even even when a positive purchase would lose money."
   }
 }

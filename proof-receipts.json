@@ -79,5 +79,105 @@
       "EnergyLib.Foundations.Reliability.networkReserve_least",
       "EnergyLib.Foundations.Reliability.stranded_surplus"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Retirement.lean",
+    "blobSha": "d73015a22ef26eefb09279a60a50244906c802d6",
+    "proofCommit": "636eba4c4523443edde914213dd326f157a43c26",
+    "workflowRun": 52365053906,
+    "leanJob": 161966475045,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6402,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.retirement_iff",
+      "EnergyLib.Foundations.Reliability.retirement_exists_iff",
+      "EnergyLib.Foundations.Reliability.retirement_greatest",
+      "EnergyLib.Foundations.Reliability.retirement_deficit",
+      "EnergyLib.Foundations.Reliability.retirement_all_iff",
+      "EnergyLib.Foundations.Reliability.retirement_witness",
+      "EnergyLib.Foundations.Reliability.retirement_optimum_iff",
+      "EnergyLib.Foundations.Reliability.retirement_evening"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Outage.lean",
+    "blobSha": "f13c4e3d902e333ba4e9f4e3867cafed2bc22f8e",
+    "proofCommit": "c2e0a5e9eec70cd02e1242ab6be6189184acf9c0",
+    "workflowRun": 52379901077,
+    "leanJob": 162017446285,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6404,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Outage.trajectory_iff",
+      "EnergyLib.Outage.supports_iff",
+      "EnergyLib.Outage.energy_iff",
+      "EnergyLib.Outage.limit_iff",
+      "EnergyLib.Outage.maximum",
+      "EnergyLib.Outage.three_hours"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Recharge.lean",
+    "blobSha": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+    "proofCommit": "0bcd06b1b2481fb9ad43fb8e1d12d65714e8feba",
+    "workflowRun": 52383696138,
+    "leanJob": 162030416462,
+    "demoJob": 162032400613,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6414,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Recharge.dominates",
+      "EnergyLib.Recharge.realize",
+      "EnergyLib.Recharge.feasible_iff",
+      "EnergyLib.Recharge.stock_antitone",
+      "EnergyLib.Recharge.stock_continuous",
+      "EnergyLib.Recharge.feasible_lower",
+      "EnergyLib.Recharge.optimal",
+      "EnergyLib.Recharge.deficit_bound",
+      "EnergyLib.Recharge.sunset_max",
+      "EnergyLib.Recharge.darkFirst_impossible"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/Bids.lean",
+    "blobSha": "e15ae2c08d06ac638fbf41ec9517381af3830db2",
+    "proofCommit": "ced1d0ff724a568efef8c146be5d70d59104a608",
+    "workflowRepo": "Svyable/matheconlib",
+    "workflowCommit": "030c3f7e1fe06875cd4b2dbbc39e024eb0e90be7",
+    "workflowRun": 52394770733,
+    "leanJob": 162068039582,
+    "status": "kernel-replay-passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.Bids.break_even",
+      "EnergyLib.Storage.Bids.gap",
+      "EnergyLib.Storage.Bids.best",
+      "EnergyLib.Storage.Bids.optimal_iff",
+      "EnergyLib.Storage.Bids.quoted_spread_loss",
+      "EnergyLib.Storage.Bids.zero_purchase"
+    ]
   }
 ]

@@ -1,0 +1,155 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Cycle desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f2eb;color:#132e31;font:16px/1.5 system-ui;margin:0 auto;max-width:1050px;padding:4vw}header,nav,section,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header{border-bottom:1px solid #abb9ae;padding-bottom:14px}small,header{font: bold 12px monospace;letter-spacing:.1em}h1{font:normal clamp(40px,6vw,68px)/1.1 Georgia;margin:32px 0 8px}button,input{font:inherit;border:1px solid #96aaa4;border-radius:8px;background:#fff;padding:9px 12px;color:inherit}button{cursor:pointer}button:hover,button:focus{background:#cff5ad}nav{margin:24px 0}section{align-items:stretch;gap:20px}form,article{padding:clamp(16px,3vw,32px);border-radius:18px;flex:1 1 315px;min-width:0}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white;gap:18px}label{font-size:14px;font-weight:600}input{display:block;margin-top:6px;width:100%;font-size:18px;font-variant-numeric:tabular-nums}article{background:#103436;color:#f7f5eb;overflow-wrap:anywhere}h2{font:normal 36px Georgia;color:#cbf59d;margin:10px 0 20px}.row{border-top:1px solid #476367;padding:9px 0}b{font-variant-numeric:tabular-nums}.track{background:#eb9674;border-radius:5px;height:12px;overflow:hidden;margin:10px 0}#bar{background:#cbf59d;height:100%}footer{font-size:14px;margin:24px 0}a{color:inherit}#err{color:#ffbc9e}p{max-width:78ch}output{display:block}
+</style>
+<header>ENERGYLIB / E098 <a href="https://svyable.github.io/lightcone/libs/field/">Lightcone field desk ↗</a></header>
+<h1>Is the spread worth a cycle?</h1>
+<p>Find the highest purchase price that covers conversion losses. Compare a proposed charge with the best single trade.</p>
+<nav><button>Hidden loss</button><button>Break-even</button><button>Price cut</button><button>Negative prices</button></nav>
+<section><form onsubmit="return false">
+<label>Buy · $/MWh<input value="85"></label><label>Sell · $/MWh<input value="100"></label>
+<label>Charge · %<input value="90"></label><label>Discharge · %<input value="90"></label>
+<label>Input cap · MWh<input value="100"></label><label>Proposal · MWh<input value="100"></label></form>
+<article aria-live=polite><small>OPTIMAL PURCHASE</small><div id=err></div><output>
+<h2></h2><div class=row>Break-even buy <b></b></div><div class=row>Proposed margin <b></b></div>
+<div class=row>Best margin <b></b></div><div class=row>Foregone margin <b></b></div>
+<div class=track><div id=bar></div></div><span></span></output></article></section>
+<details id="audit" style="margin-top:24px;padding:20px;background:#fff;border-radius:16px">
+<summary style="font-size:19px;cursor:pointer">Audit two decisions · Did a price cut reduce purchases?</summary>
+<p>Compare two actual purchases independently of the cycle above. Both quantities must have been feasible on both dates, with the same revenue and costs apart from the purchase price.</p>
+<form onsubmit="return false" style="padding:0">
+<label>Old price · $/MWh<input value="4"></label><label>New price · $/MWh<input value="2"></label>
+<label>Old buy · MWh<input value="10"></label><label>New buy · MWh<input value="0"></label>
+</form>
+<p id="bound" role="status" style="background:#dff2d2;padding:16px;border-radius:8px;overflow-wrap:anywhere"></p>
+<p>Multiply the price cut by the drop in purchases. This gives a lower bound on combined foregone profit. At the default values, a fixed return of $3/MWh on the menu {0, 10} loses $10 each time. A change in capacity or sale terms can invalidate the comparison.</p>
+<a href="https://github.com/Svyable/matheconlib/pull/355">Inspect the comparison proof ↗</a></details>
+<footer><strong>Read the result</strong>
+<p>Green shows the fraction delivered, orange the fraction lost. Margin = purchased MWh × (sale price × charge efficiency × discharge efficiency − purchase price). A zero purchase always earns zero. At the threshold every feasible purchase ties.</p>
+<p>Enter up to two decimal places. Efficiencies must be 0–100%. Set the input cap from an independently feasible schedule. Assumes divisible energy, fixed prices, constant efficiencies and one complete cycle. Excludes fees, wear, network constraints and forecast risk. This browser calculation uses exact decimal arithmetic and has separate tests. Lean checks the mathematics only.</p>
+<p><a href="https://github.com/Svyable/matheconlib/actions/runs/52394770733/job/162068039582">Fresh replay · ten theorems</a></p>
+<details><summary>Read the Lean proof · EnergyLib · E098</summary><pre style="overflow:auto">-- SPDX-License-Identifier: 0BSD
+module
+
+public import EnergyLib.Foundations.Planning
+public import EnergyLib.Foundations.Efficiency
+
+/-!
+# One-cycle storage bids (E098)
+
+Energy is metered on purchase. Prices are signed currency per energy unit.
+The cap is an externally supplied feasible input limit. No fixed or cycling costs.
+-/
+@[expose] public section
+namespace EnergyLib.Storage.Bids
+open EnergyLib.Foundations.Planning EnergyLib.Foundations.Efficiency
+
+variable {q c b s r : ℝ}
+
+/-- The price test requires a strictly positive purchase. -/
+theorem break_even (hq : 0 &lt; q) :
+    0 ≤ storageArbitrageMargin q b s r ↔ b ≤ s * r := by
+  rw [storageArbitrageMargin, mul_nonneg_iff_of_pos_left hq, sub_nonneg]
+
+/-- Lost margin splits into unused profitable capacity and loss on purchased units. -/
+theorem gap (c q b s r : ℝ) :
+    c * max (s*r-b) 0 - storageArbitrageMargin q b s r =
+      (c-q) * max (s*r-b) 0 + q * max (b-s*r) 0 := by
+  unfold storageArbitrageMargin
+  rcases le_total b (s*r) with h | h
+  · rw [max_eq_left (sub_nonneg.mpr h), max_eq_right (sub_nonpos.mpr h)]
+    ring
+  · rw [max_eq_right (sub_nonpos.mpr h), max_eq_left (sub_nonneg.mpr h)]
+    ring
+
+/-- Maximum gross margin, attained even at zero capacity or a zero spread. -/
+theorem best (hc : 0 ≤ c) (b s r : ℝ) :
+    IsGreatest ((fun x =&gt; storageArbitrageMargin x b s r) &#x27;&#x27; Set.Icc 0 c)
+      (c * max (s*r-b) 0) := by
+  constructor
+  · rcases le_total b (s*r) with h | h
+    · exact ⟨c, ⟨hc, le_rfl⟩, by simp only [storageArbitrageMargin, max_eq_left (sub_nonneg.mpr h)]⟩
+    · exact ⟨0, ⟨le_rfl, hc⟩, by simp [storageArbitrageMargin, max_eq_right (sub_nonpos.mpr h)]⟩
+  · rintro _ ⟨x, hx, rfl⟩
+    apply sub_nonneg.mp
+    rw [gap]
+    exact add_nonneg (mul_nonneg (sub_nonneg.mpr hx.2) (le_max_right _ _))
+      (mul_nonneg hx.1 (le_max_right _ _))
+
+/-- All maximizers, with both constraints slack allowed at the tie. -/
+theorem optimal_iff (hq : q ∈ Set.Icc 0 c) :
+    IsMaxOn (fun x =&gt; storageArbitrageMargin x b s r) (Set.Icc 0 c) q ↔
+      (b &lt; s*r → q = c) ∧ (s*r &lt; b → q = 0) := by
+  constructor
+  · intro h
+    have hc := h (show c ∈ Set.Icc 0 c from ⟨hq.1.trans hq.2, le_rfl⟩)
+    have hz := h (show (0 : ℝ) ∈ Set.Icc 0 c from ⟨le_rfl, hq.1.trans hq.2⟩)
+    unfold storageArbitrageMargin at hc hz
+    exact ⟨fun hp =&gt; le_antisymm hq.2 (le_of_mul_le_mul_right hc (sub_pos.mpr hp)),
+      fun hp =&gt; le_antisymm (le_of_not_gt fun h =&gt; (mul_lt_mul_of_neg_right h (sub_neg.mpr hp)).not_ge hz) hq.1⟩
+  · rintro ⟨up, down⟩ x hx
+    unfold storageArbitrageMargin
+    rcases lt_trichotomy b (s*r) with h | h | h
+    · rw [up h]
+      exact mul_le_mul_of_nonneg_right hx.2 (sub_nonneg.mpr h.le)
+    · simp [h]
+    · rw [down h]
+      exact mul_le_mul_of_nonpos_right hx.1 (sub_nonpos.mpr h.le)
+
+/-- A positive quoted spread can lose money after conversion losses. -/
+theorem quoted_spread_loss :
+    storageArbitrageMargin 100 85 100 (roundTripEfficiency (9/10) (9/10)) = -400 := by
+  norm_num [storageArbitrageMargin, roundTripEfficiency]
+
+theorem zero_purchase :
+    0 ≤ storageArbitrageMargin 0 85 100 (81/100) ∧ ¬ (85 : ℝ) ≤ 100 * (81/100) := by
+  norm_num [storageArbitrageMargin]
+end EnergyLib.Storage.Bids
+</pre></details></footer>
+<script>
+const all=s=>[...document.querySelectorAll(s)],inputs=all('section form input'),out=document.querySelector('output')
+function fmt(n,k=2){
+ const t=(n<0n?-n:n).toString().padStart(k+1,'0')
+ return (n<0n?'−':'')+t.slice(0,-k)+'.'+t.slice(-k).replace(/0+$/,'').padEnd(2,'0')
+}
+function decimal(i){
+ let v=i.value.trim()
+ if(!/^-?\d{1,7}(\.\d{1,2})?$/.test(v))throw Error('Use 1–7 digits before the point and up to two decimals.')
+ let [x,y='']=v.replace('-','').split('.')
+ return BigInt(x+y.padEnd(2,'0'))*(v.startsWith('-')?-1n:1n)
+}
+const observations=all('#audit input')
+function compare(){
+ const result=document.querySelector('#bound')
+ try{
+  const [p,b,x,y]=observations.map(decimal)
+  if(x<0||y<0)throw Error('Use nonnegative purchases.')
+  if(p<=b)throw Error('Enter a lower new price to test a price cut.')
+  result.textContent=x<=y?'No reversal. This test cannot establish optimality.':
+   'At least $'+fmt((p-b)*(x-y),4)+' in combined foregone profit across the two decisions.'
+ }catch(e){result.textContent=e.message}
+}
+observations.forEach(i=>i.oninput=compare)
+compare()
+function update(){
+ out.hidden=true;out.style.display='none'
+ try{
+ const [b,s,a,d,c,q]=inputs.map(decimal)
+ if(a<0||a>10000||d<0||d>10000)throw Error('Use efficiencies between 0 and 100%.')
+ if(q<0||c<0||q>c)throw Error('Use 0 ≤ proposal ≤ input cap.')
+ const limit=s*a*d,m=limit-b*100000000n,best=m>0?m*c:0n
+ document.querySelector('h2').textContent=(c===0n||m<0?'0':m===0n?'0 to '+fmt(c):fmt(c))+' MWh'
+ all('article b').forEach((e,i)=>e.textContent='$'+[fmt(limit,10)+'/MWh',fmt(q*m,12),fmt(best,12),fmt(best-q*m,12)][i])
+ document.querySelector('#bar').style.width=Number(a*d)/1e6+'%'
+ document.querySelector('article span').textContent=fmt(q*a*d,10)+' MWh delivered from '+fmt(q)+' MWh'
+ err.textContent='';out.hidden=false;out.style.display='block'
+ }catch(e){err.textContent=e.message}
+}
+const err=document.querySelector('#err')
+inputs.forEach(i=>i.oninput=update)
+all('button').forEach((e,j)=>e.onclick=()=>{inputs.forEach((i,k)=>i.value=[[85,100,90,90,100,100],[81,100,90,90,100,50],[70,100,90,90,100,40],[-20,-10,90,90,100,75]][j][k]);update()})
+update()
+</script></html>

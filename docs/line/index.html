@@ -1,0 +1,213 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Line Value | EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;background:#f3f3eb;color:#143c36;padding:3vw;font:16px/1.47 system-ui}h1{font:normal clamp(36px,5vw,58px) Georgia;letter-spacing:-.045em;margin:30px 0 12px}h2{font:normal 25px Georgia;margin:0 0 10px}p{max-width:76ch}a{color:inherit}header,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header,small{font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase}.stats,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.split{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}article,section{border-radius:16px;padding:20px;background:white;min-width:0}article{background:#123d38;color:#fff}strong{display:block;color:#d6f991;font:500 clamp(24px,3.6vw,44px) system-ui;letter-spacing:-.03em;overflow-wrap:anywhere}.line button,button,select,input{color:inherit;background:white;border:1px solid #a8beb2;font:inherit;border-radius:7px;padding:8px}button,select{cursor:pointer;font-size:14px}button:hover{background:#d6f991}input{text-align:right;width:78px;padding:6px}input:invalid{background:#fee5ca}table{border-collapse:collapse;font-size:14px;width:100%;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:6px 3px;border-bottom:1px solid #dce8de}th:first-child{text-align:left}.scroll{overflow:auto}#matrix input{width:56px}#matrix th{text-align:center}#matrix td{text-align:center}#matrix .in{background:#ffe2ac}.hit{background:#fff0d5}#flow,#cuts{line-height:1.8}#warn{background:#ffdbad;padding:10px;border-radius:8px}footer{font-size:14px;margin:18px 0}button:disabled{opacity:.5}svg{width:100%;max-height:310px}#tight{background:#e6efd1;padding:12px;border-radius:10px;margin:10px 0} @media(max-width:780px){.split{grid-template-columns:1fr}.stats{gap:6px}article,section{padding:12px}small{letter-spacing:0;font-size:11px}.stats{grid-template-columns:1fr 1fr}.stats article:first-child{grid-column:span 2}input{width:64px}button{font-size:13px}}
+
+#terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;margin:12px 0}
+#terms label{font-size:14px}#terms input{display:block;width:100%;font-size:18px;margin-top:5px}
+#chart{width:100%;display:block}#matrix .chosen{background:#d4efac}#message{border-left:4px solid #648635;padding-left:12px}
+#decision{font-weight:600}#warn{line-height:1.5}small{letter-spacing:.8px}
+.stats strong{font-size:clamp(22px,3.3vw,39px)}.hint{font-size:14px;color:#48665e}#curve{padding:8px}
+</style>
+<header>EnergyLib / Line Value <a href="https://svyable.github.io/EnergyLib/grid/">Grid Desk ↗</a></header>
+<h1>When does a bigger line stop paying?</h1>
+<p>Compare a one-way transmission upgrade with firm storage at its receiving site. Existing resources stay fixed. The added capacity survives every listed outage.</p>
+<div class="line"><button onclick="preset(0)">Import bottleneck</button><button onclick="preset(1)">No spare supply</button><button onclick="preset(2)">Unreachable site</button><button id="save">Export evidence</button></div>
+<p id="warn" role="alert" hidden></p>
+<div class="stats" aria-live="polite">
+<article><small>Lowest cost</small><strong id="bill"></strong><span id="decision"></span></article>
+<article><small>Price expires at</small><strong id="expiry"></strong><span id="slope"></span></article>
+<article><small>Savings vs storage</small><strong id="saving"></strong><span id="baseline"></span></article>
+</div>
+<section><div class="line"><h2>Investment terms</h2><div><label>From <select id="from" onchange="render()"></select></label> <label>to <select id="to" onchange="render()"></select></label></div></div>
+<div id="terms"></div>
+<p id="message"></p><div id="curve"><svg id="chart" viewBox="0 0 560 180" role="img" aria-label="Avoided storage cost and line investment against extra capacity"></svg></div>
+<div class="line"><small style="color:#10675e">━ Avoided storage cost</small><small style="color:#a54614">━ Line cost including setup</small></div>
+<p id="trial"></p><p class="hint">Setup is charged only if you build. At equal total cost the calculator prefers no line investment. Test sizes above the cap to see what a larger project would be worth.</p></section>
+<div class="line" style="margin-top:22px"><label>Sites <select id="count" onchange="resizeGrid(+this.value)"></select></label><label>Outage <select id="which" onchange="active=+this.value;build()"></select></label><button id="add" onclick="duplicate()">Copy outage</button><button id="remove" onclick="drop()">Remove outage</button></div>
+<div class="split"><section><h2>Local supply</h2><p>Net kW is demand minus available power after the outage. Negative means spare supply.</p>
+<table><thead><tr><th>Site</th><th>Net kW</th><th>Buy kW</th></tr></thead><tbody id="sites"></tbody></table><p id="flows"></p></section>
+<section><h2>Existing line limits</h2><p>Rows send, columns receive. Enter kW by direction. Green marks the proposed upgrade.</p><div class="scroll"><table id="matrix"></table></div></section></div>
+<section><h2>Which groups set the limit?</h2><div id="witness"></div></section>
+<footer><b>Scope</b> · 2–8 sites and 1–12 alternative outages. Whole-number inputs up to 9999 in magnitude. Storage is fully deliverable power for one emergency period. Use comparable costs over the same horizon. No losses, ramping, AC constraints, recharge, duration sizing or safety certification. Power may be curtailed. Browser inputs and arithmetic are checked separately from Lean.
+<p><a href="https://github.com/Svyable/EnergyLib/blob/d3afecb52d8516a57ecc38bb72611598c905933b/Bridges/LineValue.lean">Lean source ↗</a> · <a href="https://github.com/Svyable/EnergyLib/actions/workflows/directed-grid.yml?query=branch%3Aresearch%2Fline-value">Verification runs ↗</a></p></footer>
+<script>
+function analyze(states,a,b,p,q,F,K,t){
+ const n=states[0].d.length
+ if(a===b)throw Error('Choose two different endpoints.')
+ let floor={gap:0},exposed={gap:0},blocked={gap:0}
+ states.forEach(({d,L},w)=>{
+  for(let mask=1;mask<(1<<n);mask++){
+   let need=0,inflow=0
+   const group=[]
+   for(let i=0;i<n;i++)if(mask>>i&1){
+    group.push(i);need+=d[i]
+    for(let j=0;j<n;j++)if(!(mask>>j&1))inflow+=L[j][i]
+   }
+   const gap=need-inflow,row={gap,need,inflow,group,w}
+   if(!(mask>>b&1)){if(gap>blocked.gap)blocked=row}
+   else if(mask>>a&1){if(gap>floor.gap)floor=row}
+   else if(gap>exposed.gap)exposed=row
+  }
+ })
+ if(blocked.gap)return {blocked}
+ const base=Math.max(floor.gap,exposed.gap),expiry=base-floor.gap
+ const target=Math.min(K,expiry),feeLimit=(p-q)*target
+ const best=feeLimit>F?target:0
+ function price(z){
+  const storage=base-Math.min(z,expiry),avoided=p*(base-storage),line=z===0?0:F+q*z
+  return {add:z,storage,avoided,line,bill:p*storage+line,saving:avoided-line}
+ }
+ function dispatch(z){
+  return states.map(({d,L})=>{
+   const limits=L.map(r=>r.slice());limits[a][b]+=z
+   return route(d,limits,d.map((_,i)=>i===b?price(z).storage:0),1)
+  })
+ }
+ return {base,expiry,floor,exposed,feeLimit,target,choice:price(best),quote:price(t),
+  choiceFlows:dispatch(best),quoteFlows:dispatch(t)}
+}
+function route(d,L,x,den){
+ const n=x.length,N=n+2,s=n,t=n+1
+ const cap=Array.from({length:N},()=>Array(N).fill(0))
+ for(let i=0;i<n;i++){
+  for(let j=0;j<n;j++)cap[i][j]=L[i][j]*den
+  cap[s][i]=Math.max(0,x[i]-den*d[i]);cap[i][t]=Math.max(0,den*d[i]-x[i])
+ }
+ const a=cap.map(r=>r.slice())
+ while(true){
+  const parent=Array(N).fill(-1),q=[s];parent[s]=s
+  for(const u of q)for(let v=0;v<N;v++)if(parent[v]<0&&a[u][v]>0){parent[v]=u;q.push(v)}
+  if(parent[t]<0)break
+  let aug=Infinity
+  for(let v=t;v!==s;v=parent[v])aug=Math.min(aug,a[parent[v]][v])
+  for(let v=t;v!==s;v=parent[v]){a[parent[v]][v]-=aug;a[v][parent[v]]+=aug}
+ }
+ const f=L.map((row,i)=>row.map((_,j)=>Math.max(0,cap[i][j]-a[i][j])))
+ for(let i=0;i<n;i++){
+  let net=0
+  for(let j=0;j<n;j++){
+   if(f[i][j]>L[i][j]*den)throw Error('Line limit exceeded')
+   net+=f[i][j]-f[j][i]
+  }
+  if(a[i][t]||den*d[i]+net>x[i])throw Error('Dispatch mismatch')
+ }
+ return f
+}
+const $=id=>document.getElementById(id), nameOf=i=>'ABCDEFGH'[i]
+let states,cost,active=0
+function endpoints(a,b){
+ const list=cost.map((_,i)=>'<option value="'+i+'">'+nameOf(i)+'</option>').join('')
+ $('from').innerHTML=$('to').innerHTML=list
+ $('from').value=a;$('to').value=b
+}
+function preset(k){
+ active=0;cost=[0,0,0,0]
+ states=[{d:[k===1?0:-9,0,6,6],L:[[0,9,0,0],[0,0,4,0],[0,0,0,12],[0,0,k===2?0:12,0]]}]
+ if(k===2)states[0].L[2][3]=0
+ endpoints(1,2)
+ ;[100,40,200,15,8].forEach((v,i)=>$('v'+i).value=v)
+ build()
+}
+function resizeGrid(n){
+ const ids=Array.from({length:n},(_,i)=>i)
+ cost=ids.map(i=>cost[i]??1)
+ states=states.map(({d,L})=>({d:ids.map(i=>d[i]??0),L:ids.map(i=>ids.map(j=>L[i]?.[j]??0))}))
+ const a=+$('from').value,b=+$('to').value
+ if(a<n&&b<n)endpoints(a,b);else endpoints(0,1)
+ build()
+}
+function duplicate(){states.push(structuredClone(states[active]));active=states.length-1;build()}
+function drop(){states.splice(active,1);active=0;build()}
+function field(parent,label,array,i,signed=false){
+ const a=document.createElement('input');a.setAttribute('aria-label',label);a.value=array[i]
+ a.pattern=signed?'-?[0-9]{1,4}':'[0-9]{1,4}';a.required=true
+ a.oninput=()=>{if(a.validity.valid)array[i]=Number(a.value);render()}
+ parent.append(a)
+}
+function build(){
+ const s=states[active]
+ $('count').value=cost.length
+ $('which').innerHTML=states.map((_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')
+ $('which').value=active
+ $('sites').replaceChildren()
+ $('matrix').innerHTML='<tr><th>→</th>'+cost.map((_,i)=>'<th>'+nameOf(i)+'</th>').join('')+'</tr>'
+ cost.forEach((_,i)=>{
+  const r=$('sites').insertRow(),q=$('matrix').insertRow()
+  r.innerHTML=q.innerHTML='<th>'+nameOf(i)+'</th>'
+  field(r.insertCell(),'Net '+nameOf(i),s.d,i,true)
+  r.insertCell()
+  cost.forEach((_,j)=>{
+   const c=q.insertCell()
+   if(i===j)c.textContent='—'
+   else field(c,nameOf(i)+' to '+nameOf(j),s.L[i],j)
+  })
+ })
+ render()
+}
+
+const money=v=>(v<0?'−$':'$')+Math.abs(v).toLocaleString('en-US')
+function graph(p,q,F,K,t,E){
+ const top=Math.max(K,t,E,1),high=Math.max(1,p*E,F+q*top)
+ const x=z=>92+438*z/top,y=c=>143-112*c/high
+ const path=(color,points)=>'<polyline fill="none" stroke="'+color+'" stroke-width="4" points="'+points.map(([z,c])=>x(z)+','+y(c)).join(' ')+'"/>'
+ const text=(u,v,label)=>'<text x="'+u+'" y="'+v+'" text-anchor="middle" font-size="14" fill="#173b36">'+label+'</text>'
+ $('chart').innerHTML='<path d="M92 24V143H530" stroke="#9daea9" fill="none"/>'+
+ '<path stroke="#738982" stroke-dasharray="4,4" d="M'+x(E)+' 26V143"/>'+
+ path('#10675e',[[0,0],[E,p*E],[top,p*E]])+path('#a54614',[[0,F],[top,F+q*top]])+
+ '<circle cx="92" cy="143" r="4" fill="#a54614"/>'+
+ text(Math.max(115,Math.min(480,x(E))),17,'Expiry '+E+' kW')+text(92,165,'0')+text(44,36,money(high))+text(65,146,'$0')+text(302,165,'Extra line capacity')+text(505,165,top+' kW')
+}
+function render(){
+ const bad=!!document.querySelector('input:invalid'),a=+$('from').value,b=+$('to').value
+ const [p,q,F,K,t]=Array.from({length:5},(_,i)=>+$('v'+i).value)
+ $('warn').hidden=true;$('save').disabled=true
+ $('add').disabled=bad||states.length===12;$('remove').disabled=bad||states.length===1
+ $('which').disabled=$('count').disabled=bad
+ for(const id of ['bill','decision','expiry','slope','saving','baseline','message','flows','trial','witness'])$(id).textContent='—'
+ $('chart').replaceChildren();$('curve').hidden=true
+ for(const row of $('sites').rows)row.cells[2].textContent='—'
+ for(const c of document.querySelectorAll('.chosen'))c.className=''
+ $('matrix').rows[a+1].cells[b+1].className='chosen'
+ const group=r=>r.group.map(nameOf).join(' + ')+' in outage '+(r.w+1)
+ try{
+  if(bad)throw Error('Check the highlighted inputs. Only net kW may be negative. Use whole numbers up to 9999.')
+  const z=analyze(states,a,b,p,q,F,K,t)
+  if(z.blocked)throw Error(group(z.blocked)+' lacks '+z.blocked.gap+' kW even with full imports. Neither option enters this group. Consider another site or line.')
+  const {choice:c,quote:v,base,expiry:E}=z
+  $('bill').textContent=money(c.bill)
+  $('decision').textContent=c.add+' kW line + '+c.storage+' kW storage at '+nameOf(b)
+  $('expiry').textContent=E+' kW'
+  $('slope').textContent=E>0&&p>0?money(p)+'/kW before expiry, $0 after':'No positive marginal saving'
+  $('saving').textContent=money(c.saving)
+  $('baseline').textContent=base+' kW storage alone costs '+money(p*base)
+  $('message').textContent=q>=p?'Line cost per kW meets or exceeds the value of displaced storage. Storage alone minimizes cost.':z.target===0?'No useful expansion is available within the cap.':'At '+z.target+' kW the break-even setup fee is '+money(z.feeLimit)+'. '+(F===z.feeLimit?'The two investments tie.':F>z.feeLimit?'Storage alone costs less.':'The line pays for its setup cost.')
+  $('curve').hidden=false;graph(p,q,F,K,t,E)
+  $('trial').textContent='Test '+t+' kW'+(t>K?' (above cap)':'')+' · Avoided storage '+money(v.avoided)+' · Line cost '+money(v.line)+' · Net savings '+money(v.saving)+'. '+v.storage+' kW of storage remains.'
+  const flows=[]
+  z.choiceFlows[active].forEach((row,i)=>{
+   $('sites').rows[i].cells[2].textContent=i===b?c.storage:0
+   row.forEach((u,j)=>{if(u)flows.push(nameOf(i)+' → '+nameOf(j)+' '+u+' kW')})
+  })
+  $('flows').textContent='Selected plan · '+(flows.join(' / ')||'No transfer needed.')
+  $('witness').replaceChildren()
+  for(const [label,r] of [['Helped by the line',z.exposed],['Unaffected floor',z.floor]]){
+   const el=document.createElement('p')
+   el.textContent=label+' · '+(r.gap?group(r)+' needs '+r.need+' kW and can import '+r.inflow+' kW, leaving '+r.gap+' kW.':'No positive deficit.')
+   $('witness').append(el)
+  }
+  $('save').disabled=false
+  $('save').onclick=()=>{
+   const link=document.createElement('a')
+   const report={source:'https://github.com/Svyable/EnergyLib/blob/d3afecb52d8516a57ecc38bb72611598c905933b/Bridges/LineValue.lean',replay:'https://github.com/Svyable/EnergyLib/actions/runs/52394319808',units:'kW and dollars. Zero-based indices. Rows send to columns.',states,from:a,to:b,storageRate:p,lineRate:q,setup:F,cap:K,trial:t,...z}
+   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+   link.download='line-value.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+  }
+ }catch(e){$('warn').hidden=false;$('warn').textContent=e.message}
+}
+$('terms').innerHTML=['Storage $/kW','Line $/kW','Setup $','Cap kW','Test kW'].map((s,i)=>'<label>'+s+'<input id="v'+i+'" inputmode="numeric" pattern="[0-9]{1,4}" required oninput="render()"></label>').join('')
+$('count').innerHTML=[2,3,4,5,6,7,8].map(n=>'<option>'+n+'</option>').join('')
+preset(0)
+</script></html>

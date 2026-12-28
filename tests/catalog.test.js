@@ -23,3 +23,14 @@ test('another file can be new while unchanged receipt remains exact',()=>{
  const c=buildCatalog({[file]:original,'EnergyLib/Y.lean':'namespace EnergyLib.Y\ntheorem other : True := by trivial\nend EnergyLib.Y\n'},[receipt],{},sha);
  assert.deepEqual(c.counts,{discovered:2,verified:1});
 });
+test('external replay preserves the donor source, pins the client and rejects stale evidence',()=>{
+ const r={...receipt,workflowRepo:'Svyable/matheconlib',workflowCommit:'a'.repeat(40)};
+ const generate=(source,entry)=>buildCatalog({[file]:source},[entry],{},'b'.repeat(40)).theorems[0];
+ const t=generate(original,r);
+ assert.equal(t.evidence.workflowRepo,r.workflowRepo);
+ assert.equal(t.evidence.workflowCommit,r.workflowCommit);
+ assert.ok(t.sourceUrl.startsWith('https://github.com/Svyable/EnergyLib/blob/'+sha+'/'));
+ assert.equal(generate(original+'\n',r).evidence,null);
+ assert.throws(()=>generate(original,{...r,workflowCommit:''}),/Invalid external/);
+ assert.throws(()=>generate(original,{...r,workflowRepo:'other/project'}),/Invalid external/);
+});

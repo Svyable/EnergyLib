@@ -33,7 +33,7 @@ imports='import GridReserve\n'
 line=pathlib.Path('Bridges/LineValue.lean')
 if line.is_file():
     extra=re.findall(r'^(?:theorem|def) (\w+)',line.read_text(),re.M)
-    assert len(extra)>=17
+    assert len(extra)>=18
     names+=['LineValue.'+n for n in extra]
     imports+='import LineValue\n'
 (folder/'Audit.lean').write_text(imports+''.join('#print axioms EnergyLib.GridReserve.'+n+'\n' for n in names))

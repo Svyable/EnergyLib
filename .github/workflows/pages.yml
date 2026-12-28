@@ -3,14 +3,6 @@ name: Build and deploy Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'docs/**'
-      - 'EnergyLib.lean'
-      - 'EnergyLib/**'
-      - 'proof-receipts.json'
-      - 'scripts/generate-catalog.js'
-      - 'tests/**'
-      - '.github/workflows/pages.yml'
   pull_request:
     paths:
       - 'docs/**'
@@ -18,6 +10,7 @@ on:
       - 'EnergyLib.lean'
       - 'proof-receipts.json'
       - 'scripts/generate-catalog.js'
+      - 'scripts/impact-receipts*.mjs'
       - 'tests/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -31,23 +24,30 @@ jobs:
     permissions:
       contents: read
       pages: read
+      pull-requests: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Cheap exact demo and receipt inventory tests
-        run: node --test tests/*.test.js
+        run: node --test tests/*.test.js scripts/impact-receipts.test.mjs
       - name: Generate artifact from authored docs and current source
         run: |
           set -euo pipefail
           mkdir _site
           cp -R docs/. _site/
           node scripts/generate-catalog.js _site/catalog.json "$(git rev-parse HEAD)"
+      - name: Observe merged PR history at this exact main head
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/impact-receipts.mjs "_site/impact/merges.json"
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
