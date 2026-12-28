@@ -48,6 +48,18 @@ visualization is illustrative and not a dispatch or device safety tool.
 
 Ten thematic Lean modules contain 100 distinct model definitions, with a corresponding [100-task community catalog](https://svyable.github.io/EnergyLib/tasks/) and [machine-readable backlog](docs/tasks.json). Each task is an open proposal with explicit acceptance and dependencies, not a proved theorem. Existing proof receipts remain separate. Model quantities have stated unit conventions rather than an additional competing dimensional type system.
 
+## E065 · How much firm capacity can retire?
+
+[Offline calculator](docs/retirement/index.html) · [Lean source](EnergyLib/Reliability/Retirement.lean) · [Build, named audit and fresh replay](https://github.com/Svyable/EnergyLib/actions/runs/52365053906/job/161966475045) · [Snowball technique](https://github.com/Svyable/snowball/blob/4163cadec7045af559e71a0ac4e587b0ec5e7bb3/references/shared-decision.md)
+
+For a fixed fleet F and nonempty finite list of cases with available replacement P and demand D (all nonnegative kW in the application), a common retirement r works exactly when 0 ≤ r ≤ min(F, minᵢ(F + Pᵢ − Dᵢ)). One minimizing case determines the entire feasible set. A negative limit means the fleet is already short. The algebra holds over reals, and the witness needs a nonempty list.
+
+The example has 100 kW firm and spare powers 42, 12, 21 kW. Retiring 12 kW leaves 88 + 18 = 106 kW at the evening peak. An extra watt fails. With 4 firm, 1 replacement and demand 6, even retiring zero fails. Available power is an input. Check sustained energy, outages, deliverability and reserves separately. No statistical or engineering guarantee follows.
+
+Proof revision `636eba4c4523443edde914213dd326f157a43c26` builds on `585f02340fe1698cf24f9a85205bc6ff47aa418a` with Lean 4.36.0 and Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Reproduce with `lake build EnergyLib` and `lake env leanchecker --fresh EnergyLib.Reliability.Retirement`. The receipt names all eight declarations for `#print axioms`. Chromium passed mobile and desktop controls and 2,880 exhaustive small integer comparisons. Reproduce with Python Playwright and Chromium using `python scripts/check-retirement.py` at the repository root. Browser implementation and mathematical proof are separate.
+
+OpenAI Codex assisted with proofs, examples, testing and documentation. No independent human review is claimed.
+
 ## Contributing
 
 Read [START.md](START.md) and [ROADMAP.md](ROADMAP.md). Prefer one reusable theorem with a
