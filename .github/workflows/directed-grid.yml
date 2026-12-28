@@ -2,10 +2,10 @@
 name: Directed reserve bridge
 on:
   push:
-    branches: [main, 'research/directed-reserve-cuts']
-    paths: ['Bridges/**', 'docs/grid/**', 'tests/grid*', '.github/workflows/directed-grid.yml']
+    branches: [main, 'research/line-value', 'research/directed-reserve-cuts']
+    paths: ['Bridges/**', 'docs/grid/**', 'docs/line/**', 'tests/line*', 'tests/grid*', '.github/workflows/directed-grid.yml']
   pull_request:
-    paths: ['Bridges/**', 'docs/grid/**', 'tests/grid*', '.github/workflows/directed-grid.yml']
+    paths: ['Bridges/**', 'docs/grid/**', 'docs/line/**', 'tests/line*', 'tests/grid*', '.github/workflows/directed-grid.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,7 +33,7 @@ jobs:
           lake update
           lake exe cache get
           lake build EnergyLib.Foundations.Transmission
-      - name: Build, audit and independently replay GridReserve
+      - name: Build, audit and independently replay GridReserve and LineValue
         run: lake env bash Bridges/check-grid.sh .mel
   calculator:
     runs-on: ubuntu-24.04
@@ -47,11 +47,16 @@ jobs:
         run: |
           git rev-parse HEAD
           node tests/grid.test.js
+          node tests/line.test.js
       - name: Chromium controls and JSON export
         run: |
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
           npx playwright install chromium
           node tests/grid-browser.cjs
+          node tests/line-browser.cjs
       - name: Check the live Corridor Desk deployment through Lightcone
         if: github.ref == 'refs/heads/research/directed-reserve-cuts'
         run: node tests/grid-browser.cjs --live
+      - name: Check the deployed Grid Desk through Lightcone
+        if: github.ref == 'refs/heads/research/line-value'
+        run: node tests/line-browser.cjs --live
