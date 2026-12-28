@@ -27,7 +27,7 @@ with sync_playwright() as t:
         check("—")
         p.click("#demo")
         p.click("#add")
-        check("0.888 kW")
+        check("1 kW")
         p.click('[aria-label="Remove 3"]')
         check("2 kW")
         p.fill('label:has-text("Start") input', "11")

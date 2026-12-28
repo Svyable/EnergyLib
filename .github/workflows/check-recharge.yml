@@ -1,0 +1,24 @@
+name: Recharge Desk browser checks
+on:
+  push:
+    branches: [research/e065-renewable-recharge]
+    paths: ['scripts/check-recharge.py', '.github/workflows/check-recharge.yml']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify offline controls and compare retirement with exhaustive search
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          git hash-object docs/recharge/index.html
+          python3 -m venv "$RUNNER_TEMP/desk"
+          source "$RUNNER_TEMP/desk/bin/activate"
+          python -m pip install playwright==1.55.0
+          CHROMIUM="$(command -v google-chrome)" python scripts/check-recharge.py
