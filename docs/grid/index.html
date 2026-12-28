@@ -1,0 +1,209 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Desk | EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;background:#f3f3eb;color:#143c36;padding:3vw;font:16px/1.47 system-ui}h1{font:normal clamp(36px,5vw,58px) Georgia;letter-spacing:-.045em;margin:30px 0 12px}h2{font:normal 25px Georgia;margin:0 0 10px}p{max-width:76ch}a{color:inherit}header,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header,small{font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase}.stats,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.split{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}article,section{border-radius:16px;padding:20px;background:white;min-width:0}article{background:#123d38;color:#fff}strong{display:block;color:#d6f991;font:500 clamp(24px,3.6vw,44px) system-ui;letter-spacing:-.03em;overflow-wrap:anywhere}.line button,button,select,input{color:inherit;background:white;border:1px solid #a8beb2;font:inherit;border-radius:7px;padding:8px}button,select{cursor:pointer;font-size:14px}button:hover{background:#d6f991}input{text-align:right;width:78px;padding:6px}input:invalid{background:#fee5ca}table{border-collapse:collapse;font-size:14px;width:100%;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:6px 3px;border-bottom:1px solid #dce8de}th:first-child{text-align:left}.scroll{overflow:auto}#matrix input{width:56px}#matrix th{text-align:center}#matrix td{text-align:center}#matrix .in{background:#ffe2ac}.hit{background:#fff0d5}#flow,#cuts{line-height:1.8}#warn{background:#ffdbad;padding:10px;border-radius:8px}footer{font-size:14px;margin:18px 0}button:disabled{opacity:.5}svg{width:100%;max-height:310px}#tight{background:#e6efd1;padding:12px;border-radius:10px;margin:10px 0} @media(max-width:780px){.split{grid-template-columns:1fr}.stats{gap:6px}article,section{padding:12px}small{letter-spacing:0;font-size:11px}.stats{grid-template-columns:1fr 1fr}.stats article:first-child{grid-column:span 2}input{width:64px}button{font-size:13px}}
+</style>
+<header>EnergyLib / Grid Desk <a href="https://svyable.github.io/EnergyLib/corridor/">Corridor Desk ↗</a></header>
+<h1>Which regions need reserve?</h1>
+<p>Install capacity once. Reroute power after each outage. Compare a least-cost plan with installing the same number of kW at every site.</p>
+<div class="line"><button onclick="preset(0)">Hidden bottleneck</button><button onclick="preset(1)">Fractional optimum</button><button onclick="preset(2)">Two-region check</button><button id="save">Export evidence</button></div>
+<p id="warn" hidden role="alert"></p>
+<div class="stats" aria-live="polite"><article><small>Least installation cost</small><strong id="bill"></strong><span id="qty"></span></article><article><small>Equal kW per site</small><strong id="equal"></strong><span id="uniform"></span></article><article><small>Savings from siting</small><strong id="saveCost"></strong><span>at entered unit costs</span></article></div>
+<div class="line"><label>Sites <select id="count" onchange="resizeGrid(+this.value)"></select></label><label>Outage <select id="which" onchange="active=+this.value;build()"></select></label><button id="add" onclick="duplicate()">Copy outage</button><button id="remove" onclick="drop()">Remove outage</button></div>
+<div class="split"><section><h2>Supply and reserve</h2>
+<p>Net kW = demand minus available supply. Negative values mean spare power. Prices apply to every outage.</p>
+<div class="scroll"><table><thead><tr><th>Site</th><th>Net kW</th><th>$/kW</th><th>Buy kW</th></tr></thead><tbody id="sites"></tbody></table></div>
+<p id="tight"></p><div id="flow"></div></section>
+<section><h2>Directed line limits</h2>
+<p>Rows send, columns receive. Enter each direction separately in kW. Zero closes a link.</p>
+<div class="scroll"><table id="matrix"></table></div>
+<p id="explain"></p><button id="jump">Show limiting outage</button></section></div>
+<section><h2>What proves the cost?</h2><div id="cuts"></div><p>Each row prices a shortage after counting all possible imports. The combined prices charged to any site cannot exceed its unit cost. Their payments match the cost of the displayed feasible plan.</p></section>
+<footer><b>Scope</b> · 2–8 sites and up to 12 alternative outages. Whole inputs up to 9999 in magnitude, nonnegative costs and capacities. Installation is divisible. Directed links are lossless, local reserve is fully available, and surplus can be curtailed. No duration, ramp limits, AC physics, probability or safety guarantee. Calculations use exact fractions within the input limits. The browser checks its witnesses separately from Lean.
+<p><a href="https://github.com/Svyable/EnergyLib/blob/e7addb93f98129e2055dde9bd3e46c9830bf593d/Bridges/GridReserve.lean">Lean bridge ↗</a> · <a href="https://github.com/Svyable/EnergyLib/actions/runs/52383205577/job/162028756470">Verification run ↗</a></p></footer>
+<script>
+// Finite directed transport, with integer kW inputs. A row is a subset of sites.
+function plan(states,cost){
+ const n=cost.length, sites=cost.map((_,i)=>i), inside=(mask,i)=>!!(mask&(1<<i))
+ const cuts=[]
+ let worst={gap:0,size:1,mask:0,w:0}
+ for(let mask=1;mask<(1<<n);mask++){
+  const group=sites.filter(i=>inside(mask,i)), size=group.length
+  let row
+  states.forEach(({d,L},w)=>{
+   let demand=0,imports=0
+   for(const i of group){
+    demand+=d[i]
+    for(const j of sites)if(!inside(mask,j))imports+=L[j][i]
+   }
+   const gap=demand-imports
+   if(!row||gap>row.gap)row={mask,size,group,gap,w,demand,imports}
+  })
+  if(row.gap>0)cuts.push(row)
+  if(row.gap*worst.size>worst.gap*size)worst=row
+ }
+ // Maximize cut payments subject to site budgets. Slack prices give the installation.
+ // Every tableau entry shares one denominator. Reject any inexact pivot.
+ const j=cuts.length, end=j+n, basis=sites.map(i=>j+i)
+ const tab=sites.map(i=>[...cuts.map(c=>+inside(c.mask,i)),...sites.map(k=>+(i===k)),cost[i]])
+ const obj=[...cuts.map(c=>-c.gap),...sites.map(()=>0),0]
+ tab.push(obj)
+ let den=1,steps=0
+ while(true){
+  const col=obj.findIndex((v,i)=>i<end&&v<0)
+  if(col<0)break
+  let p=-1
+  for(const i of sites)if(tab[i][col]>0){
+   const delta=p<0?-1:tab[i][end]*tab[p][col]-tab[p][end]*tab[i][col]
+   if(delta<0||(delta===0&&basis[i]<basis[p]))p=i
+  }
+  if(p<0||++steps>10000)throw Error('No certified pivot')
+  const pivot=tab[p][col]
+  for(let i=0;i<=n;i++)if(i!==p){
+   const factor=tab[i][col]
+   for(let k=0;k<=end;k++){
+    const v=tab[i][k]*pivot-factor*tab[p][k]
+    if(!Number.isSafeInteger(v)||v%den)throw Error('Inexact arithmetic')
+    tab[i][k]=v/den
+   }
+  }
+  den=pivot;basis[p]=col
+ }
+ const x=sites.map(i=>obj[j+i]),prices=cuts.map(()=>0)
+ basis.forEach((id,i)=>{if(id<j)prices[id]=tab[i][end]})
+ const bill=x.reduce((s,z,i)=>s+z*cost[i],0)
+ const dual=prices.reduce((s,z,i)=>s+z*cuts[i].gap,0)
+ if(!Number.isSafeInteger(bill)||bill!==dual||x.some(z=>z<0)||prices.some(z=>z<0)||
+    cuts.some(c=>c.group.reduce((s,i)=>s+x[i],0)<den*c.gap)||
+    sites.some(i=>prices.reduce((s,z,k)=>s+(inside(cuts[k].mask,i)?z:0),0)>cost[i]*den))
+    throw Error('Cut certificate mismatch')
+ const flows=states.map(({d,L})=>route(d,L,x,den))
+ return {x,bill,den,flows,worst,priced:cuts.flatMap((c,i)=>prices[i]?[{...c,price:prices[i]}]:[])}
+}
+// Residual-path max flow on the net surpluses with a virtual source and sink.
+function route(d,L,x,den){
+ const n=x.length,N=n+2,s=n,t=n+1
+ const cap=Array.from({length:N},()=>Array(N).fill(0))
+ for(let i=0;i<n;i++){
+  for(let j=0;j<n;j++)cap[i][j]=L[i][j]*den
+  cap[s][i]=Math.max(0,x[i]-den*d[i]);cap[i][t]=Math.max(0,den*d[i]-x[i])
+ }
+ const a=cap.map(r=>r.slice())
+ while(true){
+  const parent=Array(N).fill(-1),q=[s];parent[s]=s
+  for(const u of q)for(let v=0;v<N;v++)if(parent[v]<0&&a[u][v]>0){parent[v]=u;q.push(v)}
+  if(parent[t]<0)break
+  let aug=Infinity
+  for(let v=t;v!==s;v=parent[v])aug=Math.min(aug,a[parent[v]][v])
+  for(let v=t;v!==s;v=parent[v]){a[parent[v]][v]-=aug;a[v][parent[v]]+=aug}
+ }
+ const f=L.map((row,i)=>row.map((_,j)=>Math.max(0,cap[i][j]-a[i][j])))
+ for(let i=0;i<n;i++){
+  let net=0
+  for(let j=0;j<n;j++){
+   if(f[i][j]>L[i][j]*den)throw Error('Line limit exceeded')
+   net+=f[i][j]-f[j][i]
+  }
+  if(a[i][t]||den*d[i]+net>x[i])throw Error('Dispatch mismatch')
+ }
+ return f
+}
+const $=id=>document.getElementById(id), nameOf=i=>'ABCDEFGH'[i]
+let states,cost,active=0
+function preset(k){
+ active=0
+ if(k===0){
+  cost=[1,1,1,2]
+  states=[{d:[-12,0,6,6],L:[[0,12,0,0],[0,0,4,0],[0,0,0,12],[0,0,12,0]]}]
+ }else if(k===1){
+  cost=[1,1,1]
+  states=[0,1,2].map(i=>{
+   const d=[0,0,0],L=d.map(()=>[0,0,0]);d[i]=1;d[(i+2)%3]=-1
+   L[(i+1)%3][i]=1;return {d,L}
+  })
+ }else{
+  cost=[1,1];states=[[40,0],[0,40]].map(d=>({d,L:[[0,5],[5,0]]}))
+ }
+ build()
+}
+function resizeGrid(n){
+ const ids=Array.from({length:n},(_,i)=>i)
+ cost=ids.map(i=>cost[i]??1)
+ states=states.map(({d,L})=>({d:ids.map(i=>d[i]??0),L:ids.map(i=>ids.map(j=>L[i]?.[j]??0))}))
+ build()
+}
+function duplicate(){states.push(structuredClone(states[active]));active=states.length-1;build()}
+function drop(){states.splice(active,1);active=0;build()}
+function field(parent,label,array,i,signed=false){
+ const a=document.createElement('input');a.setAttribute('aria-label',label);a.value=array[i]
+ a.pattern=signed?'-?[0-9]{1,4}':'[0-9]{1,4}';a.required=true
+ a.oninput=()=>{if(a.validity.valid)array[i]=Number(a.value);render()}
+ parent.append(a)
+}
+function build(){
+ const s=states[active]
+ $('count').value=cost.length
+ $('which').innerHTML=states.map((_,i)=>'<option value="'+i+'">'+(i+1)+'</option>').join('')
+ $('which').value=active
+ $('sites').replaceChildren()
+ $('matrix').innerHTML='<tr><th>→</th>'+cost.map((_,i)=>'<th>'+nameOf(i)+'</th>').join('')+'</tr>'
+ cost.forEach((_,i)=>{
+  const r=$('sites').insertRow(),q=$('matrix').insertRow()
+  r.innerHTML=q.innerHTML='<th>'+nameOf(i)+'</th>'
+  field(r.insertCell(),'Net '+nameOf(i),s.d,i,true)
+  field(r.insertCell(),'Cost '+nameOf(i),cost,i);r.insertCell()
+  cost.forEach((_,j)=>{
+   const c=q.insertCell()
+   if(i===j)c.textContent='—'
+   else field(c,nameOf(i)+' to '+nameOf(j),s.L[i],j)
+  })
+ })
+ render()
+}
+function frac(x,y=1){
+ const gcd=(a,b)=>b?gcd(b,a%b):a,g=gcd(Math.abs(x),y)
+ return String(x/g)+(y===g?'':'/'+(y/g))
+}
+function render(){
+ const bad=!!document.querySelector('input:invalid')
+ $('warn').hidden=true
+ for(const id of ['which','count','add','remove','save','jump'])$(id).disabled=bad
+ $('add').disabled=bad||states.length>=12;$('remove').disabled=bad||states.length===1
+ for(const id of ['bill','qty','equal','uniform','saveCost','tight','flow','cuts','explain'])$(id).textContent='—'
+ for(const r of $('sites').rows){r.cells[3].textContent='—';r.className=''}
+ document.querySelectorAll('.in').forEach(a=>a.className='')
+ try{
+  if(bad)throw Error('Check the highlighted fields. Use whole kW and unit costs, 0–9999. Only net demand may be negative.')
+  const p=plan(states,cost),b=p.worst,z=p.den,uniform=cost.reduce((a,c)=>a+c,0)*b.gap
+  $('bill').textContent='$'+frac(p.bill,z)
+  $('qty').textContent=frac(p.x.reduce((a,c)=>a+c,0),z)+' kW installed'
+  $('equal').textContent=frac(b.gap,b.size)+' kW'
+  $('uniform').textContent='$'+frac(uniform,b.size)+' total'
+  $('saveCost').textContent='$'+frac(uniform*z-p.bill*b.size,b.size*z)
+  const transfers=[]
+  p.x.forEach((v,i)=>{
+   const tr=$('sites').rows[i];tr.cells[3].textContent=frac(v,z)
+   if(active===b.w&&(b.mask>>i&1))tr.className='hit'
+   p.flows[active][i].forEach((f,j)=>{
+    if(f)transfers.push(nameOf(i)+' → '+nameOf(j)+' · '+frac(f,z)+' kW')
+    if(active===b.w&&!(b.mask>>i&1)&&(b.mask>>j&1)&&states[active].L[i][j])$('matrix').rows[i+1].cells[j+1].className='in'
+   })
+  })
+  $('flow').textContent=transfers.length?'Outage '+(active+1)+' transfers: '+transfers.join(' / '):'No transfer needed for this outage.'
+  $('tight').textContent=b.mask?'Equal installation is set by '+b.group.map(nameOf).join(' + ')+' in outage '+(b.w+1)+'. '+b.demand+' kW net need − '+b.imports+' kW imports = '+b.gap+' kW across '+b.size+' site(s).':'Every cut clears without new reserve.'
+  $('explain').textContent=active===b.w&&b.mask?'Green rows form the limiting group for equal installation. Amber cells show links entering that group.':'Each outage can have different demands and limits. Copy this one to try a line failure.'
+  $('jump').disabled=!b.mask||active===b.w;$('jump').onclick=()=>{active=b.w;build()}
+  $('cuts').textContent=p.priced.map(c=>'Outage '+(c.w+1)+' · '+c.group.map(nameOf).join(' + ')+' · '+c.gap+' kW × $'+frac(c.price,z)+'/kW = $'+frac(c.gap*c.price,z)).join('  /  ')||'No positive prices are necessary. The feasible plan costs $0.'
+  $('save').onclick=()=>{
+   const a=document.createElement('a')
+   const data={source:'https://github.com/Svyable/EnergyLib/blob/e7addb93f98129e2055dde9bd3e46c9830bf593d/Bridges/GridReserve.lean',units:'kW, $/kW. Indices start at zero. Divide x, bill, flows and price by den. Input data and cut gaps are unscaled.',cost,states,...p}
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+   a.download='grid-certificate.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+ }catch(e){$('warn').hidden=false;$('warn').textContent=e.message;$('save').disabled=true}
+}
+$('count').innerHTML=[2,3,4,5,6,7,8].map(n=>'<option>'+n+'</option>').join('')
+preset(0)
+</script></html>

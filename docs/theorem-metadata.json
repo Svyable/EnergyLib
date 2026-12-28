@@ -175,5 +175,69 @@
   "EnergyLib.Foundations.Reliability.stranded_surplus": {
     "family": "Reliability",
     "statement": "With a balanced aggregate and only 5 kW of line capacity, a 20 kW eastern deficit requires 15 kW locally."
+  },
+  "EnergyLib.Recharge.dominates": {
+    "family": "Recharge",
+    "statement": "Taking all usable surplus up to capacity gives at least as much stored energy at every boundary as any feasible dispatch."
+  },
+  "EnergyLib.Recharge.realize": {
+    "family": "Recharge",
+    "statement": "The clipped state trajectory can be realized by an explicit accepted charge whenever it respects reserve."
+  },
+  "EnergyLib.Recharge.feasible_iff": {
+    "family": "Recharge",
+    "statement": "A retirement is feasible exactly when fleet, power and greedy state checks pass."
+  },
+  "EnergyLib.Recharge.stock_antitone": {
+    "family": "Recharge",
+    "statement": "More retirement cannot increase stored energy at any boundary under the greedy policy."
+  },
+  "EnergyLib.Recharge.stock_continuous": {
+    "family": "Recharge",
+    "statement": "Greedy inventory varies continuously with the retirement decision."
+  },
+  "EnergyLib.Recharge.feasible_lower": {
+    "family": "Recharge",
+    "statement": "Every smaller nonnegative retirement remains feasible."
+  },
+  "EnergyLib.Recharge.optimal": {
+    "family": "Recharge",
+    "statement": "A feasible baseline yields an attained maximum and the entire closed feasible interval."
+  },
+  "EnergyLib.Recharge.deficit_bound": {
+    "family": "Recharge",
+    "statement": "For a deficit interval, stored withdrawal cannot exceed retained full capacity less reserve."
+  },
+  "EnergyLib.Recharge.sunset_max": {
+    "family": "Recharge",
+    "statement": "The sunny then dark two-hour schedule permits exactly 2 kW of retirement."
+  },
+  "EnergyLib.Recharge.darkFirst_impossible": {
+    "family": "Recharge",
+    "statement": "Reversing those same two intervals makes even the original fleet inadequate."
+  },
+  "EnergyLib.Storage.Bids.break_even": {
+    "family": "Storage bids",
+    "statement": "For a positive purchase, the trade covers its cost exactly when the buy price is at most the efficiency-adjusted sale price."
+  },
+  "EnergyLib.Storage.Bids.gap": {
+    "family": "Storage bids",
+    "statement": "Foregone margin equals unused profitable capacity times positive spread plus purchased units times adverse spread."
+  },
+  "EnergyLib.Storage.Bids.best": {
+    "family": "Storage bids",
+    "statement": "With a nonnegative input cap, maximum margin is the cap times the positive part of the adjusted spread."
+  },
+  "EnergyLib.Storage.Bids.optimal_iff": {
+    "family": "Storage bids",
+    "statement": "A positive adjusted spread calls for the full cap, a negative one calls for zero and every feasible purchase ties at zero spread."
+  },
+  "EnergyLib.Storage.Bids.quoted_spread_loss": {
+    "family": "Storage bids",
+    "statement": "Buying 100 units at 85 and selling at 100 with two 90% conversions loses 400."
+  },
+  "EnergyLib.Storage.Bids.zero_purchase": {
+    "family": "Storage bids",
+    "statement": "An idle trade can break even even when a positive purchase would lose money."
   }
 }

@@ -1,6 +1,6 @@
-# Microgrid energy ledger — unverified candidate
+# Microgrid energy ledger — verification history
 
-**Status: UNVERIFIED.** The Lean toolchain and shared artifact cache are absent in the current executor. Compilation, named axiom audit and kernel replay have not been performed. This source must not be reported as a verified theorem, credited as an accepted external contribution, or merged until its exact source passes the appropriate checks. The ordinary draft PR workflow is configured to check the exact source, 17 named declarations and a fresh module replay; its result remains pending. No additional cold local toolchain restore.
+**Initial checkpoint (historical): UNVERIFIED.** The Lean toolchain and shared artifact cache are absent in the current executor. Compilation, named axiom audit and kernel replay have not been performed. This source must not be reported as a verified theorem, credited as an accepted external contribution, or merged until its exact source passes the appropriate checks. The ordinary draft PR workflow is configured to check the exact source, 17 named declarations and a fresh module replay; its result remains pending. No additional cold local toolchain restore.
 
 ## Source provenance
 
@@ -29,3 +29,7 @@ Two-interval control: opening 1 kWh, first interval 2 h with supply 5 kW, demand
 - No task status, proof-receipt catalog, or dependency changes. One focused step in the existing native workflow checks the proposed port. No external contact or donor-repository PR.
 
 Original code 0BSD, documentation CC0. AI-assisted.
+
+## Subsequent hosted verification
+
+The candidate at `5768d6c8134ca7da87261ed0a84f68122632dc80` passed [exact-head hosted CI](https://github.com/Svyable/EnergyLib/actions/runs/52385950800/job/162038074559), including the 17 named standard-only audits and independent fresh target replay. These receipts apply to that revision; integration with current main requires a fresh exact-head run. The proof and audit source are unchanged by that integration.

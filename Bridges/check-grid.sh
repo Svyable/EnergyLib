@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: 0BSD
+# From the repository root, after building EnergyLib.Foundations.Transmission:
+# lake env bash Bridges/check-grid.sh /path/to/matheconlib
+set -euo pipefail
+mel=$(realpath "$1")
+test "$(git -C "$mel" rev-parse HEAD)" = be6aed147eeeaeef264c4805275f0115e3586110
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+export LEAN_PATH="$out:$LEAN_PATH"
+for path in MathEconLib/ForMathlib/LinearAlgebra/Farkas MathEconLib/Optimization/FiniteLP MathEconLibExamples/Choice/AidEntry MathEconLibExamples/Energy/GridCuts; do
+  mkdir -p "$out/$(dirname "$path")"
+  git -C "$mel" diff --exit-code HEAD -- "$path.lean"
+  echo "$path $(git -C "$mel" hash-object "$path.lean")"
+  lean -R "$mel" -DautoImplicit=false -DwarningAsError=true -o "$out/$path.olean" "$mel/$path.lean"
+done
+echo "HEAD=$(git rev-parse HEAD) BLOB=$(git hash-object Bridges/GridReserve.lean)"
+if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' Bridges/GridReserve.lean; then exit 1; fi
+lean -R Bridges -DautoImplicit=false -DwarningAsError=true -o "$out/GridReserve.olean" Bridges/GridReserve.lean
+python3 - "$out" <<'PY'
+import pathlib,re,sys
+folder=pathlib.Path(sys.argv[1])
+names=re.findall(r'^(?:theorem|def) (\w+)',pathlib.Path('Bridges/GridReserve.lean').read_text(),re.M)
+assert len(names)>=10
+(folder/'Audit.lean').write_text('import GridReserve\n'+''.join('#print axioms EnergyLib.GridReserve.'+n+'\n' for n in names))
+PY
+lean -DwarningAsError=true "$out/Audit.lean" | tee "$out/audit.log"
+python3 - "$out" <<'PY'
+import pathlib,re,sys
+folder=pathlib.Path(sys.argv[1])
+log=(folder/'audit.log').read_text()
+names=re.findall(r'#print axioms (\S+)',(folder/'Audit.lean').read_text())
+for n in names:
+    hit=re.search("'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",log)
+    if hit:
+        assert set(map(str.strip,hit[1].split(','))) <= {'propext','Classical.choice','Quot.sound'}, n
+    else:
+        assert "'"+n+"' does not depend on any axioms" in log,n
+print('Checked',len(names),'bridge declarations')
+PY
+echo 'Starting independent replay'
+leanchecker --fresh GridReserve
+echo 'Independent replay passed'
