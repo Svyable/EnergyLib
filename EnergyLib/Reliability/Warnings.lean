@@ -213,7 +213,7 @@ theorem policy_safe (w : Bool) : Safe fork 2 (if w then 1 else 0) (policy w) := 
   by_cases h : 1 ≤ t + (if w then 1 else 0)
   · have eq := congrFun (congrFun (same.1 1 (by decide) h) 2) 0
     have su : s = u := by
-      fin_cases s <;> fin_cases u <;> norm_num [fork] at eq ⊢
+      fin_cases s <;> fin_cases u <;> norm_num [fork] at eq <;> rfl
     rw [su]
   · cases w
     · have : t = 0 := by simp at h; omega
