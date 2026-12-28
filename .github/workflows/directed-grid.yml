@@ -2,10 +2,10 @@
 name: Directed reserve bridge
 on:
   push:
-    branches: [main, 'research/directed-reserve-cuts']
-    paths: ['Bridges/**', 'docs/grid/**', 'tests/grid*', '.github/workflows/directed-grid.yml']
+    branches: [main, 'research/line-value', 'research/directed-reserve-cuts']
+    paths: ['Bridges/**', 'docs/grid/**', 'docs/line/**', 'tests/line*', 'tests/grid*', '.github/workflows/directed-grid.yml']
   pull_request:
-    paths: ['Bridges/**', 'docs/grid/**', 'tests/grid*', '.github/workflows/directed-grid.yml']
+    paths: ['Bridges/**', 'docs/grid/**', 'docs/line/**', 'tests/line*', 'tests/grid*', '.github/workflows/directed-grid.yml']
   workflow_dispatch:
 permissions:
   contents: read
