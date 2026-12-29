@@ -4,6 +4,8 @@
 <style>
 *{box-sizing:border-box}body{max-width:1080px;margin:auto;background:#f6f4eb;padding:24px;color:#123337;font:16px/1.5 system-ui}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}header{border-bottom:1px solid #bbc9bd;padding-bottom:14px}small,b{font:bold 12px monospace;letter-spacing:.08em;text-transform:uppercase}h1,h2,strong{font:normal 26px Georgia;margin:0 0 10px}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.04em;margin-top:20px}p{margin:8px 0 15px}main{display:grid;grid-template-columns:38% 1fr;gap:14px}section{background:white;border-radius:16px;padding:20px;margin-bottom:14px}input,button{border:1px solid #acc4bb;border-radius:7px;background:white;color:inherit;font:inherit;padding:8px;min-width:0}input{width:100%;text-align:right}button{cursor:pointer;font-size:14px}button:hover,#save{background:#ffd17b;color:#123337}label{display:grid;grid-template-columns:1fr 32%;gap:7px;align-items:center;margin-top:10px;font-size:14px}input:invalid{background:#ffd4bc}#hero{background:#103c40;color:white}strong{display:block;font-size:54px;color:#aff2cf}#range{accent-color:#08796d}svg{width:100%;display:block}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:9px 0}th:first-child,td:first-child{text-align:left}details,.hint,footer{font-size:14px}summary{cursor:pointer}a{color:#07685a}#error{color:#98372d}hr{border:0;border-top:1px solid #ddd;margin:18px 0} @media(max-width:760px){body{padding:12px}main{display:flex;flex-direction:column;gap:0}article{display:contents}#hero{order:-1}section{padding:14px}table{font-size:13px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <header><b>EnergyLib / Investment</b><button id="save">Export evidence ↓</button></header>
 <h1>Warning Value Desk</h1><p>One of two sites will lose its feeder. How much is it worth knowing which one before routing a shared energy reserve?</p>
 <p id="error" role="alert"></p>
@@ -14,8 +16,10 @@
 <article><section id="hero" aria-live="polite"><small>Maximum break-even warning fee</small><strong id="value"></strong><p id="decision"></p>
 <svg id="chart" viewBox="0 0 480 182" role="img" aria-label="Break-even warning fee against shared energy"></svg>
 <small>Shared energy available before isolation · kWh</small></section>
-<section id="plan"><h2>What to buy</h2><table><thead><tr><th>Dedicated backup</th><th>Late or none</th><th>Timely</th></tr></thead><tbody id="rows"></tbody></table><p id="route"></p><p id="peak"></p><details><summary>Check the certificate</summary><p id="proof"></p><a href="https://github.com/Svyable/EnergyLib/blob/research/warning-capital/EnergyLib/Reliability/WarningCapital.lean">Lean source ↗</a></details></section></article></main>
-<footer>EnergyLib · Two-site planning example · <a href="https://svyable.github.io/EnergyLib/expansion/">Outage Sizing Desk ↗</a></footer>
+<section id="plan"><h2>What to buy</h2><span class="mobile-scroll-hint">Scroll table horizontally if needed.</span><div class="mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table><thead><tr><th>Dedicated backup</th><th>Late or none</th><th>Timely</th></tr></thead><tbody id="rows"></tbody></table></div><p id="route"></p><p id="peak"></p><details><summary>Check the certificate</summary><p id="proof"></p><a href="https://github.com/Svyable/EnergyLib/blob/research/warning-capital/EnergyLib/Reliability/WarningCapital.lean">Lean source ↗</a></details></section></article></main>
+<footer>EnergyLib · Two-site planning example · <a href="https://svyable.github.io/EnergyLib/expansion/">Outage Sizing Desk ↗</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 function solve([a,b,h,p,r,fee]){
  const x=Math.max(0,a-h),y=Math.max(0,b-h),extra=Math.max(0,a+b-h-x-y)

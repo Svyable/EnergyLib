@@ -21,6 +21,8 @@ article{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margi
 article div{font-size:15px;overflow-wrap:anywhere}i{background:#23736e}
 @media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:16px repeat(4,minmax(0,1fr)) 24px;gap:5px}article{padding:8px}article div{font-size:13px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / RECHARGE DESK</a><span>kW · kWh</span></header>
 <h1>Can daylight cover the night?</h1>
 <p>Find the largest reduction in firm generation that keeps every interval supplied. Change the order of sunlight and demand to see when stored power is available.</p>
@@ -28,15 +30,17 @@ article div{font-size:15px;overflow-wrap:anywhere}i{background:#23736e}
 <section aria-live=polite><small id=tag></small><strong id=answer></strong><p id=why></p><p id=limits></p></section>
 <h2>Fleet &amp; battery</h2><div class=grid id=fields></div>
 <div class=pair><h2>Intervals in order</h2><button id=add>+ Interval</button></div>
-<div class=row><small>ID</small><small>Load<br>kW</small><small>Green<br>kW</small><small>Time<br>h</small><small>Kept<br>%</small></div>
-<div id=rows></div>
+<span class="mobile-scroll-hint">Scroll the schedule horizontally to edit every column.</span><div class="mobile-scroll wide-schedule" role="region" aria-label="Scrollable editable schedule" tabindex="0"><div class=row><small>ID</small><small>Load<br>kW</small><small>Green<br>kW</small><small>Time<br>h</small><small>Kept<br>%</small></div>
+<div id=rows></div></div>
 <details open><summary>How to read the schedule</summary>
 <p>Green is available renewable power. Kept is the percentage of stored energy left after standing losses for that entire interval. We apply this loss first, then settle the interval and check the reserve. Bars show ending charge relative to size.</p>
 <p>Remaining firm power and renewables serve load first. Surplus can charge the battery within its power and energy limits. Spill is unused grid-side surplus, including any excess firm supply. Charge and discharge readings are grid-side energy. Energy lost in conversion is separate from spill.</p>
 <p>Use up to 24 rows with constant powers per row. Enter 0–9999.99 for quantities, positive durations and whole percentages. Conversion efficiencies must be positive. The desk uses exact integer fractions and binary search over whole watts. Readings are rounded to three decimals. The Lean result concerns real-valued decisions. This browser is tested separately.</p>
 <p>No grid bottlenecks, ramp constraints, fuel limits, within-interval reserve checks, terminal target above reserve or uncertainty. This deterministic model cannot certify plant closure.</p>
 </details>
-<footer><a href="https://svyable.github.io/EnergyLib/outage/">Compare Outage Desk</a><a href="https://svyable.github.io/lightcone/libs/field/#energy">Lightcone · Energy</a></footer>
+<footer><a href="https://svyable.github.io/EnergyLib/outage/">Compare Outage Desk</a><a href="https://svyable.github.io/lightcone/libs/field/#energy">Lightcone · Energy</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 const el=id=>document.getElementById(id),rows=el('rows'),fields=el('fields')
 for(const label of ['Firm kW','Charge kW','Discharge kW','Size kWh','Start kWh','Reserve kWh','Charge eff. %','Discharge eff. %'])fields.insertAdjacentHTML('beforeend','<label>'+label+'<input inputmode=decimal></label>')

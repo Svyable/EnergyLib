@@ -11,6 +11,8 @@
 #decision{font-weight:600}#warn{line-height:1.5}small{letter-spacing:.8px}
 .stats strong{font-size:clamp(22px,3.3vw,39px)}.hint{font-size:14px;color:#48665e}#curve{padding:8px}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <header>EnergyLib / Line Value <a href="https://svyable.github.io/EnergyLib/grid/">Grid Desk ↗</a></header>
 <h1>When does a bigger line stop paying?</h1>
 <p>Compare a one-way transmission upgrade with firm storage at its receiving site. Existing resources stay fixed. The added capacity survives every listed outage.</p>
@@ -28,11 +30,13 @@
 <p id="trial"></p><p class="hint">Setup is charged only if you build. At equal total cost the calculator prefers no line investment. Test sizes above the cap to see what a larger project would be worth.</p></section>
 <div class="line" style="margin-top:22px"><label>Sites <select id="count" onchange="resizeGrid(+this.value)"></select></label><label>Outage <select id="which" onchange="active=+this.value;build()"></select></label><button id="add" onclick="duplicate()">Copy outage</button><button id="remove" onclick="drop()">Remove outage</button></div>
 <div class="split"><section><h2>Local supply</h2><p>Net kW is demand minus available power after the outage. Negative means spare supply.</p>
-<table><thead><tr><th>Site</th><th>Net kW</th><th>Buy kW</th></tr></thead><tbody id="sites"></tbody></table><p id="flows"></p></section>
-<section><h2>Existing line limits</h2><p>Rows send, columns receive. Enter kW by direction. Green marks the proposed upgrade.</p><div class="scroll"><table id="matrix"></table></div></section></div>
+<span class="mobile-scroll-hint">Scroll table horizontally if needed.</span><div class="mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table><thead><tr><th>Site</th><th>Net kW</th><th>Buy kW</th></tr></thead><tbody id="sites"></tbody></table></div><p id="flows"></p></section>
+<section><h2>Existing line limits</h2><p>Rows send, columns receive. Enter kW by direction. Green marks the proposed upgrade.</p><div class="scroll mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table id="matrix"></table></div></section></div>
 <section><h2>Which groups set the limit?</h2><div id="witness"></div></section>
 <footer><b>Scope</b> · 2–8 sites and 1–12 alternative outages. Whole-number inputs up to 9999 in magnitude. Storage is fully deliverable power for one emergency period. Use comparable costs over the same horizon. No losses, ramping, AC constraints, recharge, duration sizing or safety certification. Power may be curtailed. Browser inputs and arithmetic are checked separately from Lean.
-<p><a href="https://github.com/Svyable/EnergyLib/blob/d3afecb52d8516a57ecc38bb72611598c905933b/Bridges/LineValue.lean">Lean source ↗</a> · <a href="https://github.com/Svyable/EnergyLib/actions/workflows/directed-grid.yml?query=branch%3Aresearch%2Fline-value">Verification runs ↗</a></p></footer>
+<p><a href="https://github.com/Svyable/EnergyLib/blob/d3afecb52d8516a57ecc38bb72611598c905933b/Bridges/LineValue.lean">Lean source ↗</a> · <a href="https://github.com/Svyable/EnergyLib/actions/workflows/directed-grid.yml?query=branch%3Aresearch%2Fline-value">Verification runs ↗</a></p>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 function analyze(states,a,b,p,q,F,K,t){
  const n=states[0].d.length

@@ -43,6 +43,14 @@ jobs:
           mkdir _site
           cp -R docs/. _site/
           node scripts/generate-catalog.js _site/catalog.json "$(git rev-parse HEAD)"
+      - name: Test generated Pages at phone and desktop widths
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/mobile-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/mobile-browser/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tests/mobile-browser.cjs _site EnergyLib
       - name: Observe merged PR history at this exact main head
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
