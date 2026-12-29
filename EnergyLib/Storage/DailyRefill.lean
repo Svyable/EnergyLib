@@ -5,6 +5,7 @@ SPDX-License-Identifier: 0BSD
 module
 
 public import EnergyLib.Storage.SpillCapacity
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Storage refilled by choice, on a day that repeats
@@ -345,8 +346,9 @@ theorem midday_forever_iff (capacity : ℝ) :
     (∃ initial added state,
         ∀ n, Supplies n 0 capacity initial steadyDemand middayRefill added state) ↔
       2 ≤ capacity := by
-  rw [supplies_forever_iff (day := 3) (by norm_num) (fun _ => rfl)
-    (fun k => by simp [middayRefill]) (fun _ => zero_le_one)
+  rw [supplies_forever_iff (demand := steadyDemand) (refill := middayRefill) (day := 3)
+    (by norm_num) (fun _ => rfl)
+    (fun k => by simp [middayRefill]) (fun k => by norm_num [steadyDemand])
     (fun k => by unfold middayRefill; split_ifs <;> norm_num),
     one_day_misses_midnight.1, one_day_misses_midnight.2.2]
   simp
