@@ -22,7 +22,9 @@
 <div id="schedule"><table><thead><tr><th>Minute</th><th>kWh</th><th>West alert</th><th>East alert</th></tr></thead><tbody id="rows"></tbody></table></div>
 </details><p id="short" class="hint"></p></section></article></main>
 <footer><h2>Reading the result</h2><p>Exactly one of two equally likely sites loses supply. Each needs the same energy. We send the entire shared reserve at a constant rate. Before decoding, transfers always go west in this optimal construction. After decoding, only the remaining energy can follow the alert. A tie favors skipping the report, then fewer copies and shorter sensing.</p>
-<p>Costs are per event. We assume symmetric errors, independent sensor and channel, and the same average copy and pair rates across feasible lengths. We allow arbitrary dependence between copies. No report uses a fixed route. Emergency purchases are unlimited. Batteries are dedicated usable energy, with no additional power, loss or cycling model. This is a planning example with assumed accuracy improvements. Displayed values are rounded. Export includes integer ratios, failure laws and quadratic bounds. The software implements the model separately from the Lean proof.</p></footer>
+<p>Costs are per event. We assume symmetric errors, independent sensor and channel, and the same average copy and pair rates across feasible lengths. We allow arbitrary dependence between copies. No report uses a fixed route. Emergency purchases are unlimited. Batteries are dedicated usable energy, with no additional power, loss or cycling model. This is a planning example with assumed accuracy improvements. Displayed values are rounded. Export includes integer ratios, failure laws and quadratic bounds. The software implements the model separately from the Lean proof.</p>
+<a class="liblib-link" style="display:flex;align-items:center;min-height:44px" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 function optimize([B,Q,S,D,H,P,V,T,N,M,R,G]){
  const Z=10000n,[b,q,s,d,h,p,v,t]=[Math.round(B*100),Math.round(Q*100),Math.round(S*100),D,H,P,V,T].map(BigInt)
