@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: 0BSD
+name: OddVote reports
+on:
+  push:
+    branches: [main, 'research/odd-repetition']
+    paths: ['Bridges/OddVote.lean', 'Bridges/check-oddvote.sh', 'docs/oddvote/**', 'tests/oddvote*', '.github/workflows/odd-repetition.yml']
+  pull_request:
+    paths: ['Bridges/OddVote.lean', 'Bridges/check-oddvote.sh', 'docs/oddvote/**', 'tests/oddvote*', '.github/workflows/odd-repetition.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: Svyable/matheconlib
+          ref: be6aed147eeeaeef264c4805275f0115e3586110
+          path: .matheconlib
+          persist-credentials: false
+      - name: Build pinned native modules
+        run: |
+          set -eo pipefail
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          lake exe cache get
+          echo "HEAD=$(git rev-parse HEAD) SOURCE=$(git hash-object Bridges/OddVote.lean) MATHLIB=$(git -C .lake/packages/mathlib rev-parse HEAD)"
+          lake build EnergyLib.Reliability.NoisyWarning
+          lake env bash Bridges/check-oddvote.sh
+      - name: Audit public declarations
+        run: |
+          set -euo pipefail
+          file=Bridges/OddVote.lean
+          if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' "$file"; then exit 1; fi
+          python3 - <<'PY'
+          import re,pathlib
+          names=re.findall(r'^(?:theorem|def|structure|abbrev) (\w+)',pathlib.Path('Bridges/OddVote.lean').read_text(),re.M)
+          assert len(names)>=21
+          pathlib.Path('Audit.lean').write_text('import OddVote\n'+''.join('#print axioms EnergyLib.OddVote.'+n+'\n' for n in names))
+          PY
+          lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" lean -DwarningAsError=true Audit.lean' | tee audit.log
+          python3 - . <<'PY'
+          import pathlib,re,sys
+          folder=pathlib.Path(sys.argv[1])
+          log=(folder/'audit.log').read_text()
+          names=re.findall(r'#print axioms (\S+)',(folder/'Audit.lean').read_text())
+          for n in names:
+              hit=re.search("'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",log)
+              if hit:
+                  assert set(map(str.strip,hit[1].split(','))) <= {'propext','Classical.choice','Quot.sound'}, n
+              else:
+                  assert "'"+n+"' does not depend on any axioms" in log,n
+          print('Checked',len(names),'oddvote declarations')
+          PY
+      - name: Independent replay
+        run: lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" leanchecker --fresh OddVote'
+  desk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: node tests/oddvote.test.js
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npx playwright install chromium
+          node tests/oddvote-browser.cjs
