@@ -204,7 +204,7 @@ theorem lift_marginals (L : CountLaw n Ω) {s d : ℝ} (hm : L.Moments s d) :
         rw [← Finset.mul_sum, hstep]
       _ = _ := by
         unfold CountLaw.expect
-        rw [Finset.sum_div]
+        simp only [div_eq_mul_inv, Finset.sum_mul]
         apply Finset.sum_congr rfl
         intro ω _
         ring
