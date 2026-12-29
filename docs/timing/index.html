@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timing Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f4f3eb;color:#123337;padding:22px;font:16px/1.5 system-ui}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{border-bottom:1px solid #bccbc2;padding-bottom:12px}small,b{font:bold 12px monospace;letter-spacing:.07em;text-transform:uppercase}h1,h2,strong{font:normal 26px Georgia;margin:0 0 10px}h1{font-size:clamp(40px,6vw,70px);letter-spacing:-.04em;margin-top:22px}p{margin:8px 0 16px}main{display:grid;grid-template-columns:37% 1fr;gap:14px}section{background:white;padding:20px;border-radius:16px;margin-bottom:14px}input,button{border:1px solid #afc0bb;border-radius:7px;font:inherit;color:inherit;background:white;padding:8px;min-width:0}input{width:100%;text-align:right}button{cursor:pointer;font-size:14px}button:hover,#save{background:#ffd17b;color:#123337}label{display:grid;grid-template-columns:1fr 33%;gap:6px;align-items:center;margin-top:9px;font-size:14px}input:invalid{background:#ffd4bc}#hero{background:#103c40;color:white}strong{display:block;font-size:48px;color:#aff2cf}#deal{color:#ffdb93;font-size:22px}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:10px 3px;border-bottom:1px solid #dde5e0}td:first-child,th:first-child{text-align:left}tr.win{background:#d8f4e5}i{display:block;background:#208272;height:5px;border-radius:4px;margin-top:5px}details,footer,.hint{font-size:14px}summary{cursor:pointer}a{color:#07685a}#error{color:#913521}hr{border:0;border-top:1px solid #ddd;margin:16px 0}@media(max-width:760px){body{padding:12px}main{display:flex;flex-direction:column;gap:0}article{display:contents}#hero{order:-1}section{padding:14px}table{font-size:12px}td,th{padding:8px 1px}strong{font-size:37px}}
+</style>
+<style>
+#total{font-size:48px}#plot{width:100%;display:block}#choice{color:#ffda93;font-size:22px}#pick{font:inherit;width:100%;margin-bottom:14px;padding:7px;border:1px solid #a6bcb3;background:white;border-radius:7px}code{overflow-wrap:anywhere}#proof{overflow-wrap:anywhere}#short{font-size:14px}summary{font-weight:600}
+</style>
+<style>#lane{display:flex;gap:2px;margin:14px 0;height:36px}#lane span{flex:1;border-radius:2px;background:#90e4c5}#lane .sense{background:#ffc979}#lane .radio{background:#b1adff}#lane .fixed{background:#9ab0b3}#total{font-size:42px}#pick{max-width:100%}#schedule{max-height:320px;overflow:auto}thead{background:#f3f6f3;position:sticky;top:0}#hero small{letter-spacing:.04em}#key{font-size:14px}#choice{color:#aff2cf}section,article{min-width:0}#pick{font-size:14px}#allocation{font-variant-numeric:tabular-nums}</style>
+<header><b>EnergyLib / Warning operations</b><button id="save">Export plan ↓</button></header>
+<h1>Timing Desk</h1><p>How long should you listen before routing emergency power? Compare every minute of sensing and every odd transmission count that fits before the outage.</p>
+<p id="error" role="alert"></p>
+<main><section><h2>Event assumptions</h2>
+<div class="bar"><button id="base">24 minutes</button><button id="rush">Rush</button><button id="burst">Burst errors</button></div>
+<div id="fields"></div>
+<p class="hint">One minute per copy. Sensor error falls linearly from its initial rate to its final rate over the listening limit. Pair failure is the probability that both copies in a random distinct pair fail. Impossible counts are excluded.</p></section>
+<article><section id="hero" aria-live="polite"><small>Lowest worst-case expected cost</small><strong id="total"></strong><div id="choice"></div><div id="lane"></div><div id="key"></div><p id="explain"></p></section>
+<section id="witness"><h2>Compare a plan</h2><select id="pick" aria-label="Sensing and copy choices"></select>
+<p id="allocation"></p><div id="proof"></div>
+<details open><summary>Transfer schedule · usable kWh</summary>
+<div id="schedule"><table><thead><tr><th>Minute</th><th>kWh</th><th>West alert</th><th>East alert</th></tr></thead><tbody id="rows"></tbody></table></div>
+</details><p id="short" class="hint"></p></section></article></main>
+<footer><h2>Reading the result</h2><p>Exactly one of two equally likely sites loses supply. Each needs the same energy. We send the entire shared reserve at a constant rate. Before decoding, transfers always go west in this optimal construction. After decoding, only the remaining energy can follow the alert. A tie favors skipping the report, then fewer copies and shorter sensing.</p>
+<p>Costs are per event. We assume symmetric errors, independent sensor and channel, and the same average copy and pair rates across feasible lengths. We allow arbitrary dependence between copies. No report uses a fixed route. Emergency purchases are unlimited. Batteries are dedicated usable energy, with no additional power, loss or cycling model. This is a planning example with assumed accuracy improvements. Displayed values are rounded. Export includes integer ratios, failure laws and quadratic bounds. The software implements the model separately from the Lean proof.</p></footer>
+<script>
+function optimize([B,Q,S,D,H,P,V,T,N,M,R,G]){
+ const Z=10000n,[b,q,s,d,h,p,v,t]=[Math.round(B*100),Math.round(Q*100),Math.round(S*100),D,H,P,V,T].map(BigInt)
+ if(q>b||h>d||v<2n*p||t<0n||M>=N||R>S)throw Error('Use pair error ≤ copy error, shared energy ≤ demand, emergency rate ≥ twice the backup rate and a final sensor error no higher than its starting rate. Listening must leave at least one minute for transmission.')
+ const min=(u,w)=>u<w?u:w
+ const base=p*(2n*d-h),L=BigInt(N),K=BigInt(M||1)
+ const silent={n:0,listen:0,delay:N,num:base,den:1n,cost:Number(base),hedge:true,x:D-H,y:D,flex:0,fee:0,emergency:0}
+ let best=silent,rows=[silent],skipped=[]
+ for(let n=1n;n<=L;n+=2n){
+  const m=n*b,F=n*(n-1n)*q,r=(n+1n)/2n,j=m/Z
+  if(F<2n*j*m-j*(j+1n)*Z){skipped.push(Number(n));continue}
+  let counts,poly
+  if(n===1n){counts=[0n,1n];poly=[0n,1n,0n,1n]}
+  else if(F>=(r-1n)*m){counts=[0n,r,n];poly=[0n,r+n,-1n,r*n]}
+  else{
+   const i=((r-1n)*m-F)/(r*Z-m)
+   counts=[i,i+1n,r]
+   poly=[i*(i+1n),-2n*i-1n,1n,(r-i)*(r-i-1n)]
+  }
+  const [A,L,C,J]=poly
+  const U=A*Z+L*m+C*(F+m),W=J*Z
+  const mass=counts.map((k,i)=>{
+   if(n===1n)return [k,k?b:Z-b,Z]
+   const a=counts[(i+1)%3],c=counts[(i+2)%3]
+   let num=F+m-(a+c)*m+a*c*Z,den=Z*(k-a)*(k-c)
+   if(den<0n){num=-num;den=-den}
+   return [k,num,den]
+  })
+  const scale=mass.reduce((z,w)=>z*w[2],1n)
+  let z0=0n,z1=0n,z2=0n,loss=0n
+  for(const [k,num,den] of mass){
+   const w=num*(scale/den)
+   if(w<0n||k>n||A+L*k+C*k*k!==(k>=r?J:0n))throw Error('Support check failed')
+   z0+=w;z1+=k*w;z2+=k*(k-1n)*w;if(k>=r)loss+=w
+  }
+  if(z0!==scale||z1*Z!==m*scale||z2*Z!==F*scale||loss*W!==U*scale)throw Error('Moment check failed')
+
+  for(let k=0n;k<=n;k++)if(A+L*k+C*k*k<(k>=r?J:0n))throw Error('Dual bound failed')
+  for(let l=0n;l<=BigInt(M)&&l+n<=BigInt(N);l++){
+   const sensor=s*K+(BigInt(Math.round(R*100))-s)*l
+   const e=sensor*W+(Z*K-2n*sensor)*U,unit=Z*K*W
+   const hedge=p*unit<=v*e,fee=n*t+l*BigInt(G)
+   const left=BigInt(N)-l-n,den=unit*BigInt(N)
+   const num=(base+fee)*den-h*left*(p*unit-min(p*unit,v*e))
+   const flex=H*Number(left)/N,delivered=Number(e)/Number(unit)
+   const row={n:Number(n),listen:Number(l),delay:Number(l+n),num,den,cost:Number(num)/Number(den),vote:Number(U)/Number(W),delivered,mass,poly,hedge,x:D-H,y:hedge?D:D-flex,flex,fee:Number(fee),emergency:hedge?0:flex*V*delivered}
+   if(num*best.den<best.num*den)best=row
+   rows.push(row)
+  }
+ }
+ const schedule=Array.from({length:N},(_,i)=>({minute:i+1,kWh:H/N,ifWest:'West',ifEast:i<best.delay||best.hedge?'West':'East'}))
+ return {input:{B,Q,S,D,H,P,V,T,N,M,R,G},best,rows,skipped,schedule}
+}
+const $=id=>document.getElementById(id),usd=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD'}),pct=x=>(x*100).toFixed(2)+'%',fmt=x=>Number(x.toFixed(3))
+const labels=['Copy failure · %','Pair failure · %','Initial sensor error · %','Site need · kWh','Shared energy · kWh','Battery · $/kWh','Emergency · $/kWh','Tariff · $/copy','Time available · min','Listening limit · min','Final sensor error · %','Listening · $/min']
+$('fields').innerHTML=[8,9,2,10,0,1,7,11,3,4,5,6].map(i=>(i===0||i===3?'<hr>':'')+'<label>'+labels[i]+'<input required type="number" id="u'+i+'" step="'+(i<3||i===10?.01:1)+'" min="'+(i===8?1:0)+'" max="'+[25,25,50,1000,1000,500,5000,1000,120,60,50,1000][i]+'"></label>').join('')
+let result
+const desc=r=>r.n?r.listen+' min sensing · '+r.n+(r.n===1?' copy':' copies'):'No report'
+function inspect(){
+ const r=result.rows[$('pick').value],a=result.input
+ $('allocation').textContent='Buy '+fmt(r.x)+' kWh west and '+fmt(r.y)+' kWh east. '+(r.hedge?'Use the fixed route.':'Route '+fmt(r.flex)+' kWh according to the alert.')+(r.n?' Worst vote error '+pct(r.vote)+', delivered error '+pct(r.delivered)+'.':'')
+ $('proof').textContent=usd((r.x+r.y)*a.P)+' batteries + '+usd(r.fee)+' reporting + '+usd(r.emergency)+' expected emergency purchases.'
+ $('rows').innerHTML=result.schedule.map(s=>'<tr><td>'+s.minute+'</td><td>'+fmt(s.kWh)+'</td><td>West</td><td>'+(s.minute<=r.delay||r.hedge?'West':'East')+'</td></tr>').join('')
+ $('schedule').scrollTop=0
+}
+function draw(){
+ try{
+  if(document.querySelector('input:invalid'))throw Error('Check highlighted values. Use 1–120 minutes, up to 60 sensing minutes and copy errors up to 25%.')
+  result=optimize(labels.map((_,i)=>+$('u'+i).value))
+  const {rows,best,skipped,input:a}=result
+  $('error').textContent='';$('hero').hidden=$('witness').hidden=$('save').disabled=false
+  $('total').textContent=usd(best.cost)
+  $('choice').textContent=desc(best)
+  $('lane').innerHTML=result.schedule.map(s=>'<span class="'+(!best.n?'fixed':s.minute<=best.listen?'sense':s.minute<=best.delay?'radio':'')+'"></span>').join('')
+  $('key').innerHTML=best.n?'<span style="color:#ffc979">Sense '+best.listen+' min</span> / <span style="color:#d0cbff">Transmit '+best.n+' min</span> / <span style="color:#90e4c5">Adapt '+(a.N-best.delay)+' min</span>':'Fixed route for '+a.N+' minutes'
+  $('explain').textContent=usd(rows[0].cost-best.cost)+' saved against no report. Buy '+fmt(best.x+best.y)+' kWh of dedicated backup.'
+  $('short').textContent=rows.length+' plans priced. '+skipped.length+' incompatible copy counts excluded.'
+  $('pick').innerHTML=rows.map((r,i)=>'<option value="'+i+'" '+(r===best?'selected':'')+'>'+desc(r)+' · '+usd(r.cost)+'</option>').join('')
+  inspect()
+ }catch(e){$('hero').hidden=$('witness').hidden=$('save').disabled=true;$('error').textContent=e.message}
+}
+function preset(b,q,n){[b,q,10,8,8,100,500,10,n,5,0,2].forEach((v,i)=>$('u'+i).value=v);draw()}
+$('pick').onchange=inspect;$('fields').oninput=draw
+$('base').onclick=()=>preset(20,4,24)
+$('burst').onclick=()=>preset(10,6,24)
+$('rush').onclick=()=>preset(20,4,8)
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,(_,x)=>typeof x==='bigint'?String(x):x,2)],{type:'application/json'}));a.download='timing.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('base').click()
+</script></html>
