@@ -96,3 +96,68 @@ jobs:
       - name: Independent fresh kernel replay (manual only)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.replay }}
         run: lake env leanchecker --fresh EnergyLib
+      - name: Microgrid ledger port exact declaration audit and replay
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/microgrid-energy-ledger' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          lake env lean -DwarningAsError=true EnergyLib/Storage/MicrogridLedger.lean
+          lake env lean -DwarningAsError=true tests/MicrogridLedgerAudit.lean | tee microgrid-audit.log
+          python3 - <<'PY'
+          import re
+          text=open('microgrid-audit.log').read()
+          names=[line.split()[2] for line in open('tests/MicrogridLedgerAudit.lean') if line.startswith('#print axioms ')]
+          assert len(names)==17 and len(set(names))==17
+          for n in names:
+            m=re.search(r"'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",text)
+            if m:
+              assert {a.strip() for a in m.group(1).split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, n
+            else:
+              assert "'"+n+"' does not depend on any axioms" in text, n
+          print('All 17 named microgrid axiom audits passed')
+          PY
+          lake env leanchecker --fresh EnergyLib.Storage.MicrogridLedger
+
+      - name: Carbon-aware storage exact declaration audit and independent replay
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/carbon-aware-storage' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          lake env lean -DwarningAsError=true EnergyLib/Storage/CarbonShift.lean
+          lake env lean -DwarningAsError=true tests/CarbonShiftAudit.lean | tee carbon-shift-audit.log
+          python3 - <<'PY'
+          import re
+          text=open('carbon-shift-audit.log').read()
+          names=[line.split()[2] for line in open('tests/CarbonShiftAudit.lean') if line.startswith('#print axioms ')]
+          assert len(names)==18 and len(set(names))==18
+          for n in names:
+            m=re.search(r"'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",text)
+            if m:
+              assert {a.strip() for a in m.group(1).split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, n
+            else:
+              assert "'"+n+"' does not depend on any axioms" in text, n
+          print('All 18 named carbon-shift axiom audits passed')
+          PY
+          lake env leanchecker --fresh EnergyLib.Storage.CarbonShift
+
+      - name: Heat-pump storage exact declaration audit and independent replay
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/heat-pump-storage' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          lake env lean -DwarningAsError=true EnergyLib/Storage/HeatPump.lean
+          lake env lean -DwarningAsError=true tests/HeatPumpAudit.lean | tee heat-pump-audit.log
+          python3 - <<'PY'
+          import re
+          text=open('heat-pump-audit.log').read()
+          names=[line.split()[2] for line in open('tests/HeatPumpAudit.lean') if line.startswith('#print axioms ')]
+          assert len(names)==18 and len(set(names))==18
+          for n in names:
+            m=re.search(r"'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",text)
+            if m:
+              assert {a.strip() for a in m.group(1).split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, n
+            else:
+              assert "'"+n+"' does not depend on any axioms" in text, n
+          print('All 18 named heat-pump axiom audits passed')
+          PY
+          lake env leanchecker --fresh EnergyLib.Storage.HeatPump

@@ -1,22 +1,27 @@
--- SPDX-License-Identifier: 0BSD
-import EnergyLib.Storage.RefillCapacity
-import EnergyLib.Foundations.Units
-import EnergyLib.Foundations.Renewables
+/-
+Copyright (c) 2026 Sven Hardy Benson.
+SPDX-License-Identifier: 0BSD
+-/
+module
+
+public import EnergyLib.Foundations.Units
 
 /-!
-# Sizing a tank filled by a solar pump
+# Water lifted by an energy budget
 
-The refill capability of `RefillCapacity` is obtained here from available electrical energy.
 Lifting volume `V` against constant head `H` with overall efficiency `η` takes
-`density * gravity * V * H / η` joules, so an energy budget is the same thing as a volume cap.
+`density * gravity * V * H / η` joules, so an energy budget in kWh is the same thing as a cap on
+volume. This turns a solar energy budget into the refill capability of `DailyRefill`.
 
-Volumes, lengths and energies are plain reals with the units stated. `usGallon`, `foot`, `acre`
-are the exact international definitions in SI units, and the farm-unit formula used by the
-browser instrument is proved to agree with the SI pumping energy.
+Volumes, lengths and energies are plain reals with the units stated. `usGallon`, `foot`, `inch`
+and `acre` are the exact international definitions in SI units, and the farm-unit formula used
+by the Tank Desk calculator is proved to agree with the SI pumping energy.
 
-Constant head and efficiency, no pump start-up threshold, no friction curve, no evaporation unless
-it is added to demand. Not an engineering certification.
+Constant head and efficiency, no pump start-up threshold, no friction curve. Not an engineering
+certification.
 -/
+
+@[expose] public section
 
 namespace EnergyLib.Storage
 
@@ -43,32 +48,6 @@ theorem liftableVolume_nonneg {density gravity head efficiency energyKwh : ℝ} 
     0 ≤ liftableVolume density gravity head efficiency energyKwh := by
   unfold liftableVolume
   positivity
-
-/-- **Solar-pumped tank.** With per-period solar energy budgets, demand can be met from a tank of
-the given capacity exactly when the capacity is at least the reserve plus the worst run of demand
-in excess of what the sun can lift. -/
-theorem solar_tank_iff {density gravity head efficiency : ℝ} (hρ : 0 < density)
-    (hg : 0 < gravity) (hh : 0 < head) (hη : 0 < efficiency) (n : ℕ) (reserve capacity : ℝ)
-    {demand solarKwh : ℕ → ℝ} (hdemand : ∀ k < n, 0 ≤ demand k) (hsolar : ∀ k < n, 0 ≤ solarKwh k) :
-    (∃ initial pumped state,
-        (∀ k < n, 0 ≤ pumped k ∧
-          Units.joulesToKwh (density * gravity * pumped k * head / efficiency) ≤ solarKwh k) ∧
-        Feasible n reserve capacity initial (fun k => pumped k - demand k) state) ↔
-      smallestStore n reserve demand
-        (fun k => liftableVolume density gravity head efficiency (solarKwh k)) ≤ capacity := by
-  have hleast := smallestStore_isLeast (demand := demand)
-    (refill := fun k => liftableVolume density gravity head efficiency (solarKwh k)) n reserve hdemand
-    (fun k hk => liftableVolume_nonneg hρ hg hh hη (hsolar k hk))
-  constructor
-  · rintro ⟨initial, pumped, state, hpump, hstate⟩
-    exact hleast.2 ⟨initial, pumped, state,
-      fun k hk => ⟨(hpump k hk).1, (lift_energy_le_iff hρ hg hh hη _ _).mp (hpump k hk).2⟩, hstate⟩
-  · intro hcap
-    have hfull := fullest_supplies (capacity := capacity) (reserve := reserve) hdemand
-      (fun k hk => liftableVolume_nonneg hρ hg hh hη (hsolar k hk))
-      (by unfold smallestStore at hcap; linarith)
-    exact ⟨_, _, _, fun k hk => ⟨(hfull.1 k hk).1,
-      (lift_energy_le_iff hρ hg hh hη _ _).mpr (hfull.1 k hk).2⟩, hfull.2⟩
 
 /-! ### Farm units -/
 

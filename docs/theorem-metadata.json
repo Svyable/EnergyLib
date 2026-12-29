@@ -59,5 +59,321 @@
   "EnergyLib.Storage.example_capacity_lower": {
     "family": "Controls",
     "statement": "No capacity below 5 serves that same schedule, even with freely chosen initial energy."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_iff": {
+    "family": "Reliability",
+    "statement": "A retirement is feasible exactly between zero and the smaller of fleet size and spare power."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_exists_iff": {
+    "family": "Reliability",
+    "statement": "A negative upper endpoint rules out even zero retirement."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_greatest": {
+    "family": "Reliability",
+    "statement": "A nonnegative upper endpoint is the greatest feasible retirement."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_deficit": {
+    "family": "Reliability",
+    "statement": "With 4 kW firm, 1 kW replacement and 6 kW demand, no retirement is feasible."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_all_iff": {
+    "family": "Reliability",
+    "statement": "The lowest spare power across a nonempty finite set of cases bounds a shared retirement, subject to fleet size."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_witness": {
+    "family": "Reliability",
+    "statement": "A single limiting scenario gives exactly the same feasible set as all scenarios together."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_optimum_iff": {
+    "family": "Reliability",
+    "statement": "When any common decision exists, the capped minimum spare power is the greatest feasible decision."
+  },
+  "EnergyLib.Foundations.Reliability.retirement_evening": {
+    "family": "Reliability",
+    "statement": "With 100 kW firm, 18 kW replacement and 106 kW demand, the greatest feasible retirement is 12 kW."
+  },
+  "EnergyLib.Outage.trajectory_iff": {
+    "family": "Outage",
+    "statement": "For discharge alone, the initial capacity and total deliverable energy suffice to check every storage boundary."
+  },
+  "EnergyLib.Outage.supports_iff": {
+    "family": "Outage",
+    "statement": "Covering each interval’s shortfall minimizes discharge energy while maintaining adequacy."
+  },
+  "EnergyLib.Outage.energy_iff": {
+    "family": "Outage",
+    "statement": "A positive-part energy budget is equivalent to a bound for every nonempty subset of hours."
+  },
+  "EnergyLib.Outage.limit_iff": {
+    "family": "Outage",
+    "statement": "The feasible retirements form the interval from zero to the smallest fleet, power or energy bound. A negative bound means infeasibility."
+  },
+  "EnergyLib.Outage.maximum": {
+    "family": "Outage",
+    "statement": "The nonnegative minimum of the fleet, power and energy ceilings is attained."
+  },
+  "EnergyLib.Outage.three_hours": {
+    "family": "Outage",
+    "statement": "With 20 kWh deliverable and an 18 kW inverter, the three-hour example permits exactly 4 kW of firm retirement."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_zero": {
+    "family": "Reliability",
+    "statement": "Without a contingency the reserve is exactly the baseline power shortfall."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_mono": {
+    "family": "Reliability",
+    "statement": "A larger contingency cannot lower required reserve."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_split": {
+    "family": "Reliability",
+    "statement": "For nonnegative loss, reserve equals baseline shortfall plus the loss left after spare capacity."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_covers_iff": {
+    "family": "Reliability",
+    "statement": "A block covers a row exactly when it is nonnegative and restores adequacy after the loss."
+  },
+  "EnergyLib.Foundations.Reliability.peakReserve_le_iff": {
+    "family": "Reliability",
+    "statement": "A common block covers the maximum requirement exactly when it is nonnegative and covers every alternative case."
+  },
+  "EnergyLib.Foundations.Reliability.peakReserve_least": {
+    "family": "Reliability",
+    "statement": "The largest row requirement is the least feasible common reserve on a nonempty finite set."
+  },
+  "EnergyLib.Foundations.Reliability.peakReserve_stability": {
+    "family": "Reliability",
+    "statement": "If no loss grows by more than ε ≥ 0, the required common block grows by at most ε."
+  },
+  "EnergyLib.Foundations.Reliability.reserve_example": {
+    "family": "Reliability",
+    "statement": "At 100 kW demand and 110 kW available, losses of 25 and 30 require 15 and 20 kW respectively."
+  },
+  "EnergyLib.Foundations.Reliability.negative_loss_breaks_split": {
+    "family": "Reliability",
+    "statement": "A negative loss can reduce an existing deficit, invalidating the additive decomposition."
+  },
+  "EnergyLib.Foundations.Reliability.corridor_iff": {
+    "family": "Reliability",
+    "statement": "A signed lossless transfer exists exactly when the two local cuts and aggregate adequacy hold."
+  },
+  "EnergyLib.Foundations.Reliability.import_peak_iff": {
+    "family": "Reliability",
+    "statement": "The reserve needed after a full import allowance is an E066 peak."
+  },
+  "EnergyLib.Foundations.Reliability.deliverable_iff": {
+    "family": "Reliability",
+    "statement": "Two fixed reserve blocks are deliverable exactly when they meet both site minima and the pooled minimum."
+  },
+  "EnergyLib.Foundations.Reliability.networkReserve_iff": {
+    "family": "Reliability",
+    "statement": "Every total at or above the network threshold admits a feasible installation, and smaller totals cannot work."
+  },
+  "EnergyLib.Foundations.Reliability.networkReserve_least": {
+    "family": "Reliability",
+    "statement": "The network threshold is attained and is the least possible total installed reserve."
+  },
+  "EnergyLib.Foundations.Reliability.stranded_surplus": {
+    "family": "Reliability",
+    "statement": "With a balanced aggregate and only 5 kW of line capacity, a 20 kW eastern deficit requires 15 kW locally."
+  },
+  "EnergyLib.Recharge.dominates": {
+    "family": "Recharge",
+    "statement": "Taking all usable surplus up to capacity gives at least as much stored energy at every boundary as any feasible dispatch."
+  },
+  "EnergyLib.Recharge.realize": {
+    "family": "Recharge",
+    "statement": "The clipped state trajectory can be realized by an explicit accepted charge whenever it respects reserve."
+  },
+  "EnergyLib.Recharge.feasible_iff": {
+    "family": "Recharge",
+    "statement": "A retirement is feasible exactly when fleet, power and greedy state checks pass."
+  },
+  "EnergyLib.Recharge.stock_antitone": {
+    "family": "Recharge",
+    "statement": "More retirement cannot increase stored energy at any boundary under the greedy policy."
+  },
+  "EnergyLib.Recharge.stock_continuous": {
+    "family": "Recharge",
+    "statement": "Greedy inventory varies continuously with the retirement decision."
+  },
+  "EnergyLib.Recharge.feasible_lower": {
+    "family": "Recharge",
+    "statement": "Every smaller nonnegative retirement remains feasible."
+  },
+  "EnergyLib.Recharge.optimal": {
+    "family": "Recharge",
+    "statement": "A feasible baseline yields an attained maximum and the entire closed feasible interval."
+  },
+  "EnergyLib.Recharge.deficit_bound": {
+    "family": "Recharge",
+    "statement": "For a deficit interval, stored withdrawal cannot exceed retained full capacity less reserve."
+  },
+  "EnergyLib.Recharge.sunset_max": {
+    "family": "Recharge",
+    "statement": "The sunny then dark two-hour schedule permits exactly 2 kW of retirement."
+  },
+  "EnergyLib.Recharge.darkFirst_impossible": {
+    "family": "Recharge",
+    "statement": "Reversing those same two intervals makes even the original fleet inadequate."
+  },
+  "EnergyLib.Storage.Bids.break_even": {
+    "family": "Storage bids",
+    "statement": "For a positive purchase, the trade covers its cost exactly when the buy price is at most the efficiency-adjusted sale price."
+  },
+  "EnergyLib.Storage.Bids.gap": {
+    "family": "Storage bids",
+    "statement": "Foregone margin equals unused profitable capacity times positive spread plus purchased units times adverse spread."
+  },
+  "EnergyLib.Storage.Bids.best": {
+    "family": "Storage bids",
+    "statement": "With a nonnegative input cap, maximum margin is the cap times the positive part of the adjusted spread."
+  },
+  "EnergyLib.Storage.Bids.optimal_iff": {
+    "family": "Storage bids",
+    "statement": "A positive adjusted spread calls for the full cap, a negative one calls for zero and every feasible purchase ties at zero spread."
+  },
+  "EnergyLib.Storage.Bids.quoted_spread_loss": {
+    "family": "Storage bids",
+    "statement": "Buying 100 units at 85 and selling at 100 with two 90% conversions loses 400."
+  },
+  "EnergyLib.Storage.Bids.zero_purchase": {
+    "family": "Storage bids",
+    "statement": "An idle trade can break even even when a positive purchase would lose money."
+  },
+  "EnergyLib.Regional.local_valid": {
+    "family": "Regional retirement",
+    "statement": "Adjusting load for signed net export preserves the battery model’s validity conditions."
+  },
+  "EnergyLib.Regional.works_iff": {
+    "family": "Regional retirement",
+    "statement": "A retirement vector and routing work exactly when each adjusted site passes the chronological battery test."
+  },
+  "EnergyLib.Regional.stock_joint": {
+    "family": "Regional retirement",
+    "statement": "Battery inventory varies continuously with both retirement choices and transfers."
+  },
+  "EnergyLib.Regional.compact_choices": {
+    "family": "Regional retirement",
+    "statement": "The joint set of feasible retirements and routings is compact."
+  },
+  "EnergyLib.Regional.best": {
+    "family": "Regional retirement",
+    "statement": "A feasible grid admits a retirement split and path-dependent transfers maximizing total retirement."
+  },
+  "EnergyLib.Regional.lower": {
+    "family": "Regional retirement",
+    "statement": "Reinstating firm generation at any sites preserves feasibility with unchanged routing."
+  },
+  "EnergyLib.Regional.optimal_interval": {
+    "family": "Regional retirement",
+    "statement": "All totals between zero and the attained maximum are feasible."
+  },
+  "EnergyLib.Regional.corridor_screen": {
+    "family": "Regional retirement",
+    "statement": "Each two-region time slice passes the corridor test with remaining fleet and battery power ratings."
+  },
+  "EnergyLib.Regional.corridor_bound": {
+    "family": "Regional retirement",
+    "statement": "Each time slice’s E066 network reserve gives an upper bound on total retirement."
+  },
+  "EnergyLib.Regional.daylight_attained": {
+    "family": "Regional retirement",
+    "statement": "A daylight transfer can sustain 2 kW retirement at each site after disconnection."
+  },
+  "EnergyLib.Regional.daylight_max": {
+    "family": "Regional retirement",
+    "statement": "The maximum two-zone retirement is 4 kW with the charging window open."
+  },
+  "EnergyLib.Regional.early_failure": {
+    "family": "Regional retirement",
+    "statement": "An earlier line failure destroys baseline feasibility for the same demand and generation."
+  },
+  "EnergyLib.Storage.CarbonShift.empty_cycle_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "Under positive discharge efficiency, zero opening and closing stored energy force delivered kWh to equal charged kWh times conversion and retention fractions."
+  },
+  "EnergyLib.Storage.CarbonShift.netCarbon_eq": {
+    "family": "Carbon-aware storage",
+    "statement": "Net operational carbon relative to displaced later generation equals purchased kWh times the conversion-adjusted intensity difference."
+  },
+  "EnergyLib.Storage.CarbonShift.no_carbon_increase_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "For a positive charging quantity, net operational carbon is nonpositive precisely when charging intensity is at most delivered-fraction times displaced intensity."
+  },
+  "EnergyLib.Storage.CarbonShift.margin_adjusted": {
+    "family": "Carbon-aware storage",
+    "statement": "Carbon-aware margin is the native storage bid with both buy and sell unit prices adjusted by their marginal carbon charges."
+  },
+  "EnergyLib.Storage.CarbonShift.margin_spread": {
+    "family": "Carbon-aware storage",
+    "statement": "Carbon-aware margin equals charged kWh times the financial spread minus the carbon-price-weighted emissions slope."
+  },
+  "EnergyLib.Storage.CarbonShift.increasing_break_even_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "With positive purchase and strictly positive net emissions slope, break-even is equivalent to a stated upper carbon-price threshold."
+  },
+  "EnergyLib.Storage.CarbonShift.abating_break_even_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "With positive purchase and strictly negative net emissions slope, break-even is equivalent to a stated lower carbon-price threshold."
+  },
+  "EnergyLib.Storage.CarbonShift.feasible_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "For a nonnegative incremental carbon allowance, the exact feasible purchase interval ends at the original cap or the allowance-divided-emissions-slope cap."
+  },
+  "EnergyLib.Storage.CarbonShift.best": {
+    "family": "Carbon-aware storage",
+    "statement": "For nonnegative charge cap and allowance, the greatest attainable carbon-adjusted operating margin is the capped charge times the positive adjusted spread."
+  },
+  "EnergyLib.Storage.CarbonShift.optimal_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "All feasible carbon-aware maximizers are characterized by the sign of the adjusted spread: use all cap for strict gain and zero for strict loss."
+  },
+  "EnergyLib.Storage.CarbonShift.profitable_but_polluting": {
+    "family": "Carbon-aware storage",
+    "statement": "Exact rational example: positive financial margin can increase net operational carbon, a carbon allowance halves feasible charging, and a threshold price ties."
+  },
+  "EnergyLib.Storage.CarbonShift.abatement_can_pay": {
+    "family": "Carbon-aware storage",
+    "statement": "Exact rational example: a financially losing but carbon-abating shift becomes profitable at a specified positive carbon price."
+  },
+  "EnergyLib.Storage.HeatPump.closing_floor_iff": {
+    "family": "Heat-pump storage",
+    "statement": "With positive thermal discharge fraction, preserving a closing floor is exactly equivalent to useful withdrawal no greater than retained headroom times the fraction."
+  },
+  "EnergyLib.Storage.HeatPump.feasible_iff": {
+    "family": "Heat-pump storage",
+    "statement": "With positive COP and discharge fraction, the exact thermal-withdrawal interval is determined by the electric shortfall lower endpoint and heat demand, thermal power and retained stock upper endpoint; electric input is fixed by heat balance."
+  },
+  "EnergyLib.Storage.HeatPump.thermalLimit_nonneg": {
+    "family": "Heat-pump storage",
+    "statement": "Nonnegative heat demand, discharge power, duration and discharge fraction plus adequate retained floor imply a nonnegative thermal ceiling."
+  },
+  "EnergyLib.Storage.HeatPump.floor_shortfall_no_feasible": {
+    "family": "Heat-pump storage",
+    "statement": "A retained stock already below the closing thermal floor rules out every nonnegative withdrawal, regardless of the electric heat pump."
+  },
+  "EnergyLib.Storage.HeatPump.service_exists_iff": {
+    "family": "Heat-pump storage",
+    "statement": "Under a nonnegative thermal ceiling and positive COP/discharge fraction, full heat service is feasible exactly when the thermal ceiling plus electric-envelope useful heat covers demand."
+  },
+  "EnergyLib.Storage.HeatPump.minimum_electricInput": {
+    "family": "Heat-pump storage",
+    "statement": "When the combined service envelope covers demand, maximal thermal withdrawal attains the least electric input among feasible dispatches."
+  },
+  "EnergyLib.Storage.HeatPump.avoided_electricInput": {
+    "family": "Heat-pump storage",
+    "statement": "The difference between the hypothetical all-direct electrical heat input and actual residual input equals withdrawn useful heat divided by COP."
+  },
+  "EnergyLib.Storage.HeatPump.route_preference_iff": {
+    "family": "Heat-pump storage",
+    "statement": "For positive matched early electric input, the heat delivered by the two storage routes is ordered exactly by their COP-adjusted delivered fractions."
+  },
+  "EnergyLib.Storage.HeatPump.changing_COP_reverses": {
+    "family": "Heat-pump storage",
+    "statement": "Exact rational control: reversing early and later COP reverses the preferred route despite an unchanged disadvantage in the thermal storage fraction."
+  },
+  "EnergyLib.Storage.HeatPump.thermal_power_boundary": {
+    "family": "Heat-pump storage",
+    "statement": "Exact rational control: thermal discharge power, retained stock and electric power jointly determine whether full heat service can be met."
   }
 }

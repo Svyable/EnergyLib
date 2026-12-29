@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: 0BSD
+// Run with Playwright installed. Pass --live for the optional production check.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const browser=await chromium.launch(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM,args:['--no-zygote','--disable-gpu']}: {})
+ try{
+  const page=await browser.newPage({viewport:{width:375,height:835}})
+  page.setDefaultTimeout(12000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(pathToFileURL('docs/grid/index.html').href)
+  async function check(bill,equal){
+   assert.equal(await page.innerText('#bill'),bill)
+   assert.equal(await page.innerText('#equal'),equal)
+   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  }
+  await check('$8','4 kW')
+  await page.getByLabel('B to C',{exact:true}).fill('12')
+  await check('$0','0 kW')
+  await page.getByLabel('B to C',{exact:true}).fill('-1')
+  assert.ok(await page.locator('#save').isDisabled())
+  await page.getByText('Two-region check',{exact:true}).click()
+  await check('$70','35 kW')
+  await page.getByText('Fractional optimum',{exact:true}).click()
+  await check('$3/2','1/2 kW')
+  const download=page.waitForEvent('download')
+  await page.locator('#save').click()
+  const data=JSON.parse(require('node:fs').readFileSync(await (await download).path(),'utf8'))
+  assert.equal(data.den,2)
+  assert.deepEqual(data.x,[1,1,1])
+  await page.selectOption('#which','1')
+  await page.click('#add')
+  await page.click('#remove')
+  await check('$3/2','1/2 kW')
+  await page.selectOption('#count','8')
+  await check('$3/2','1/2 kW')
+  await page.setViewportSize({width:1180,height:960})
+  await page.getByText('Hidden bottleneck',{exact:true}).click()
+  await check('$8','4 kW')
+  assert.deepEqual(errors,[])
+  console.log('Grid presets, controls, narrow layout and export passed')
+  if(process.argv.includes('--live')){
+   await page.goto('https://svyable.github.io/lightcone/libs/field/')
+   const link=page.getByRole('link',{name:/Open Corridor Desk/})
+   assert.equal(await link.getAttribute('href'),'https://svyable.github.io/EnergyLib/corridor/')
+   await link.click()
+   await page.waitForURL('https://svyable.github.io/EnergyLib/corridor/')
+   assert.equal(await page.innerText('#total'),'70 kW')
+   await page.getByText('Stranded surplus',{exact:true}).click()
+   assert.equal(await page.innerText('#total'),'15 kW')
+   console.log('Live Lightcone → Corridor Desk: 70 kW and 15 kW passed')
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

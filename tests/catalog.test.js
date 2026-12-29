@@ -23,3 +23,36 @@ test('another file can be new while unchanged receipt remains exact',()=>{
  const c=buildCatalog({[file]:original,'EnergyLib/Y.lean':'namespace EnergyLib.Y\ntheorem other : True := by trivial\nend EnergyLib.Y\n'},[receipt],{},sha);
  assert.deepEqual(c.counts,{discovered:2,verified:1});
 });
+test('external replay preserves the donor source, pins the client and rejects stale evidence',()=>{
+ const r={...receipt,workflowRepo:'Svyable/matheconlib',workflowCommit:'a'.repeat(40)};
+ const generate=(source,entry)=>buildCatalog({[file]:source},[entry],{},'b'.repeat(40)).theorems[0];
+ const t=generate(original,r);
+ assert.equal(t.evidence.workflowRepo,r.workflowRepo);
+ assert.equal(t.evidence.workflowCommit,r.workflowCommit);
+ assert.ok(t.sourceUrl.startsWith('https://github.com/Svyable/EnergyLib/blob/'+sha+'/'));
+ assert.equal(generate(original+'\n',r).evidence,null);
+ assert.throws(()=>generate(original,{...r,workflowCommit:''}),/Invalid external/);
+ assert.throws(()=>generate(original,{...r,workflowRepo:'other/project'}),/Invalid external/);
+});
+
+
+test('landed carbon and heat-pump receipt overlays are bound to exact theorem-only source',()=>{
+ const fs=require('node:fs');
+ const files=['EnergyLib/Storage/CarbonShift.lean','EnergyLib/Storage/HeatPump.lean'];
+ const records=JSON.parse(fs.readFileSync('proof-receipts.json','utf8'));
+ const metadata=JSON.parse(fs.readFileSync('docs/theorem-metadata.json','utf8'));
+ const source=Object.fromEntries(files.map(p=>[p,fs.readFileSync(p,'utf8')]));
+ const expected=[12,10];
+ for(const [i,p] of files.entries()){
+  const rs=records.filter(r=>r.source===p&&r.blobSha===blobHash(source[p]));
+  assert.equal(rs.length,1,p);
+  assert.equal(rs[0].theoremNames.length,expected[i],p);
+  assert.deepEqual(rs[0].theoremNames.slice().sort(),declarations(source[p]).map(d=>d.name).sort(),p);
+  for(const n of rs[0].theoremNames)assert.ok(metadata[n]?.statement,n);
+ }
+ const c=buildCatalog(source,records,metadata,sha);
+ assert.deepEqual(c.counts,{discovered:22,verified:22});
+ assert.ok(c.theorems.every(t=>t.status==='kernel-replay-passed'));
+ const stale=buildCatalog({...source,[files[0]]:source[files[0]]+'\n'},records,metadata,sha);
+ assert.deepEqual(stale.counts,{discovered:22,verified:10});
+});

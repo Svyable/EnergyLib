@@ -31,5 +31,241 @@
       "EnergyLib.Storage.example_feasible",
       "EnergyLib.Storage.example_capacity_lower"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Contingency.lean",
+    "blobSha": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+    "proofCommit": "8aecb326d860a86f8eebe4ee33f3b389fcda314b",
+    "workflowRun": 52365736324,
+    "leanJob": 161968803767,
+    "status": "kernel-replay-passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.reserve_zero",
+      "EnergyLib.Foundations.Reliability.reserve_mono",
+      "EnergyLib.Foundations.Reliability.reserve_split",
+      "EnergyLib.Foundations.Reliability.reserve_covers_iff",
+      "EnergyLib.Foundations.Reliability.peakReserve_le_iff",
+      "EnergyLib.Foundations.Reliability.peakReserve_least",
+      "EnergyLib.Foundations.Reliability.peakReserve_stability",
+      "EnergyLib.Foundations.Reliability.reserve_example",
+      "EnergyLib.Foundations.Reliability.negative_loss_breaks_split"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Deliverability.lean",
+    "blobSha": "7381bf12a8b110c473b9b0789ac000cb656e584d",
+    "proofCommit": "68784107eb92e4b3d3fbbff505b9ece75c9d85a8",
+    "workflowRun": 52378521843,
+    "leanJob": 162012711541,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6404,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.corridor_iff",
+      "EnergyLib.Foundations.Reliability.import_peak_iff",
+      "EnergyLib.Foundations.Reliability.deliverable_iff",
+      "EnergyLib.Foundations.Reliability.networkReserve_iff",
+      "EnergyLib.Foundations.Reliability.networkReserve_least",
+      "EnergyLib.Foundations.Reliability.stranded_surplus"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Retirement.lean",
+    "blobSha": "d73015a22ef26eefb09279a60a50244906c802d6",
+    "proofCommit": "636eba4c4523443edde914213dd326f157a43c26",
+    "workflowRun": 52365053906,
+    "leanJob": 161966475045,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6402,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.retirement_iff",
+      "EnergyLib.Foundations.Reliability.retirement_exists_iff",
+      "EnergyLib.Foundations.Reliability.retirement_greatest",
+      "EnergyLib.Foundations.Reliability.retirement_deficit",
+      "EnergyLib.Foundations.Reliability.retirement_all_iff",
+      "EnergyLib.Foundations.Reliability.retirement_witness",
+      "EnergyLib.Foundations.Reliability.retirement_optimum_iff",
+      "EnergyLib.Foundations.Reliability.retirement_evening"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Outage.lean",
+    "blobSha": "f13c4e3d902e333ba4e9f4e3867cafed2bc22f8e",
+    "proofCommit": "c2e0a5e9eec70cd02e1242ab6be6189184acf9c0",
+    "workflowRun": 52379901077,
+    "leanJob": 162017446285,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6404,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Outage.trajectory_iff",
+      "EnergyLib.Outage.supports_iff",
+      "EnergyLib.Outage.energy_iff",
+      "EnergyLib.Outage.limit_iff",
+      "EnergyLib.Outage.maximum",
+      "EnergyLib.Outage.three_hours"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Recharge.lean",
+    "blobSha": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+    "proofCommit": "0bcd06b1b2481fb9ad43fb8e1d12d65714e8feba",
+    "workflowRun": 52383696138,
+    "leanJob": 162030416462,
+    "demoJob": 162032400613,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6414,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Recharge.dominates",
+      "EnergyLib.Recharge.realize",
+      "EnergyLib.Recharge.feasible_iff",
+      "EnergyLib.Recharge.stock_antitone",
+      "EnergyLib.Recharge.stock_continuous",
+      "EnergyLib.Recharge.feasible_lower",
+      "EnergyLib.Recharge.optimal",
+      "EnergyLib.Recharge.deficit_bound",
+      "EnergyLib.Recharge.sunset_max",
+      "EnergyLib.Recharge.darkFirst_impossible"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/Bids.lean",
+    "blobSha": "e15ae2c08d06ac638fbf41ec9517381af3830db2",
+    "proofCommit": "ced1d0ff724a568efef8c146be5d70d59104a608",
+    "workflowRepo": "Svyable/matheconlib",
+    "workflowCommit": "030c3f7e1fe06875cd4b2dbbc39e024eb0e90be7",
+    "workflowRun": 52394770733,
+    "leanJob": 162068039582,
+    "status": "kernel-replay-passed",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.Bids.break_even",
+      "EnergyLib.Storage.Bids.gap",
+      "EnergyLib.Storage.Bids.best",
+      "EnergyLib.Storage.Bids.optimal_iff",
+      "EnergyLib.Storage.Bids.quoted_spread_loss",
+      "EnergyLib.Storage.Bids.zero_purchase"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Regional.lean",
+    "blobSha": "fab71f844343d5a60a6788e0cae7f47b1770b756",
+    "proofCommit": "03fa8033fd960121af47f26c9676c8963d1619cf",
+    "workflowRun": 52394943411,
+    "leanJob": 162068634325,
+    "demoJob": 162069218007,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6416,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Regional.local_valid",
+      "EnergyLib.Regional.works_iff",
+      "EnergyLib.Regional.stock_joint",
+      "EnergyLib.Regional.compact_choices",
+      "EnergyLib.Regional.best",
+      "EnergyLib.Regional.lower",
+      "EnergyLib.Regional.optimal_interval",
+      "EnergyLib.Regional.corridor_screen",
+      "EnergyLib.Regional.corridor_bound",
+      "EnergyLib.Regional.daylight_attained",
+      "EnergyLib.Regional.daylight_max",
+      "EnergyLib.Regional.early_failure"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/CarbonShift.lean",
+    "blobSha": "0e386e64ac49e6637dd8d5cb0515b75d545a1fd8",
+    "proofCommit": "3b10157bd8b32c0bf694d00ac70cb6741b6588b4",
+    "workflowRun": 52430755943,
+    "leanJob": 162189341353,
+    "demoJob": 162189340648,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6422,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.CarbonShift.empty_cycle_iff",
+      "EnergyLib.Storage.CarbonShift.netCarbon_eq",
+      "EnergyLib.Storage.CarbonShift.no_carbon_increase_iff",
+      "EnergyLib.Storage.CarbonShift.margin_adjusted",
+      "EnergyLib.Storage.CarbonShift.margin_spread",
+      "EnergyLib.Storage.CarbonShift.increasing_break_even_iff",
+      "EnergyLib.Storage.CarbonShift.abating_break_even_iff",
+      "EnergyLib.Storage.CarbonShift.feasible_iff",
+      "EnergyLib.Storage.CarbonShift.best",
+      "EnergyLib.Storage.CarbonShift.optimal_iff",
+      "EnergyLib.Storage.CarbonShift.profitable_but_polluting",
+      "EnergyLib.Storage.CarbonShift.abatement_can_pay"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/HeatPump.lean",
+    "blobSha": "8c4ec8f74e9629cb6624843c1e6c9ee15e40997b",
+    "proofCommit": "7373badbeddbca1be47f924c8f70bb35702ebac1",
+    "workflowRun": 52433004512,
+    "leanJob": 162196989042,
+    "demoJob": 162196989308,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6424,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.HeatPump.closing_floor_iff",
+      "EnergyLib.Storage.HeatPump.feasible_iff",
+      "EnergyLib.Storage.HeatPump.thermalLimit_nonneg",
+      "EnergyLib.Storage.HeatPump.floor_shortfall_no_feasible",
+      "EnergyLib.Storage.HeatPump.service_exists_iff",
+      "EnergyLib.Storage.HeatPump.minimum_electricInput",
+      "EnergyLib.Storage.HeatPump.avoided_electricInput",
+      "EnergyLib.Storage.HeatPump.route_preference_iff",
+      "EnergyLib.Storage.HeatPump.changing_COP_reverses",
+      "EnergyLib.Storage.HeatPump.thermal_power_boundary"
+    ]
   }
 ]

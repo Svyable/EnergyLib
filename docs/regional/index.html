@@ -1,0 +1,214 @@
+<!doctype html>
+<!-- 0BSD code / CC0-1.0 text / OpenAI Codex assisted -->
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Regional Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{max-width:1030px;margin:auto;padding:0 4vw 40px;color:#132e3a;background:#f5f3ea;font:16px/1.5 system-ui}
+header,footer,.line,nav{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;align-items:center}
+header,footer{padding:18px 0;border-bottom:1px solid #9caea8}header,small,th{font:600 12px/1.35 monospace;letter-spacing:.04em}
+a{color:inherit}h1{font:normal clamp(37px,6vw,66px)/1.04 Georgia;letter-spacing:-.045em;margin:30px 0 15px}
+p{max-width:75ch}nav{justify-content:flex-start;margin:20px 0}button,input{border:1px solid #96aba9;background:white;border-radius:7px;font:inherit;padding:8px 10px;color:inherit;min-width:0}
+button{cursor:pointer;font-size:14px;background:transparent}button:hover{background:#c2e7d7}button:disabled{opacity:.4}
+input{width:100%;font-variant-numeric:tabular-nums}input:focus{outline:3px solid #e99444}
+section{background:#123947;color:#fff;padding:22px;border-radius:18px;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+strong{display:block;font:500 clamp(32px,5vw,54px)/1.2 system-ui;color:#f9ce78;overflow-wrap:anywhere}section p{margin:6px 0;font-size:14px}
+.bar{display:flex;height:12px;border-radius:10px;background:#42616a;overflow:hidden;margin:10px 0}i{display:block;height:100%;background:#93ddbe}b{font-weight:600}
+h2{font-size:21px;margin:22px 0 8px}summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #afc0b9;margin-top:20px;padding:15px 0}
+#sites{display:grid;grid-template-columns:1fr 1fr;gap:18px}article{background:#e5ebe5;padding:14px;border-radius:14px}article h3{margin:0 0 12px}article:last-child{background:#e1e7ed}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}label{font-size:13px}label input{margin-top:4px;font-size:16px}
+.row{display:grid;grid-template-columns:23px repeat(6,1fr) 34px;gap:8px;margin:9px 0;align-items:center}
+.row small{letter-spacing:0}.row button{padding:8px 0}
+table{width:100%;font-variant-numeric:tabular-nums;text-align:right;border-collapse:collapse}
+th,td{padding:9px 5px;border-bottom:1px solid #a6bab7;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}td:nth-child(2){color:#105c51;font-weight:650}
+#schedule{margin:22px 0;background:white;padding:12px;border-radius:12px}#schedule p{margin:8px 0;font-size:14px}footer{border-top:1px solid #9caea8;font-size:14px}
+@media(max-width:740px){section,#sites{grid-template-columns:1fr}section{gap:8px;padding:16px}.row{grid-template-columns:13px repeat(6,1fr) 22px;gap:4px}.row input{font-size:14px;padding:8px 2px}.row small{font-size:11px}label{font-size:12px}input{padding:7px 4px}button{padding:8px 6px}#schedule{padding:8px}table{font-size:13px;table-layout:fixed}th,td{padding:7px 2px}th{font-size:10px}th:first-child{width:8%}}
+</style>
+<link rel="stylesheet" href="../mobile.css">
+
+<header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / REGIONAL DESK</a><span>WEST ⇄ EAST</span></header>
+<h1>Move power before<br>the line goes down.</h1>
+<p>How much firm generation can two regions retire? Choose one split that works across every outage path. The battery and transfer schedules can adapt to the path.</p>
+<nav><button id=sun>Daylight transfer</button><button id=weak>Weaker line</button><button id=early>Early failure</button><button id=both>Two paths</button></nav>
+<section aria-live=polite><div><small id=tag></small><strong id=result></strong><p id=case></p></div><div id=split></div></section>
+<div id=schedule class="mobile-scroll" role="region" aria-label="Scrollable result schedule" tabindex="0"></div>
+<h2>Regional fleets</h2><p>Firm and battery ratings are in kW. Size, start and reserve are in kWh. Kept is the percentage stored through each interval before charging or discharging.</p>
+<div id=sites></div>
+<div class=line><h2>Load and available power</h2><button id=add>+ Interval</button></div>
+<p>Green is available renewable power in kW. Each line column gives the transfer limit in either direction. Enter zero for a complete failure.</p>
+<label><input type=checkbox id=second style="width:auto"> Require a second outage path with different line limits</label>
+<span class="mobile-scroll-hint">Scroll the schedule horizontally to edit every column.</span><div class="mobile-scroll wide-schedule regional" role="region" aria-label="Scrollable editable schedule" tabindex="0"><div id=headings></div><div id=rows></div></div>
+<details open><summary>How to read this result</summary>
+<p>The model chooses the retirement in each region and power transfers together. Positive transfers run west to east. Output rows give battery energy at the end of each interval. Other optimal schedules may exist. Stored energy may never fall below reserve at a boundary.</p>
+<p>Each alternative path starts from the same charge. The dispatch knows its path in advance. If operators learn of outages only as they happen, this can overstate feasible retirement. Load and renewable power are constant within a row. Lines are lossless. Surplus may be spilled. No AC grid, ramping, fuel, market or terminal charge constraint beyond reserve.</p>
+<p>The offline solver uses integer arithmetic for a continuous linear program and rechecks the battery trajectory. Values shown to three decimals are rounded. Do not dispatch from rounded values. The Lean proof establishes the mathematical model and its optimum, not the browser implementation. This is a planning example, not a safety assessment.</p>
+<p>Enter up to six intervals, 0–9999.99 in physical units, positive hours and whole percentages. Conversion efficiencies must be positive. The optional second path changes line limits only. The Lean model also allows more regions, paths and time steps.</p></details>
+<footer><a href="https://svyable.github.io/EnergyLib/recharge/">Single-region Recharge Desk</a><a href="https://svyable.github.io/EnergyLib/">EnergyLib proofs</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
+<script>
+// Exact two-phase dictionary simplex. All entries share a positive denominator.
+// Each row initially means basic = RHS - sum(entry * nonbasic).
+function maximize(rows,n){
+ const m=rows.length, B=rows.map((_,i)=>n+i),N=Array.from({length:n+1},(_,i)=>i===n?-1:i)
+ const A=rows.map(row=>[...row.slice(0,n),-1n,row[n]])
+ A.push(Array(n+2).fill(0n),Array(n+2).fill(0n))
+ A[m][0]=A[m][1]=-1n; A[m+1][n]=1n
+ let den=1n,count=0
+ function pivot(i,j){
+  if(++count>1000)throw Error('Pivot limit reached. Try fewer intervals.')
+  const p=A[i][j],sign=p<0n?-1n:1n
+  for(let u=0;u<m+2;u++)if(u!==i){
+   const a=A[u][j]
+   for(let v=0;v<n+2;v++)if(v!==j){
+    const x=(p*A[u][v]-a*A[i][v])*sign
+    if(x%den!==0n)throw Error('Inexact pivot')
+    A[u][v]=x/den
+   }
+   A[u][j]=-sign*a
+  }
+  for(let v=0;v<n+2;v++)A[i][v]*=sign
+  A[i][j]=sign*den;den=sign*p
+  ;[B[i],N[j]]=[N[j],B[i]]
+ }
+ function phase(obj){
+  for(;;){
+   let j=-1,i=-1
+   for(let v=0;v<=n;v++)if(N[v]!==-1&&A[obj][v]<0n&&(j<0||N[v]<N[j]))j=v
+   if(j<0)return
+   for(let u=0;u<m;u++)if(A[u][j]>0n){
+    if(i<0){i=u;continue}
+    const d=A[u][n+1]*A[i][j]-A[i][n+1]*A[u][j]
+    if(d<0n||(d===0n&&B[u]<B[i]))i=u
+   }
+   if(i<0)throw Error('Unexpected unbounded direction')
+   pivot(i,j)
+  }
+ }
+ let i=0
+ for(let u=1;u<m;u++)if(A[u][n+1]<A[i][n+1])i=u
+ if(A[i][n+1]<0n){
+  pivot(i,n);phase(m+1)
+  if(A[m+1][n+1]!==0n)return null
+  i=B.indexOf(-1)
+  if(i>=0){const j=A[i].slice(0,n+1).findIndex(a=>a!==0n);if(j>=0)pivot(i,j)}
+ }
+ phase(m)
+ const x=Array(n).fill(0n)
+ B.forEach((v,j)=>{if(v>=0&&v<n)x[v]=A[j][n+1]})
+ if(x.some(v=>v<0n)||rows.some(r=>x.reduce((z,v,j)=>z+v*r[j],0n)>den*r[n])||A[m][n+1]!==x[0]+x[1])throw Error('Primal check failed')
+ if(N.some((v,j)=>v!==-1&&A[m][j]<0n))throw Error('Reduced cost check failed')
+ return {x,den}
+}
+// Powers and energies use hundredths. Time is in hundredths of an hour.
+// Each alternative path has the same two retirement variables and its own routing.
+function solve(fleet,paths){
+ const n=2+3*paths.reduce((s,p)=>s+p.length,0),rows=[]
+ function add(terms,b){
+  const row=Array(n+1).fill(0n)
+  for(const [j,a] of terms)row[j]+=a
+  row[n]=b;rows.push(row)
+ }
+ fleet.forEach(([F],i)=>add([[i,1n]],F))
+ let j=2
+ for(const path of paths)for(let t=0;t<path.length;t++,j+=3){
+  const [h,d0,g0,d1,g1,k]=path[t]
+  add([[j,1n]],2n*k)
+  for(let i=0;i<2;i++){
+   const [F,C,B,R,I,P,ec,ed,rho]=fleet[i],sg=i?-1n:1n
+   const base=F+(i?g1:g0)-(i?d1:d0)+sg*k
+   const y=j+1+i
+   add([[y,1n]],C);add([[y,-1n]],-R)
+   add([[i,1n],[j,sg]],base+P)
+   // next <= retained + min(charge cap, charge slope, discharge slope)
+   for(const [num,div,cap] of [[h*ec,10000n,true],[h*ec,10000n,false],[h,ed,false]]){
+    const terms=[[y,100n*div]]
+    if(t)terms.push([y-3,-rho*div])
+    if(!cap)terms.push([i,100n*num],[j,100n*num*sg])
+    add(terms,(t?0n:B*rho*div)+100n*num*(cap?I:base))
+   }
+  }
+ }
+ const ans=maximize(rows,n)
+ if(!ans)return null
+ const {x,den}=ans
+ j=2
+ const schedule=paths.map(path=>{
+  const state=fleet.map(f=>[f[2],1n])
+  return path.map(([h,d0,g0,d1,g1,k])=>{
+   const flow=x[j]-k*den;j+=3
+   const end=fleet.map(([F,C,B,R,I,P,ec,ed,rho],i)=>{
+    const m=(F+(i?g1:g0)-(i?d1:d0))*den-x[i]+(i?flow:-flow)
+    const [a,b]=state[i],gain=m<0n?m*h:(m>I*den?I*den:m)*ec*h,v=den*(m<0n?ed:10000n)
+    let u=a*rho*v+gain*100n*b,w=100n*b*v
+    if(u>C*w){u=C;w=1n}
+    if(u<R*w||m< -P*den)throw Error('Dispatch check failed')
+    state[i]=[u,w]
+    return Number(u*100000000n/w)/1e10
+   })
+   return [Number(flow*100000000n/den)/1e10,...end]
+  })
+ })
+ return {total:Number((x[0]+x[1])*100000000n/den)/1e10,split:x.slice(0,2).map(v=>Number(v*100000000n/den)/1e10),schedule}
+}
+const el=id=>document.getElementById(id),rows=el('rows'),second=el('second'),names=['West','East']
+const labels=['Firm kW','Size kWh','Start kWh','Reserve kWh','Charge kW','Output kW','Charge eff. %','Output eff. %','Kept %']
+for(const name of names){
+ const a=document.createElement('article')
+ a.innerHTML='<h3>'+name+'</h3><div class=grid>'+labels.map(l=>'<label>'+l+'<input inputmode=decimal aria-label="'+name+' '+l+'"></label>').join('')+'</div>'
+ el('sites').append(a)
+}
+const sites=[...document.querySelectorAll('article')].map(a=>[...a.querySelectorAll('input')])
+const cols=['Hours','West load','West green','East load','East green','Line A','Line B']
+function add(v){
+ const a=document.createElement('div');a.className='row'
+ a.innerHTML='<small></small>'+cols.map(()=>'<input inputmode=decimal>').join('')+'<button>×</button>'
+ a.querySelectorAll('input').forEach((e,i)=>e.value=v[i])
+ a.lastChild.onclick=()=>{a.remove();update()};rows.append(a)
+}
+function read(e,pct=false){
+ if(!/^\d{1,4}(\.\d{1,2})?$/.test(e.value))throw Error('Use up to four digits and two decimal places.')
+ const [a,b='']=e.value.split('.'),x=100n*BigInt(a)+BigInt(b.padEnd(2,'0'))
+ if(pct&&(x>10000n||x%100n))throw Error('Percentages must be whole numbers from 0 to 100.')
+ return pct?x/100n:x
+}
+const fmt=v=>Number(v.toFixed(3)).toString()
+function update(){
+ const list=[...rows.children],two=second.checked
+ el('add').disabled=list.length>=6
+ el('headings').innerHTML='<div class=row><small>#</small>'+['Time<br>h','W<br>load','W<br>green','E<br>load','E<br>green','Line<br>A',two?'Line<br>B':''].map(s=>'<small>'+s+'</small>').join('')+'</div>'
+ list.forEach((a,i)=>{
+  a.firstChild.textContent=i+1
+  a.querySelectorAll('input').forEach((e,j)=>{e.setAttribute('aria-label',cols[j]+' '+(i+1));if(j===6)e.style.visibility=two?'visible':'hidden'})
+  a.lastChild.disabled=list.length===1;a.lastChild.setAttribute('aria-label','Remove '+(i+1))
+ })
+ el('schedule').hidden=true;el('schedule').replaceChildren();el('split').replaceChildren()
+ try{
+  const cfg=sites.map(arr=>arr.map((e,i)=>read(e,i>=6)))
+  for(const [,c,b,r,,,ec,ed] of cfg)if(c<b||b<r||!ec||!ed)throw Error('Require reserve ≤ start ≤ size and positive efficiencies.')
+  const paths=(two?[5,6]:[5]).map(col=>list.map(a=>[0,1,2,3,4,col].map(j=>read(a.children[j+1]))))
+  if(paths[0].some(r=>r[0]===0n))throw Error('Hours must be positive.')
+  const res=solve(cfg,paths)
+  if(!res){
+   el('tag').textContent='NO FEASIBLE RETIREMENT';el('result').textContent='Short at zero'
+   el('case').textContent='Keeping both full fleets cannot meet all constraints.'
+   el('split').textContent='Check the transfer window, battery reserve and available energy.';return
+  }
+  el('tag').textContent='MAXIMUM TOTAL RETIREMENT';el('result').textContent=fmt(res.total)+' kW'
+  el('case').textContent=two?'One split works for both paths.':'One known outage path.'
+  el('split').innerHTML=names.map((name,i)=>{
+   const f=Number(cfg[i][0])/100,v=res.split[i]
+   return '<div class=line><b>'+name+'</b><span>Retire '+fmt(v)+' · Keep '+fmt(f-v)+' kW</span></div><div class=bar><i style="width:'+(f?100*v/f:0)+'%"></i></div>'
+  }).join('')
+  el('schedule').hidden=false
+  el('schedule').innerHTML=res.schedule.map((path,i)=>'<small>PATH '+(i?'B':'A')+' / ONE OPTIMAL SCHEDULE</small><table><tr><th>#</th><th>Transfer<br>kW</th><th>Line<br>kW</th><th>West end<br>kWh</th><th>East end<br>kWh</th></tr>'+path.map(([flow,w,e],t)=>'<tr><td>'+(t+1)+'</td><td>'+(flow>0?'→ ':flow<0?'← ':'')+fmt(Math.abs(flow))+'</td><td>'+Number(paths[i][t][5])/100+'</td><td>'+fmt(w)+'</td><td>'+fmt(e)+'</td></tr>').join('')+'</table>').join('<br>')+'<p>→ west to east · ← east to west · Bars show the retired share. Display values are rounded. Rounding a transfer down can leave a shortfall.</p>'
+ }catch(e){el('tag').textContent='CHECK MODEL';el('result').textContent='—';el('case').textContent=e.message}
+}
+function preset(k,two=false){
+ const cfg=[[10,0,0,0,0,0,75,75,80],[10,10,0,0,16,6,75,75,80]]
+ sites.forEach((arr,i)=>arr.forEach((e,j)=>e.value=cfg[i][j]))
+ rows.replaceChildren();second.checked=two;add([1,10,20,10,0,k,10]);add([1,8,0,14,0,0,0]);update()
+}
+el('sun').onclick=()=>preset(18);el('weak').onclick=()=>preset(10);el('early').onclick=()=>preset(0)
+el('both').onclick=()=>preset(18,true);el('add').onclick=()=>{add([1,8,0,8,0,0,0]);update()}
+document.oninput=update;preset(18)
+</script></html>

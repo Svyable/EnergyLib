@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outage Sizing Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:1140px;background:#f6f3ec;color:#123138;font:16px/1.48 system-ui}header,.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}header{padding-bottom:14px;border-bottom:1px solid #b3c3ba}b,small{font:bold 12px monospace;letter-spacing:.07em;text-transform:uppercase}h1,h2,strong{font:normal 28px/1.1 Georgia;margin:0 0 10px}h1{font-size:clamp(38px,6vw,70px);letter-spacing:-.04em;margin-top:22px}main{display:grid;grid-template-columns:46% 1fr;gap:16px}section{background:white;padding:20px;border-radius:16px;margin:0 0 15px}button,input,select{min-width:0;font:inherit;color:inherit;border-radius:7px;border:1px solid #b6c9bf;background:white;padding:8px}button,select{cursor:pointer;font-size:14px}button:hover,#save{background:#fbce77;color:#123138}input{width:100%;text-align:right;font-variant-numeric:tabular-nums}input:invalid{background:#ffe0cd}label{display:grid;grid-template-columns:auto 35%;align-items:center;margin-top:7px;font-size:14px}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;text-align:right;font-size:14px}th{font-size:12px}td,th{padding:6px 2px;border-bottom:1px solid #eee}td:first-child,th:first-child{text-align:left}table input{padding:6px 3px}#schedule{table-layout:fixed}#schedule td:first-child,#schedule th:first-child{width:24px}#hero{background:#113c41;color:white}strong{font-size:50px;color:#a6efcf}#hero p{color:#dfede9}#parts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#parts div{border-top:1px solid #588084;padding-top:10px}#parts span{display:block;font:25px Georgia;color:#ffda92;margin:4px 0}svg{display:block;width:100%}details,footer,.hint{font-size:14px}summary{cursor:pointer}a{color:#11675c}#error{color:#8a3215}p{margin:9px 0 15px}button:disabled{opacity:.5}
+@media(max-width:820px){main{display:flex;flex-direction:column;gap:0}body{padding:12px}section{padding:14px}aside,article{display:contents}#hero{order:-1}#parts span{font-size:19px}td,th{font-size:12px}table input{font-size:14px}small{font-size:11px}}
+</style>
+<link rel="stylesheet" href="../mobile.css">
+
+<header><b>EnergyLib / Expansion</b><button id="save">Export evidence ↓</button></header>
+<h1>Outage Sizing Desk</h1><p>Size one feeder and one battery to serve the same fraction of demand in every interval of both outage paths.</p>
+<p role="alert" id="error"></p>
+<main><aside>
+<section><h2>Investment</h2><div class="bar"><button id="base">Two hours dark</button><button id="half">Half budget</button><button id="early">Early failure</button></div><div id="inputs"></div></section>
+<section><div class="bar"><h2>Outage paths</h2><select aria-label="Path" id="path"><option value="0">Path A</option><option value="1">Path B</option></select></div>
+<p class="hint">Supply is available at the sending end. Line is the surviving share of the installed rating. Keep is the fraction of stored energy retained over the interval before charging or discharge.</p>
+<span class="mobile-scroll-hint">Scroll table horizontally if needed.</span><div class="mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table id="schedule"><thead><tr><th>#</th><th>Hours</th><th>Load<br>kW</th><th>Supply<br>kW</th><th>Line<br>%</th><th>Keep<br>%</th></tr></thead><tbody id="fields"></tbody></table></div>
+<div class="bar"><button id="add">+ Interval</button><button id="remove">− Last</button></div><p class="hint">Switch paths to edit each independently. The same equipment must work for both.</p></section>
+</aside><article>
+<section id="hero" aria-live="polite"><small>Guaranteed service</small><div class="bar"><strong id="score"></strong><span id="bill"></span></div><p id="explain"></p><div id="parts"></div></section>
+<section id="trace"><h2 id="traceTitle"></h2><small>End of interval · kWh</small><svg id="plot" viewBox="0 0 480 146" role="img" aria-label="Closing stored energy by interval"></svg>
+<span class="mobile-scroll-hint">Scroll table horizontally if needed.</span><div class="mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table><thead><tr><th>#</th><th>Load</th><th>Import</th><th>Charge</th><th>Output</th><th>kWh left</th></tr></thead><tbody id="dispatch"></tbody></table></div><p class="hint">All power columns in kW. Stock starts at zero. Display values rounded to three decimals.</p></section>
+<section><details><summary>How to interpret the result</summary><p>Maximize the common fraction, capped at 100%, then minimize expenditure at that service. The single feeder is lossless. The battery has separate kW and kWh sizing, a symmetric converter, free curtailment and no simultaneous cycling in the displayed dispatch. No terminal reserve, fixed fees, ramping, network physics or uncertainty beyond the two paths.</p><p>At each step we can import up to the smaller of supply and surviving rating. Charge from surplus subject to available space. Cover any shortfall from stock after retention. A numerical linear program bounds service with dual prices and checks a physical dispatch. Lean proves the underlying model. JavaScript uses floating point.</p><a href="https://github.com/Svyable/EnergyLib/blob/research/outage-expansion/EnergyLib/Reliability/Expansion.lean">Read the Lean proof</a></details></section>
+</article></main><footer>EnergyLib · Planning example · USD, kW and kWh · <a href="https://svyable.github.io/EnergyLib/portfolio/">Portfolio Desk ↗</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
+<script>
+function size(cfg){
+ try{return optimize(cfg,true)}catch{return optimize(cfg,false)}
+
+function optimize(cfg,stable){
+ const {budget,cost,charge,discharge,paths}=cfg
+ const C=charge/100,D=discharge/100,n=4+paths.flat().length
+ const A=[],b=[],names=[],unit=(j,k=1)=>Array.from({length:n},(_,i)=>i===j?k:0)
+ function add(label,B,...terms){const r=unit(-1);for(const [i,k] of terms)r[i]+=k;A.push(r);b.push(B);names.push(label)}
+ add('Capital',budget,[1,cost[0]],[2,cost[1]],[3,cost[2]])
+ add('Service',1,[0,1])
+ let j=4
+ paths.forEach((path,w)=>path.forEach(([h,d,g,a,r],i)=>{
+  const where=(w?'B':'A')+(i+1)+' ', stock=[[j,1],...(i?[[j-1,-r/100]]:[])]
+  add(where+'energy',0,[j,1],[3,-1])
+  add(where+'charge power',0,...stock,[2,-C*h])
+  for(const [limit,k,name] of [[g,0,'supply'],[0,a/100,'line']]){
+   add(where+name+' discharge power',limit,[0,d],[1,-k],[2,-1])
+   for(const e of [C,1/D])add(where+name+' energy '+e,limit*h*e,...stock,[0,d*h*e],[1,-k*h*e])
+  }
+  j++
+ }))
+ const m=A.length,N=n+m,T=A.map((r,i)=>[...r,...unitM(i),b[i]]),basis=A.map((_,i)=>n+i)
+ function unitM(i){return A.map((_,k)=>+(i===k))}
+ const f=Array(N+1).fill(0),q=f.slice()
+ f[0]=-1;cost.forEach((c,i)=>q[i+1]=c)
+ for(let iter=0;;iter++){
+  if(iter>3000)throw Error('Iteration limit')
+  let col=f.findIndex((v,i)=>i<N&&v< -1e-9)
+  if(col<0)col=q.findIndex((v,i)=>i<N&&Math.abs(f[i])<=1e-10&&v< -1e-7)
+  if(stable&&col>=0){
+   const first=f[col]< -1e-9
+   for(let i=col+1;i<N;i++)if(first?f[i]<f[col]:Math.abs(f[i])<=1e-10&&q[i]<q[col])col=i
+  }
+  if(col<0)break
+  let row=-1
+  for(let i=0;i<m;i++)if(T[i][col]>1e-10){
+   const delta=row<0?-1:T[i][N]/T[i][col]-T[row][N]/T[row][col]
+   if(delta< -1e-10||(Math.abs(delta)<=1e-10&&(stable?T[i][col]>T[row][col]:basis[i]<basis[row])))row=i
+  }
+  if(row<0)throw Error('No stable pivot')
+  basis[row]=col
+  const pivot=T[row][col]
+  T[row]=T[row].map(x=>x/pivot)
+  for(const r of [...T,f,q])if(r!==T[row]&&r[col]){
+   const k=r[col];for(let z=0;z<=N;z++)r[z]-=k*T[row][z]
+  }
+ }
+ const z=Array.from({length:n},(_,i)=>Math.max(0,T[basis.indexOf(i)]?.[N]||0))
+ const [t,L,P,E]=z,bill=L*cost[0]+P*cost[1]+E*cost[2],p=f.slice(n,N).map(v=>Math.max(v,0))
+ const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0),upper=dot(b,p)
+ const residuals=[...A.map((r,i)=>b[i]-dot(r,z)),...z.map((_,i)=>dot(A.map(r=>r[i]),p)-+(i===0))]
+ if(![...z,...residuals,...p,upper].every(v=>Number.isFinite(v)&&v>=-1e-6)||Math.abs(upper-t)>1e-7||Math.abs(q[N]+bill)>1e-5)throw Error('Numerical check failed. Try smaller inputs.')
+ const dispatch=paths.map(path=>{
+  let x=0
+  return path.map(([h,d,g,a,r])=>{
+   const before=x*r/100,load=t*d,available=Math.min(g,a*L/100),out=Math.max(0,load-available)
+   const input=Math.min(P,Math.max(0,available-load),Math.max(0,E-before)/(h*C))
+   x=before+C*input*h-out*h/D
+   if(x< -1e-6||x>E+1e-6||out>P+1e-6)throw Error('Dispatch check failed')
+   x=Math.max(0,x)
+   return {load,imports:load+input-out,input,out,stock:x}
+  })
+ })
+ return {cfg,t,L,P,E,bill,dispatch,certificate:{A,b,names,z,p,upper,residuals}}
+}
+}
+const $=id=>document.getElementById(id),fmt=x=>(Math.abs(x)<1e-7?0:x).toLocaleString('en-US',{maximumFractionDigits:3}),money=x=>'$'+fmt(x)
+const labels=['Budget · $','Line · $/kW','Converter · $/kW','Cells · $/kWh','Charging efficiency · %','Discharging efficiency · %']
+$('inputs').innerHTML=labels.map((l,i)=>'<label>'+l+'<input type="number" required id="u'+i+'" min="'+(i?1:0)+'" max="'+(i>=4?100:i?10000:10000000)+'" step="any"></label>').join('')
+const idx=()=>+$('path').value
+let paths,result
+function fields(){
+ const rows=paths[idx()]
+ $('fields').innerHTML=rows.map((row,i)=>'<tr><td>'+(i+1)+'</td>'+row.map((v,j)=>'<td><input aria-label="Interval '+(i+1)+' '+['hours','load','supply','line','keep'][j]+'" required type="number" step="any" min="'+(j?0:0.01)+'" max="'+(j>=3?100:j?10000:48)+'" value="'+v+'" data-i="'+i+'" data-j="'+j+'"></td>').join('')+'</tr>').join('')
+ $('add').disabled=rows.length>=12;$('remove').disabled=rows.length===1
+ render()
+}
+function render(){
+ $('save').disabled=true;result=null;$('error').textContent=''
+ $('hero').hidden=$('trace').hidden=true
+ try{
+  if(document.querySelector('input:invalid'))throw Error('Check highlighted ranges. Hours, rates and efficiencies must be positive.')
+  const [budget,l,p,e,charge,discharge]=labels.map((_,i)=>+$('u'+i).value)
+  const cfg={budget,cost:[l,p,e],charge,discharge,paths}
+  const r=size(cfg),k=idx()
+  $('score').textContent=fmt(100*r.t)+'%'
+  $('bill').textContent=money(r.bill)+' of '+money(budget)
+  $('explain').textContent=r.t<1e-8?'No positive common service is affordable or reachable. Check the first charging window.':r.t<1-1e-7?'Each interval receives the same guaranteed share. The price bound is '+fmt(r.certificate.upper*100)+'%.':'Both paths meet every request. The plan minimizes spending at full service.'
+  $('parts').innerHTML=[r.L,r.P,r.E].map((v,i)=>'<div><small>'+['Feeder','Converter','Cells'][i]+'</small><span>'+fmt(v)+(i===2?' kWh':' kW')+'</span>'+money(cfg.cost[i]*v)+'</div>').join('')
+  const rows=r.dispatch[k]
+  $('traceTitle').textContent='Path '+(k?'B':'A')+' · battery dispatch'
+  const w=464/rows.length
+  $('plot').innerHTML=rows.map((d,i)=>{const h=r.E>1e-8?d.stock/r.E*96:0,x=8+i*w;return '<rect fill="#edf2ef" rx="4" x="'+(x+2)+'" y="26" width="'+(w-4)+'" height="96"/><rect fill="#138073" rx="3" x="'+(x+2)+'" y="'+(122-h)+'" width="'+(w-4)+'" height="'+h+'"/><text text-anchor="middle" x="'+(x+w/2)+'" y="'+(117-h)+'" font-size="13">'+fmt(d.stock)+'</text><text text-anchor="middle" x="'+(x+w/2)+'" y="141" font-size="13">'+(i+1)+'</text>'}).join('')
+  $('dispatch').innerHTML=rows.map((row,i)=>'<tr><td>'+(i+1)+'</td>'+Object.values(row).map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')
+  result=r;$('save').disabled=false;$('hero').hidden=$('trace').hidden=false
+ }catch(e){$('error').textContent=e.message}
+}
+function preset(b,early=false){
+ paths=[[[2,0,10,100,100],[1,4,10,0,100],[1,4,10,0,100]],[[2,0,10,100,100],[1,4,10,100,100],[1,4,10,0,100]]]
+ if(early)paths[0][0][3]=0
+ ;[b,40,80,50,80,80].forEach((x,i)=>$('u'+i).value=x)
+ $('path').value='0';fields()
+}
+$('inputs').oninput=render
+$('fields').oninput=ev=>{const el=ev.target;if(el.validity.valid)paths[idx()][+el.dataset.i][+el.dataset.j]=+el.value;render()}
+$('path').onchange=fields
+$('base').onclick=()=>preset(1250)
+$('half').onclick=()=>preset(625)
+$('early').onclick=()=>preset(1250,true)
+$('add').onclick=()=>{paths[idx()].push([1,4,10,0,100]);fields()}
+$('remove').onclick=()=>{paths[idx()].pop();fields()}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));a.download='outage-sizing.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+preset(1250)
+</script></html>

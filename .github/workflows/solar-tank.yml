@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: 0BSD
+name: Solar tank bridge
+on:
+  push:
+    branches: [main, 'claude/solar-tank-sizing']
+    paths: ['Bridges/SolarTank*', 'Bridges/check-tank.sh', 'EnergyLib/Storage/**', 'docs/tank/**', 'tests/tank*', '.github/workflows/solar-tank.yml']
+  pull_request:
+    paths: ['Bridges/SolarTank*', 'Bridges/check-tank.sh', 'EnergyLib/Storage/**', 'docs/tank/**', 'tests/tank*', '.github/workflows/solar-tank.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Svyable/AgriLib
+          ref: 6305233bfad36840de9a55c5a881d64c0d73f51b
+          path: .agri
+          persist-credentials: false
+      - name: Build the storage modules
+        shell: bash
+        run: |
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          lake exe cache get
+          lake build EnergyLib
+      - name: Build, audit and independently replay the bridge against AgriLib
+        run: lake env bash Bridges/check-tank.sh .agri

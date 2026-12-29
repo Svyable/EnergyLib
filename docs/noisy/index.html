@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Budget · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f4f3eb;color:#123337;padding:22px;font:16px/1.5 system-ui}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{border-bottom:1px solid #bccbc2;padding-bottom:12px}small,b{font:bold 12px monospace;letter-spacing:.07em;text-transform:uppercase}h1,h2,strong{font:normal 26px Georgia;margin:0 0 10px}h1{font-size:clamp(40px,6vw,70px);letter-spacing:-.04em;margin-top:22px}p{margin:8px 0 16px}main{display:grid;grid-template-columns:37% 1fr;gap:14px}section{background:white;padding:20px;border-radius:16px;margin-bottom:14px}input,button{border:1px solid #afc0bb;border-radius:7px;font:inherit;color:inherit;background:white;padding:8px;min-width:0}input{width:100%;text-align:right}button{cursor:pointer;font-size:14px}button:hover,#save{background:#ffd17b;color:#123337}label{display:grid;grid-template-columns:1fr 33%;gap:6px;align-items:center;margin-top:9px;font-size:14px}input:invalid{background:#ffd4bc}#hero{background:#103c40;color:white}strong{display:block;font-size:48px;color:#aff2cf}#deal{color:#ffdb93;font-size:22px}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:10px 3px;border-bottom:1px solid #dde5e0}td:first-child,th:first-child{text-align:left}tr.win{background:#d8f4e5}i{display:block;background:#208272;height:5px;border-radius:4px;margin-top:5px}details,footer,.hint{font-size:14px}summary{cursor:pointer}a{color:#07685a}#error{color:#913521}hr{border:0;border-top:1px solid #ddd;margin:16px 0}@media(max-width:760px){body{padding:12px}main{display:flex;flex-direction:column;gap:0}article{display:contents}#hero{order:-1}section{padding:14px}table{font-size:12px}td,th{padding:8px 1px}strong{font-size:37px}}
+</style>
+<link rel="stylesheet" href="../mobile.css">
+
+<header><b>EnergyLib / Forecast economics</b><button id="save">Export calculation ↓</button></header>
+<h1>Signal Budget</h1>
+<p>Buy batteries, build a feeder or pay for a better forecast? Compare the expected cost of covering one outage at either of two equally likely sites.</p><p id="error" role="alert"></p>
+<main><section><h2>Planning assumptions</h2><div class="bar"><button id="base">Base case</button><button id="bad">Bad sensor</button><button id="perfect">Perfect link</button></div><div id="inputs"></div>
+<p class="hint">One hour is available for transfer. Each kW of feeder moves one usable kWh from an existing reserve. The feeder limit cannot exceed site demand. Emergency price must be at least twice the battery price.</p></section>
+<article><section id="hero" aria-live="polite"><small>Minimum expected cost</small><strong id="total"></strong><div id="deal"></div><p id="plan"></p><div id="saved"></div></section>
+<section id="offers"><h2>Compare bids</h2><span class="mobile-scroll-hint">Scroll table horizontally if needed.</span><div class="mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table><thead><tr><th>Offer</th><th>Error</th><th>Signal fee</th><th>Total</th></tr></thead><tbody id="rows"></tbody></table></div><p id="threshold"></p>
+<details><summary>How the calculation works</summary><p>The forecast names the failed site. One or three independent binary transmissions carry the same prediction in a fixed warning window. With per-bit error b the majority error is 3b² − 2b³. Independent sensor error s and decoding error r give s + r − 2sr. Repetition cannot repair a wrong sensor prediction on a perfect link. The upgraded sensor has a separate error and fee.</p><p>Choose storage and feeder before receiving the report. Route shared energy after the report. Remaining demand buys emergency supply at the specified price. Rates and fees cover one modeled event. The no-report plan always covers both possibilities. Amounts are divisible. There are no simultaneous failures, transfer losses or duration effects. The bit prices are offers in a fixed time window, not a physical channel capacity model. The solver compares the Lean cost formulas numerically.</p><a href="https://github.com/Svyable/EnergyLib/blob/research/noisy-warning/EnergyLib/Reliability/NoisyWarning.lean">Lean model ↗</a></details></section>
+<section id="safe"><h2>What if emergency supply is unavailable?</h2><p id="robust"></p></section></article></main>
+<footer>EnergyLib · USD per event · <a href="https://svyable.github.io/EnergyLib/warningcapital/">Reliable Warning Value Desk ↗</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
+<script>
+function solve([D,K,p,V,c,b,s,f,F,t]){
+ const bids=[]
+ for(const [label,err,fee] of [['Basic',s,0],['Upgrade',f,F]])for(const bits of [1,3]){
+  const q=b/100,r=bits===1?q:q*q*(3-2*q),e=err/100+(1-2*err/100)*r
+  bids.push({label:label+' · '+bits+' bit'+(bits===1?'':'s'),e,fee:fee+bits*t,bits})
+ }
+ bids.unshift({label:'No report',e:.5,fee:0,bits:0})
+ function plan(o,hard){
+  const hedge=hard?o.e>0:o.e*V>=p
+  const m=hedge?p:o.e*V
+  const H=c+m<=2*p?K:0
+  const west=D-H,east=hedge?D:west
+  const short=hedge?0:o.e*H
+  return {...o,H,west,east,short,hedge,total:p*(west+east)+c*H+V*short+o.fee}
+ }
+ const cheapest=(u,v)=>v.total<u.total-1e-8?v:u
+ const offers=bids.map(o=>plan(o,false)),safe=bids.map(o=>plan(o,true))
+ return {D,K,p,V,c,b,s,f,F,t,offers,safe,best:offers.reduce(cheapest),guaranteed:safe.reduce(cheapest)}
+}
+const $=id=>document.getElementById(id),fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:3}),usd=x=>'$'+fmt(x)
+const labels=['Each site · kWh','Feeder limit · kW','Battery · $/kWh','Emergency · $/kWh','Feeder · $/kW','Link bit error · %','Basic forecast error · %','Upgrade error · %','Upgrade fee · $','Rate fee · $/bit']
+$('inputs').innerHTML=labels.map((l,i)=>(i===5?'<hr>':'')+'<label>'+l+'<input required type="number" step="any" min="'+(i===3?1:0)+'" max="'+(i>=5&&i<=7?50:100000)+'" id="u'+i+'"></label>').join('')
+let result
+function show(){
+ const el=labels.map((_,i)=>$('u'+i)),a=el.map(x=>+x.value)
+ const msg=el.some(x=>!x.validity.valid)?'Check amounts and error rates (0–50%).':a[1]>a[0]?'Reduce the feeder limit to site demand or less.':a[3]<2*a[2]?'Emergency price must be at least twice battery price.':''
+ $('error').textContent=msg
+ for(const id of ['hero','offers','safe'])$(id).hidden=!!msg
+ $('save').disabled=!!msg
+ if(msg)return
+ result=solve(a)
+ const {best:z,offers,guaranteed:g,p,V}=result
+ $('total').textContent=usd(z.total)
+ $('deal').textContent=z.label
+ $('plan').textContent='Build '+fmt(z.H)+' kW. Buy '+fmt(z.west)+' kWh west and '+fmt(z.east)+' kWh east. '+(z.hedge?'Always route the shared reserve west.':'Route to the named site.')+' Expected emergency purchase: '+fmt(z.short)+' kWh.'
+ $('saved').textContent='Savings against no report · '+usd(offers[0].total-z.total)
+ const M=Math.max(1,...offers.map(o=>o.total))
+ $('rows').innerHTML=offers.map(o=>'<tr class="'+(o===z?'win':'')+'"><td>'+o.label+'<i style="width:'+100*o.total/M+'%"></i></td><td>'+(o.bits?fmt(100*o.e)+'%':'—')+'</td><td>'+usd(o.fee)+'</td><td>'+usd(o.total)+'</td></tr>').join('')
+ $('threshold').textContent='Delivered error must fall below '+fmt(100*p/V)+'% to reduce expected backup cost per transferred kWh before fees.'
+ $('robust').textContent='Guaranteed service costs '+usd(g.total)+' with '+g.label+'. Any positive symmetric error leaves both outages possible after either report. Only a perfectly accurate report can reduce the hard guarantee cost.'
+}
+const base=[8,8,100,500,30,10,2,0,150,25]
+function preset(a){a.forEach((v,i)=>$('u'+i).value=v);show()}
+$('inputs').oninput=show
+$('base').onclick=()=>preset(base)
+$('bad').onclick=()=>preset([8,8,100,500,30,10,40,25,150,25])
+$('perfect').onclick=()=>preset([8,8,100,500,30,0,2,0,150,25])
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));a.download='signal-budget.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+preset(base)
+</script></html>
