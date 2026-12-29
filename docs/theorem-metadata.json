@@ -375,5 +375,101 @@
   "EnergyLib.Storage.HeatPump.thermal_power_boundary": {
     "family": "Heat-pump storage",
     "statement": "Exact rational control: thermal discharge power, retained stock and electric power jointly determine whether full heat service can be met."
+  },
+  "EnergyLib.Storage.Supplies.interval_le": {
+    "family": "Repeating-day storage",
+    "statement": "Over any run of periods, the stored level rises by at most the refill capability minus the demand."
+  },
+  "EnergyLib.Storage.Supplies.drawdown_le": {
+    "family": "Repeating-day storage",
+    "statement": "Any plan that meets demand has capacity at least the reserve plus the net deficit of every run of periods."
+  },
+  "EnergyLib.Storage.fullest_supplies": {
+    "family": "Repeating-day storage",
+    "statement": "Refilling whenever there is supply and room meets every demand once capacity covers the reserve plus the maximum drawdown."
+  },
+  "EnergyLib.Storage.exists_supplies_iff": {
+    "family": "Repeating-day storage",
+    "statement": "With refilling a bounded choice and nonnegative demand and refill, some plan exists exactly when capacity covers the reserve plus the maximum drawdown."
+  },
+  "EnergyLib.Storage.exists_supplies_from_iff": {
+    "family": "Repeating-day storage",
+    "statement": "From a fixed starting level, a bounded-refill plan exists exactly when a store that may discard surplus is feasible from the same level."
+  },
+  "EnergyLib.Storage.Supplies.state_le_fullest": {
+    "family": "Repeating-day storage",
+    "statement": "The refill-when-possible plan is at least as full as every other plan from the same start, in every period."
+  },
+  "EnergyLib.Storage.isLeast_requiredCapacity": {
+    "family": "Repeating-day storage",
+    "statement": "The reserve plus the maximum drawdown is the least capacity that works, and it is attained."
+  },
+  "EnergyLib.Storage.maxDrawdown_anti": {
+    "family": "Repeating-day storage",
+    "statement": "More refill capability in every period never increases the maximum drawdown."
+  },
+  "EnergyLib.Storage.cumEnergy_add_day": {
+    "family": "Repeating-day storage",
+    "statement": "For a repeating day, cumulative net energy one day later is larger by exactly one day's balance."
+  },
+  "EnergyLib.Storage.cumEnergy_days": {
+    "family": "Repeating-day storage",
+    "statement": "For a repeating day, the cumulative net energy of m days is m times one day's balance."
+  },
+  "EnergyLib.Storage.drawdown_le_of_day": {
+    "family": "Repeating-day storage",
+    "statement": "If each day balances, a bound on the net deficit of runs that start in the first day and last at most a day bounds every run."
+  },
+  "EnergyLib.Storage.drawdown_two_days_le_iff": {
+    "family": "Repeating-day storage",
+    "statement": "For two days, a drawdown bound need only be checked on runs that start in the first day and last at most one day."
+  },
+  "EnergyLib.Storage.maxDrawdown_le_two_days": {
+    "family": "Repeating-day storage",
+    "statement": "If each day balances, the maximum drawdown over any horizon is at most the maximum over two consecutive days."
+  },
+  "EnergyLib.Storage.spillState_add_day": {
+    "family": "Repeating-day storage",
+    "statement": "If each day balances, the fullest plan started full repeats itself every day from the end of the first day."
+  },
+  "EnergyLib.Storage.supplies_forever_iff": {
+    "family": "Repeating-day storage",
+    "statement": "When demand and refill repeat daily, one plan works on every horizon exactly when a day's refill covers a day's demand and capacity covers the reserve plus the two-day maximum drawdown."
+  },
+  "EnergyLib.Storage.one_day_misses_midnight": {
+    "family": "Repeating-day storage",
+    "statement": "Exact control: a balanced day whose one-day drawdown is 1 while two consecutive days show 2."
+  },
+  "EnergyLib.Storage.midday_forever_iff": {
+    "family": "Repeating-day storage",
+    "statement": "Exact control: unit demand in every period and three units of refill at midday can run forever exactly from capacity 2."
+  },
+  "EnergyLib.Storage.forced_inflow_control": {
+    "family": "Repeating-day storage",
+    "statement": "Exact control: with a negative demand that cannot be refused, zero drawdown no longer makes zero capacity sufficient."
+  },
+  "EnergyLib.Storage.empty_start_control": {
+    "family": "Repeating-day storage",
+    "statement": "Exact control: a store of the right size can still fail when it is forced to start empty."
+  },
+  "EnergyLib.Storage.lift_energy_le_iff": {
+    "family": "Solar pumping units",
+    "statement": "At constant lift and efficiency, a pump-energy limit in kWh is equivalent to a limit on lifted volume."
+  },
+  "EnergyLib.Storage.liftableVolume_nonneg": {
+    "family": "Solar pumping units",
+    "statement": "Nonnegative energy lifts a nonnegative volume."
+  },
+  "EnergyLib.Storage.acre_inch_eq_gallons": {
+    "family": "Solar pumping units",
+    "statement": "One acre-inch is exactly 6272640/231 US gallons."
+  },
+  "EnergyLib.Storage.liftableVolume_farm_units": {
+    "family": "Solar pumping units",
+    "statement": "The gallons-per-kWh formula in feet is the SI lift formula after exact unit conversion."
+  },
+  "EnergyLib.Storage.gallonsPerKwh_anchor": {
+    "family": "Solar pumping units",
+    "statement": "At one foot of lift and a perfect pump, one kWh lifts between 318165 and 318166 US gallons."
   }
 }

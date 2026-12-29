@@ -11,8 +11,9 @@ export LEAN_PATH="$out:$LEAN_PATH"
 mkdir -p "$out/AgriLib"
 git -C "$agri" diff --exit-code HEAD -- AgriLib/WaterIrrigation.lean
 echo "HEAD=$(git rev-parse HEAD) BLOB=$(git hash-object Bridges/SolarTank.lean)"
+for f in DailyRefill SolarLift; do echo "$f BLOB=$(git hash-object EnergyLib/Storage/$f.lean)"; done
 echo "AGRILIB=$(git -C "$agri" rev-parse HEAD) BLOB=$(git -C "$agri" hash-object AgriLib/WaterIrrigation.lean)"
-if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' Bridges/SolarTank.lean; then exit 1; fi
+if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' Bridges/SolarTank.lean EnergyLib/Storage/DailyRefill.lean EnergyLib/Storage/SolarLift.lean; then exit 1; fi
 lean -R "$agri" -DautoImplicit=false -DwarningAsError=true -o "$out/AgriLib/WaterIrrigation.olean" "$agri/AgriLib/WaterIrrigation.lean"
 lean -R Bridges -DautoImplicit=false -DwarningAsError=true -o "$out/SolarTank.olean" Bridges/SolarTank.lean
 python3 - "$out" <<'PY'
@@ -20,7 +21,13 @@ import pathlib,re,sys
 folder=pathlib.Path(sys.argv[1])
 names=re.findall(r'^(?:theorem|def|structure) (\w+)',pathlib.Path('Bridges/SolarTank.lean').read_text(),re.M)
 assert len(names)>=12
-(folder/'Audit.lean').write_text('import SolarTank\n'+''.join('#print axioms SolarTank.'+n+'\n' for n in names))
+full=['SolarTank.'+n for n in names]
+for f in ('DailyRefill','SolarLift'):
+    path='EnergyLib/Storage/'+f+'.lean'
+    found=re.findall(r'^(?:theorem|def) ([\w.]+)',pathlib.Path(path).read_text(),re.M)
+    assert found,path
+    full+=['EnergyLib.Storage.'+n for n in found]
+(folder/'Audit.lean').write_text('import SolarTank\n'+''.join('#print axioms '+n+'\n' for n in full))
 PY
 lean -DwarningAsError=true "$out/Audit.lean" | tee "$out/audit.log"
 python3 - "$out" <<'PY'
@@ -34,7 +41,7 @@ for n in names:
         assert set(map(str.strip,hit[1].split(','))) <= {'propext','Classical.choice','Quot.sound'}, n
     else:
         assert "'"+n+"' does not depend on any axioms" in log,n
-print('Checked',len(names),'bridge declarations')
+print('Checked',len(names),'named declarations')
 PY
 echo 'Starting independent replay'
 leanchecker --fresh SolarTank

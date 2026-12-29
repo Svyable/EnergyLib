@@ -19,7 +19,7 @@ strong{font-size:clamp(34px,7vw,58px);line-height:1.15;display:block;color:#ffda
 .fields{display:grid;gap:14px 12px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .hours{display:grid;gap:8px;grid-template-columns:repeat(8,minmax(0,1fr))}.hours label{font-size:12px}
 figure{margin:12px 0;background:white;border-radius:12px;padding:14px}figcaption{font-size:14px;margin-bottom:6px}
-svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{font:12px system-ui;fill:#41605a}
+svg{display:block;width:100%;touch-action:pan-y}svg text{font:12px system-ui;fill:#41605a}
 .key{display:flex;gap:4px 18px;flex-wrap:wrap;font-size:14px;margin:4px 0}.key span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;border-radius:2px;background:var(--c)}.key .rule::before{height:3px;vertical-align:middle}
 #read{display:block;font-size:14px;min-height:3em;font-variant-numeric:tabular-nums}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 9px;border-bottom:1px solid #c8d9cc}th:first-child,td:first-child{text-align:left}tr.dry{background:#e2e5e1}
@@ -31,7 +31,7 @@ details{margin:22px 0}summary{cursor:pointer;font-weight:bold;min-height:44px;di
 <header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / TANK DESK</a><span id=unitline>gal · acres · ft · kW</span></header>
 <h1>How small can the tank be?</h1>
 <p>A solar pump only runs in daylight. Enter your field, well and panels to get the smallest tank that never lets the crop go short, day after day, and the pumping plan that proves it is enough.</p>
-<nav aria-label="Examples"><button id=night>Water overnight</button><button id=morning>Water at dawn</button><button id=drip>Drip in daylight</button><button id=small>Too little sun</button><button id=units aria-pressed=false>Metric units</button></nav>
+<nav aria-label="Examples"><button id=night>Water overnight</button><button id=morning>Water at dawn</button><button id=drip>Drip in daylight</button><button id=steady>Drip day and night</button><button id=small>Too little sun</button><button id=units aria-pressed=false>Metric units</button></nav>
 <p id=error role=alert></p>
 <section aria-live=polite><small id=tag></small><strong id=answer></strong><p id=why></p><p id=limits></p></section>
 
@@ -51,6 +51,7 @@ details{margin:22px 0}summary{cursor:pointer;font-weight:bold;min-height:44px;di
 <div class="mobile-scroll" role=region aria-label="Hourly plan" tabindex=0><table><thead><tr><th>Hour</th><th>Sun could lift</th><th>Pumped</th><th>To field</th><th>In tank at end</th></tr></thead><tbody id=rows></tbody></table></div>
 <p><button id=save>Save the plan (CSV)</button></p></details>
 <h2>What a bigger array buys</h2>
+<p class=hint id=buys></p>
 <div class="mobile-scroll" role=region aria-label="Array and tank sizes" tabindex=0><table><thead><tr><th>Array</th><th>Smallest tank</th><th>Worst stretch</th></tr></thead><tbody id=trade></tbody></table></div>
 </div>
 
@@ -75,7 +76,7 @@ details{margin:22px 0}summary{cursor:pointer;font-weight:bold;min-height:44px;di
 /* ---- exact model (no page access above the marker) ---- */
 // A decimal string as an exact fraction [numerator, denominator].
 function frac(text){
- const m=/^(\d{1,7})(?:\.(\d{1,4}))?$/.exec(String(text).trim())
+ const m=/^(\d{1,7})(?:\.(\d{1,6}))?$/.exec(String(text).trim())
  if(!m)return null
  return [BigInt(m[1]+(m[2]||'')),10n**BigInt((m[2]||'').length)]
 }
@@ -118,9 +119,9 @@ function farm(v,units){
  const u=UNITS[units]
  const use=mul(v.need,v.area,u.field,inv(v.apply),[100n,1n],[1n,BigInt(v.hours)])
  const per=mul(v.array,u.lift,v.pump,[1n,100n],inv(v.head))
- const den=use[1]*per[1]*10000n
- const draw=Array.from({length:24},(_,h)=>(h-v.start+24)%24<v.hours?use[0]*per[1]*10000n:0n)
- const lift=v.sun.map(s=>per[0]*use[1]*(10000n/s[1])*s[0])
+ const den=use[1]*per[1]*1000000n
+ const draw=Array.from({length:24},(_,h)=>(h-v.start+24)%24<v.hours?use[0]*per[1]*1000000n:0n)
+ const lift=v.sun.map(s=>per[0]*use[1]*(1000000n/s[1])*s[0])
  return {draw,lift,den}
 }
 // Half-sine day whose hours add up exactly to the daily total (thousandths).
@@ -176,7 +177,7 @@ function read(){
  need('reserve',()=>true,'The amount to keep must be zero or more.');need('total',x=>x>0&&x<=24,'Daily sun must be between 0 and 24 hours.')
  if(+el('set').value<=+el('rise').value){el('set').setAttribute('aria-invalid','true');bad.push('Sunset must come after sunrise.')}
  for(let h=0;h<24;h++)need('s'+h,x=>x<=1.5,'Hourly sun must be a number from 0 to 1.5.')
- if(bad.length)throw Error(bad[0]+' Use plain decimals, up to four places.')
+ if(bad.length)throw Error(bad[0]+' Use plain decimals, up to six places.')
  v.sun=Array.from({length:24},(_,h)=>v['s'+h]);v.start=+el('start').value;v.hours=+el('hours').value
  return v
 }
@@ -212,32 +213,37 @@ function draw(){
  el('trade').innerHTML=[100n,125n,150n,200n,300n].map(p=>{
   const y=size(f.draw.map(x=>x*100n),f.lift.map(x=>x*p)),kw=Number(v.array[0])/Number(v.array[1])*Number(p)/100
   return `<tr><td>${+kw.toFixed(2)} kW</td><td>${water(y.gap*rd+keep*100n,den*100n,true)} ${vol()}</td><td>${span(y)}</td></tr>`}).join('')
+ const twice=size(f.draw,f.lift.map(x=>x*2n)).gap
+ el('buys').textContent=twice===z.gap?'Here, nothing: the worst stretch is dark, so more panels do not shrink the tank. Watering while the sun is up would.':`Doubling the array takes ${n(z.gap-twice)} off the tank.`
  charts();point(null)
 }
 const inRun=(z,h)=>[h,h+24].some(k=>k>=z.from&&k<z.to)
-const X=h=>58+h*(640-58-12)/24
+let W=640
+const X=h=>50+h*(W-50-10)/24
 function frame(H,top,max,z){
  const Y=x=>H-26-(H-26-top)*(max?x/max:0),step=nice(max)
  let s=''
  for(let h=0;h<24;h++)if(z.gap&&inRun(z,h))s+=`<rect x=${X(h)-.3} y=${top} width=${X(1)-X(0)+.6} height=${H-26-top} fill="#dcdfdb"/>`
- for(let t=0;t<=max*1.0001;t+=step)s+=`<path d="M58 ${Y(t)}H628" stroke="#cfd8d2"/><text x=52 y=${Y(t)+4} text-anchor=end>${short(t)}</text>`
- for(const h of [0,6,12,18,24])s+=`<text x=${X(h)} y=${H-8} text-anchor=${h===0?'start':h===24?'end':'middle'}>${h===24?'midnight':h===0?'midnight':h===12?'noon':clock(h)}</text>`
+ for(let t=0;t<=max*1.0001;t+=step)s+=`<path d="M50 ${Y(t)}H${W-10}" stroke="#cfd8d2"/><text x=44 y=${Y(t)+4} text-anchor=end>${short(t)}</text>`
+ for(const h of [0,6,12,18,24])s+=`<text x=${X(h)} y=${H-8} text-anchor=${h===0?'start':h===24?'end':'middle'}>${h%24===0?(W<440?'12 AM':'midnight'):h===12?'noon':clock(h)}</text>`
  return [s,Y]
 }
 const nice=m=>{const p=10**Math.floor(Math.log10(m/3||1));return [1,2,5,10].map(k=>k*p).find(k=>m/k<=4)||10*p}
 const short=x=>x>=10000?+(x/1000).toFixed(1)+'K':(+x.toFixed(3)).toLocaleString('en-US')
 function charts(){
+ W=Math.max(260,Math.round(el('flow').clientWidth)||640)
+ el('flow').setAttribute('viewBox',`0 0 ${W} 200`);el('level').setAttribute('viewBox',`0 0 ${W} 220`)
  const {rows,den,z,tank,keep}=last,num=x=>Number(x*1000n/den)/1000
  const most=Math.max(...rows.map(r=>Math.max(num(r.pumped),num(r.draw))))*1.05
  let [s,Y]=frame(200,10,most,z)
- rows.forEach((r,h)=>{const y=Y(num(r.pumped)),b=Y(0),k=Math.min(4,b-y);if(b-y>.2)s+=`<path d="M${X(h)+2} ${b}V${y+k}q0 ${-k} ${k} ${-k}H${X(h+1)-2-k}q${k} 0 ${k} ${k}V${b}Z" fill="#2a78d6"/>`})
+ rows.forEach((r,h)=>{const y=Y(num(r.pumped)),b=Y(0),k=Math.min(4,b-y,(X(1)-X(0)-3)/2);if(b-y>.2)s+=`<path d="M${X(h)+1} ${b}V${y+k}q0 ${-k} ${k} ${-k}H${X(h+1)-1-k}q${k} 0 ${k} ${k}V${b}Z" fill="#2a78d6"/>`})
  s+=`<path d="M${rows.map((r,h)=>`${X(h)} ${Y(num(r.draw))}H${X(h+1)}`).join('L')}" fill=none stroke="#c98500" stroke-width=2.5 stroke-linejoin=round /><path class=cross stroke="#123b35" d=""/>`
  el('flow').innerHTML='<title id=flowtitle>Pumping and watering by hour. The table below has the same figures.</title>'+s
  const cap=num(tank);[s,Y]=frame(220,24,Math.max(cap,.001)*1.02,z)
  const line=[`${X(0)} ${Y(num(rows[0].start))}`,...rows.map((r,h)=>`${X(h+1)} ${Y(num(r.end))}`)].join('L')
  s+=`<path d="M${line}L${X(24)} ${Y(0)}H${X(0)}Z" fill="#2a78d6" fill-opacity=.12 /><path d="M${line}" fill=none stroke="#2a78d6" stroke-width=2.5 stroke-linejoin=round />`
- s+=`<path d="M58 ${Y(cap)}H628" stroke="#41605a" stroke-width=1.5 stroke-dasharray="6 4"/><text x=628 y=${Y(cap)-7} text-anchor=end>Tank size ${water(tank,den,true)}</text>`
- if(keep>0n)s+=`<path d="M58 ${Y(num(keep))}H628" stroke="#41605a" stroke-width=1.5 stroke-dasharray="6 4"/><text x=628 y=${Y(num(keep))-7} text-anchor=end>Always keep ${water(keep,den)}</text>`
+ s+=`<path d="M50 ${Y(cap)}H${W-10}" stroke="#41605a" stroke-width=1.5 stroke-dasharray="6 4"/><text x=${W-10} y=${Y(cap)-7} text-anchor=end>Tank size ${water(tank,den,true)}</text>`
+ if(keep>0n)s+=`<path d="M50 ${Y(num(keep))}H${W-10}" stroke="#41605a" stroke-width=1.5 stroke-dasharray="6 4"/><text x=${W-10} y=${Y(num(keep))-7} text-anchor=end>Always keep ${water(keep,den)}</text>`
  el('level').innerHTML='<title id=leveltitle>Tank level by hour. The table below has the same figures.</title>'+s+'<path class=cross stroke="#123b35" d=""/>'
 }
 function point(h){
@@ -248,7 +254,7 @@ function point(h){
  el('read').textContent=`${clock(h)} to ${clock(h+1)}: pump ${w(r.pumped)} of the ${w(r.lift)} the sun could lift, send ${w(r.draw)} to the field, end with ${w(r.end)} in the tank.`
 }
 for(const id of ['flow','level']){
- const at=e=>{const b=el(id).getBoundingClientRect(),h=Math.floor(((e.clientX-b.left)/b.width*640-58)/(570/24));point(h>=0&&h<24?h:null)}
+ const at=e=>{const b=el(id).getBoundingClientRect(),h=Math.floor(((e.clientX-b.left)/b.width*W-50)/((W-60)/24));point(h>=0&&h<24?h:null)}
  el(id).onpointermove=el(id).onpointerdown=at
 }
 function set(o){for(const k in o)el(k).value=o[k];fillSun();draw()}
@@ -258,6 +264,7 @@ const base=o=>set({...(units==='us'?BASE:METRIC),...o})
 el('night').onclick=()=>base({start:20,hours:8})
 el('morning').onclick=()=>base({start:4,hours:5})
 el('drip').onclick=()=>base({start:8,hours:9})
+el('steady').onclick=()=>base({start:0,hours:24})
 el('small').onclick=()=>base({start:20,hours:8,array:'2'})
 el('units').onclick=()=>{
  const to=units==='us'?'metric':'us'
@@ -275,6 +282,7 @@ el('save').onclick=()=>{
  const u=vol(),text=[`Hour,Sun could lift (${u}),Pumped (${u}),To field (${u}),In tank at end (${u})`,...last.rows.map((r,h)=>[clock(h),...[r.lift,r.pumped,r.draw,r.end].map(x=>water(x,last.den).replaceAll(',',''))].join(',')),`Smallest tank,${water(last.tank,last.den,true).replaceAll(',','')}`].join('\n')
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download='tank-plan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
+addEventListener('resize',()=>{if(last)charts()})
 labels();el('night').click()
 </script>
 </html>

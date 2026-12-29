@@ -40,5 +40,5 @@ for(let t=0;t<20000;t++){
 assert.ok(misses>100)
 // The generated sun curve adds up exactly.
 for(const [a,b,t] of [[6,19,5500],[5,21,7250],[8,16,2000],[6,7,333]])assert.equal(sunCurve(a,b,t).reduce((x,y)=>x+y,0),t)
-for(const bad of ['','-1','1e3','.5','1.23456','NaN','1,000'])assert.equal(frac(bad),null)
+for(const bad of ['','-1','1e3','.5','1.2345678','NaN','1,000'])assert.equal(frac(bad),null)
 console.log('Tank Desk:',checked,'repeating days checked,',misses,'where one day alone undersizes the tank')
