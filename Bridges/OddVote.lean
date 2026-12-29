@@ -118,7 +118,7 @@ theorem single (hb : 0 ≤ b) (hu : b ≤ 1) : Possible 0 b q := by
   · intro i
     have sum2 (f : Count 0 → ℝ) : ∑ j, f j = f 0 + f 1 := Fin.sum_univ_two f
     simp only [Matrix.mulVec, dotProduct, sum2]
-    fin_cases i <;> norm_num [rows, moments, x] <;> ring
+    fin_cases i <;> norm_num [rows, moments, x]
 
 variable (D H p V s τ : ℝ)
 def bill (v : ℝ) := EnergyLib.NoisyWarning.frontier D H p V (delivered s v)
@@ -133,6 +133,18 @@ theorem monotone (hh : 0 ≤ H) (hv : 0 ≤ V) (hs : s ≤ 1/2) :
   unfold bill EnergyLib.NoisyWarning.frontier
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left
     (min_le_min le_rfl (mul_le_mul_of_nonneg_right h hv)) hh)
+
+/-- The worst feasible count law also attains the worst operating bill. -/
+theorem worst_bill (ok : Possible k b q) (hh : 0 ≤ H) (hv : 0 ≤ V) (hs : s ≤ 1/2) :
+    IsGreatest {w : ℝ | ∃ x, Law k b q x ∧
+      w = bill D H p V s (dotProduct (loss k) x) + (2*(k:ℝ)+1)*τ}
+      (total k b q D H p V s τ) := by
+  obtain ⟨x, _, hx, _, hw, _, top⟩ := sharp k b q ok
+  unfold total
+  constructor
+  · exact ⟨x, hx, by rw [hw]⟩
+  · rintro _ ⟨y, hy, rfl⟩
+    exact add_le_add (monotone D H p V s hh hv hs (top y hy)) le_rfl
 
 theorem cutoff (ok : Possible k b q) (hh : 0 ≤ H) (hv : 0 ≤ V) (hs : s ≤ 1/2)
     (h : total k b q D H p V s τ ≤ total 0 b q D H p V s τ) :
