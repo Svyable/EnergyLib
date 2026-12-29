@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:22px;background:#f4f3eb;color:#112f34;font:16px/1.5 system-ui}header,footer,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{border-bottom:1px solid #bbb;padding-bottom:12px}b,small{letter-spacing:.09em;font:bold 12px monospace;text-transform:uppercase}h1{font:normal clamp(40px,6vw,74px)/1 Georgia;margin:28px 0 8px;letter-spacing:-.04em}h2{font:normal 25px Georgia;margin:0 0 12px}p{margin:8px 0 18px}main{display:grid;grid-template-columns: minmax(325px,38%) 1fr;gap:16px}section{padding:22px;background:white;border-radius:15px;margin-bottom:14px}input,button{border:1px solid #adbfba;border-radius:7px;background:white;padding:9px;color:inherit;font:inherit}button{cursor:pointer;font-size:14px}button:hover,button:focus,#save{background:#f6ca72;color:#112f34}input{min-width:0;width:100%;text-align:right;font-variant-numeric:tabular-nums}input:invalid{border-color:#c64b22}label{display:grid;grid-template-columns:1fr 32%;align-items:center;gap:8px;margin-top:7px;font-size:14px}input[type=range]{accent-color:#147163;padding:0}#hero{background:#103c40;color:white}strong{font:normal 54px Georgia;color:#a1f2cc}#hero p{font-size:15px;color:#d9e6e5}svg{display:block;width:100%;font:14px system-ui}hr{border:0;border-top:1px solid #ddd;margin:16px 0}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:9px 0;border-bottom:1px solid #eee}td:first-child,th:first-child{text-align:left}th{font-size:13px}i{display:block;background:#158475;height:4px;margin-top:6px}a{color:#06685c}footer,details{font-size:14px}summary{cursor:pointer}#error{background:#ffdabd} @media(max-width:780px){main{display:flex;flex-direction:column;gap:0}body{padding:12px}section{padding:15px}#controls{display:contents}#inputs{order:2}#results{display:contents}#hero{order:1}#mix{order:3}#prices{order:4}label{grid-template-columns:1fr 35%}table{font-size:14px}}
+</style>
+<header><b>EnergyLib &nbsp; / &nbsp; Grid planning</b><button id="save">Export certificate ↓</button></header>
+<h1>Portfolio Desk</h1>
+<p>How much of two towns’ new demand can one budget guarantee, even after a line outage?</p>
+<p id="error" role="alert"></p>
+<main><div id="controls"><section id="inputs"><h2>Capital plan</h2>
+<div class="flex"><button id="base">Shared hub</button><button id="fail">East outage</button><button id="island">No imports</button></div>
+<div id="fields"></div>
+<p>Both lines start at zero. The west line remains available. The east line retains the selected share of its new rating in the second scenario. The hub has the same surplus in both.</p>
+</section></div>
+<div id="results"><section id="hero" aria-live="polite"><small>Guaranteed service · both towns</small><div class="flex"><strong id="score"></strong><span id="kw"></span></div><p id="detail"></p><svg viewBox="0 0 440 156" role="img" aria-label="Optimal guaranteed service versus capital budget" id="chart"></svg><div id="bound"></div></section>
+<section id="mix"><h2>One optimal portfolio</h2><table><thead><tr><th>Project</th><th>Install kW</th><th>Spend</th></tr></thead><tbody id="rows"></tbody></table><p id="total"></p><div id="flow"></div></section>
+<section id="prices"><h2>What limits service?</h2><div id="binding"></div><details><summary>Model, evidence and limitations</summary><p>Choose one continuous nonnegative investment vector x and service fraction t in [0,1]. Maximize t subject to one budget and every outage cut. Each cut needs t times its additional demand, covered by its hub surplus, storage inside it and surviving upgrades entering it. Free curtailment and redispatch are allowed.</p><p>The chart samples optimal service from $0 to 1.2 times the cost of meeting demand with storage alone, or the selected budget if larger. The quoted slope bounds improvement and can be nonunique at a corner. A fully served plan need not minimize spending. Storage is firm power for this snapshot. No duration, depletion, losses, AC constraints, fixed fees or reliability probabilities.</p><p>The calculator checks numerical primal and dual witnesses within tolerance. Lean proves the mathematical model. The JavaScript implementation uses floating point. Export includes inputs, all cut rows, price weights and the matching upper bound.</p><a href="https://github.com/Svyable/EnergyLib/blob/research/joint-portfolio/Bridges/Portfolio.lean">Read the Lean theorem</a></details></section></div></main>
+<footer>EnergyLib · Static planning model · USD and kW<a href="https://svyable.github.io/EnergyLib/line/">Line Value Desk ↗</a></footer>
+<script>
+function solve(input){
+ const [B,H,W,E,L,R,P,Q,s]=input,c=[L,R,P,Q],names=['Budget','Service cap'],A=[[0,...c],[1,0,0,0,0]],b=[B,1]
+ for(let k=0;k<2;k++)for(let m=1;m<8;m++){
+  const h=m&1,w=(m>>1)&1,e=m>>2
+  names.push((k?'Outage':'Normal')+' · '+['Hub','West','East'].filter((_,i)=>m&(1<<i)).join(' + '))
+  A.push([w*W+e*E,-w*(1-h),-e*(1-h)*(k?s/100:1),-w,-e]);b.push(h*H)
+ }
+ const n=A.length,N=n+5,T=A.map((r,i)=>[...r,...A.map((_,j)=>+(i===j)),b[i]]),f=Array(N+1).fill(0),basis=A.map((_,i)=>5+i)
+ f[0]=-1
+ for(let it=0;;it++){
+  if(it>500)throw Error('Pivot limit')
+  const j=f.findIndex((x,k)=>k<N&&x< -1e-10)
+  if(j<0)break
+  let r=-1
+  for(let i=0;i<n;i++)if(T[i][j]>1e-10){
+   const diff=r<0?-1:T[i][N]/T[i][j]-T[r][N]/T[r][j]
+   if(diff< -1e-11||(Math.abs(diff)<=1e-11&&basis[i]<basis[r]))r=i
+  }
+  if(r<0)throw Error('No pivot')
+  basis[r]=j
+  const a=T[r][j];T[r]=T[r].map(x=>x/a)
+  for(const row of [...T,f])if(row!==T[r]){
+   const u=row[j];for(let l=0;l<=N;l++)row[l]-=u*T[r][l]
+  }
+ }
+ const z=Array.from({length:5},(_,i)=>Math.max(0,T[basis.indexOf(i)]?.[N]||0)),p=f.slice(5,N).map(x=>Math.max(0,x)),dot=(x,y)=>x.reduce((a,v,i)=>a+v*y[i],0),upper=dot(b,p),slack=A.map((r,i)=>b[i]-dot(r,z)),dual=z.map((_,j)=>dot(A.map(r=>r[j]),p)-+(j===0))
+ if(![...z,...p,...slack,...dual,upper].every(x=>Number.isFinite(x)&&x>=-1e-6)||Math.abs(upper-z[0])>1e-7)throw Error('Numerical certificate failed')
+ const [t,l,r,x,y]=z,flows=[Math.max(0,W*t-x),Math.max(0,E*t-y)]
+ if(flows[0]>l+1e-6||flows[1]>r*s/100+1e-6||flows[0]+flows[1]>H+1e-6)throw Error('Dispatch failed')
+ return {input,names,A,b,z,p,upper,slack,dual,flows,spent:dot(c,z.slice(1))}
+}
+const $=id=>document.getElementById(id),defaults=[480,8,6,6,20,30,100,120,100],labels=['Shared budget · $','Hub surplus · kW','West demand · kW','East demand · kW','West line · $/kW','East line · $/kW','West storage · $/kW','East storage · $/kW','East line retained · %']
+$('fields').innerHTML=labels.map((l,i)=>(i===4||i===8?'<hr>':'')+'<label>'+l+'<input type="number" required id="u'+i+'" min="'+(i>=2&&i<=7?1:0)+'" max="'+(i===0?1000000:i===8?100:1000)+'" step="1"></label>'+(i===0?'<input aria-label="Explore budget" type="range" min="0" id="slide">':'')).join('')
+const inputs=labels.map((_,i)=>$('u'+i)),fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:3}),money=v=>'$'+fmt(v)
+let result
+function render(){
+ $('error').textContent='';$('save').disabled=true;result=null
+ for(const id of ['hero','mix','prices'])$(id).hidden=true
+ try{
+  if(inputs.some(x=>!x.validity.valid))throw Error('Enter whole numbers within the input limits. Demand and rates must be positive.')
+  const a=inputs.map(x=>+x.value),[B,H,W,E,L,R,P,Q,s]=a,r=solve(a),[t,...x]=r.z,M=Math.min(1000000,Math.max(B,Math.ceil(1.2*(W*P+E*Q))))
+  $('slide').max=M;$('slide').value=B
+  $('score').textContent=fmt(t*100)+'%';$('kw').textContent=fmt(t*(W+E))+' of '+fmt(W+E)+' kW'
+  $('detail').textContent='West receives '+fmt(t*W)+' kW and East receives '+fmt(t*E)+' kW in either scenario.'
+  const X=b=>42+376*b/M,Y=v=>121-104*v
+  const pts=[...Array.from({length:65},(_,i)=>i*M/64),B].sort((x,y)=>x-y).map(b=>X(b)+','+Y(solve([b,...a.slice(1)]).z[0])).join(' ')
+  $('chart').innerHTML='<path stroke="#638280" fill="none" d="M42 17H418M42 69H418M42 121H418"/><polyline fill="none" stroke="#9dedcc" stroke-width="3" points="'+pts+'"/><path stroke="#ffcf77" stroke-dasharray="4 4" d="M'+X(B)+' 121V'+Y(t)+'"/><circle cx="'+X(B)+'" cy="'+Y(t)+'" r="5" fill="#ffcf77"/><g fill="white" font-size="12"><text y="21">100%</text><text y="73">50%</text><text y="125">0%</text><text x="42" y="144">$0</text><text x="418" text-anchor="end" y="144">'+money(M)+'</text></g>'
+  $('bound').textContent='Another $100 can add at most '+fmt(Math.min(1-t,100*r.p[0])*100)+' percentage points of service (rounded).'
+  $('rows').innerHTML=x.map((v,i)=>'<tr><td>'+['West line','East line','West storage','East storage'][i]+'<i style="width:'+(B?100*v*a[i+4]/B:0)+'%"></i></td><td>'+fmt(v)+'</td><td>'+money(v*a[i+4])+'</td></tr>').join('')
+  $('total').textContent=money(r.spent)+' invested of '+money(B)
+  $('flow').textContent='Hub dispatch in either state → West '+fmt(r.flows[0])+' kW · East '+fmt(r.flows[1])+' kW'
+  $('binding').innerHTML='<p>Positive price weights in one optimal certificate</p>'+r.names.map((n,i)=>r.p[i]>1e-10?'<div class="flex">'+n+'<code>'+fmt(r.p[i]*100)+' pp/'+(i===0?'$':i===1?'unit':'kW')+'</code></div>':'').join('')+'<p>Price upper bound '+fmt(r.upper*100)+'% · matches achieved service.</p>'
+  result={labels,columns:['service','west line','east line','west storage','east storage'],...r}
+  for(const id of ['hero','mix','prices'])$(id).hidden=false
+  $('save').disabled=false
+ }catch(e){$('error').textContent=e.message}
+}
+function preset(a){inputs.forEach((x,i)=>x.value=a[i]);render()}
+$('fields').oninput=e=>{if(e.target===$('slide'))inputs[0].value=e.target.value;render()}
+$('base').onclick=()=>preset(defaults)
+$('fail').onclick=()=>preset([...defaults.slice(0,8),0])
+$('island').onclick=()=>preset([480,0,...defaults.slice(2)])
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));a.download='portfolio.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+preset(defaults)
+</script></html>
