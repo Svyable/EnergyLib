@@ -157,4 +157,29 @@ theorem joint {ι : Type} [Fintype ι] [Nonempty ι] (o : ι → Offer)
     unfold quote
     linarith [lower D k p V (o j).error hp hv (he j) (hf j) ha]
 
+/-- Delivered error for independent forecast and decoder flips. -/
+def delivered (s b : ℝ) := s*(1-b)+(1-s)*b
+
+/-- Exactly two or all three independent bit flips. -/
+def majority (b : ℝ) := 3*b^2*(1-b)+b^3
+
+theorem repetition_gain (s b : ℝ) :
+    delivered s b - delivered s (majority b) = (1-2*s)*b*(1-b)*(1-2*b) := by
+  unfold delivered majority
+  ring
+
+/-- The extra two transmissions have this exact break-even rate at a
+fixed physical build. The minimum clips savings when both offers are bad. -/
+theorem repeat_iff (s b t : ℝ) :
+    frontier D H p V (delivered s (majority b)) + 3*t ≤
+      frontier D H p V (delivered s b) + t ↔
+    t ≤ H * (min p (delivered s b * V) - min p (delivered s (majority b) * V))/2 := by
+  unfold frontier
+  constructor <;> intro h <;> linarith
+
+theorem bad_forecast :
+    frontier 8 8 100 500 (1/4) = 800 ∧
+    frontier 8 8 100 500 (1/10) = 400 := by
+  norm_num [frontier, min_def]
+
 end EnergyLib.NoisyWarning
