@@ -50,4 +50,15 @@ node tests/tank-browser.cjs
 
 AgriLib is pinned at 6305233bfad36840de9a55c5a881d64c0d73f51b. The script compiles with warnings as errors, checks every named declaration against propext, Classical.choice and Quot.sound, and runs `leanchecker --fresh SolarTank`.
 
-Receipt: recorded after the exact-commit replay finishes.
+## Receipt
+
+Proof commit [f6042898cf44eb73ad2e7111a52df8485730ad2d](https://github.com/Svyable/EnergyLib/tree/f6042898cf44eb73ad2e7111a52df8485730ad2d). [Lean job](https://github.com/Svyable/EnergyLib/actions/runs/52585430454/job/162712948720): warning-fatal build, 50 named declarations audited, fresh kernel replay passed. [Calculator job](https://github.com/Svyable/EnergyLib/actions/runs/52585430454/job/162712949402): number checks, then Chromium at phone and desktop size.
+
+| Source | Git blob |
+| --- | --- |
+| Bridges/SolarTank.lean | 5c5c8538347d22b7cbab9d451ddb81ab82047d9c |
+| EnergyLib/Storage/DailyRefill.lean | e6af018069fd3ef9200fec945b21885afc842c73 |
+| EnergyLib/Storage/SolarLift.lean | 81c6778109dad256a468baa394d3419bf3bf8350 |
+| AgriLib WaterIrrigation at the pin | 3df11b698857fdc5dbc83eb5d8f37279c3b6b691 |
+
+Lean v4.36.0, Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842. Axioms: propext, Classical.choice and Quot.sound only.

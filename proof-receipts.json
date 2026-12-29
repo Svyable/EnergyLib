@@ -267,5 +267,65 @@
       "EnergyLib.Storage.HeatPump.changing_COP_reverses",
       "EnergyLib.Storage.HeatPump.thermal_power_boundary"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/DailyRefill.lean",
+    "blobSha": "e6af018069fd3ef9200fec945b21885afc842c73",
+    "proofCommit": "f6042898cf44eb73ad2e7111a52df8485730ad2d",
+    "workflowRun": 52585430454,
+    "leanJob": 162712948720,
+    "demoJob": 162712949402,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6428,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.Supplies.interval_le",
+      "EnergyLib.Storage.Supplies.drawdown_le",
+      "EnergyLib.Storage.fullest_supplies",
+      "EnergyLib.Storage.exists_supplies_iff",
+      "EnergyLib.Storage.exists_supplies_from_iff",
+      "EnergyLib.Storage.Supplies.state_le_fullest",
+      "EnergyLib.Storage.isLeast_requiredCapacity",
+      "EnergyLib.Storage.maxDrawdown_anti",
+      "EnergyLib.Storage.cumEnergy_add_day",
+      "EnergyLib.Storage.cumEnergy_days",
+      "EnergyLib.Storage.drawdown_le_of_day",
+      "EnergyLib.Storage.drawdown_two_days_le_iff",
+      "EnergyLib.Storage.maxDrawdown_le_two_days",
+      "EnergyLib.Storage.spillState_add_day",
+      "EnergyLib.Storage.supplies_forever_iff",
+      "EnergyLib.Storage.one_day_misses_midnight",
+      "EnergyLib.Storage.midday_forever_iff",
+      "EnergyLib.Storage.forced_inflow_control",
+      "EnergyLib.Storage.empty_start_control"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/SolarLift.lean",
+    "blobSha": "81c6778109dad256a468baa394d3419bf3bf8350",
+    "proofCommit": "f6042898cf44eb73ad2e7111a52df8485730ad2d",
+    "workflowRun": 52585430454,
+    "leanJob": 162712948720,
+    "demoJob": 162712949402,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6428,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.lift_energy_le_iff",
+      "EnergyLib.Storage.liftableVolume_nonneg",
+      "EnergyLib.Storage.acre_inch_eq_gallons",
+      "EnergyLib.Storage.liftableVolume_farm_units",
+      "EnergyLib.Storage.gallonsPerKwh_anchor"
+    ]
   }
 ]
