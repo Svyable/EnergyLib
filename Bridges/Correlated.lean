@@ -66,7 +66,7 @@ def upper := 3*q - 2*lo b q
 
 theorem triple_bounds : d.pmf 3 ∈ Set.Icc (lo (bit d) (pair d)) (hi (bit d) (pair d)) := by
   have hs : d.pmf 0 + (d.pmf 1 + (d.pmf 2 + d.pmf 3)) = 1 := by
-    simpa only [Fin.sum_univ_succ, Fin.sum_univ_one] using d.sum_one
+    simpa [Fin.sum_univ_succ] using d.sum_one
   unfold lo hi bit pair
   refine ⟨max_le (d.nonneg 3) ?_, le_min ?_ ?_⟩
   · linarith [d.nonneg 1]
@@ -111,7 +111,7 @@ theorem reversal :
 
 variable (D H p V s : ℝ)
 
-def bill (v : ℝ) := frontier D H p V (delivered s v)
+def bill (v : ℝ) := EnergyLib.NoisyWarning.frontier H p V (delivered s v)
 
 theorem ordered (hh : 0 ≤ H) (hv : 0 ≤ V) (hs : s ≤ 1/2) :
     Monotone (bill D H p V s) := by
@@ -119,7 +119,7 @@ theorem ordered (hh : 0 ≤ H) (hv : 0 ≤ V) (hs : s ≤ 1/2) :
   have h : delivered s u ≤ delivered s v := by
     unfold delivered
     linarith [mul_nonneg (show 0 ≤ 1-2*s by linarith) (sub_nonneg.mpr huv)]
-  unfold bill frontier
+  unfold bill EnergyLib.NoisyWarning.frontier
   exact add_le_add le_rfl (mul_le_mul_of_nonneg_left
     (min_le_min le_rfl (mul_le_mul_of_nonneg_right h hv)) hh)
 
