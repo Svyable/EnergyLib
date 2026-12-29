@@ -1,0 +1,86 @@
+name: Robust ring block count-law audit
+on:
+  push:
+    branches: [research/robust-ring-block-count-law-20261229]
+permissions:
+  contents: read
+concurrency:
+  group: robust-ring-block-count-law
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exact source and dependency pin
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          grep -F 'rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"' lakefile.toml
+          ! grep -nE '\b(sorry|admit|native_decide|unsafe)\b|^[[:space:]]*axiom ' EnergyLib/Reliability/RingBlock*.lean
+      - name: Pinned Lean and targeted Mathlib cache
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          python3 -c 'import json; ps=json.load(open("lake-manifest.json"))["packages"]; assert next(p["rev"] for p in ps if p["name"]=="mathlib")=="fc4f59e577feb1a4956671bc04ac18aaaf8cd842"'
+          lake exe cache get Mathlib.Basic.Real.Basic Mathlib.Algebra.BigOperators.Fin Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Tactic.Linarith Mathlib.Tactic.Ring Mathlib.Tactic.FinCases Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity Mathlib.Data.ZMod.Basic Mathlib.Data.Fintype.BigOperators Mathlib.Algebra.BigOperators.Ring.Finset
+      - name: Native build and warning-fatal sources
+        run: |
+          set -euo pipefail
+          lake build +EnergyLib.Reliability.RingBlockRegression
+          for source in EnergyLib/Reliability/RingBlock{Bounds,Rotation,Regression}.lean; do
+            lake env lean -DwarningAsError=true -DautoImplicit=false "$source"
+          done
+      - name: Named theorem audits
+        run: |
+          set -euo pipefail
+          cat > /tmp/RingBlockAudit.lean <<'LEAN'
+          import EnergyLib.Reliability.RingBlockRegression
+          #print axioms EnergyLib.RingBlockBounds.CountLaw.expect_const
+          #print axioms EnergyLib.RingBlockBounds.CountLaw.expect_add
+          #print axioms EnergyLib.RingBlockBounds.CountLaw.expect_scale
+          #print axioms EnergyLib.RingBlockBounds.CountLaw.expect_mono
+          #print axioms EnergyLib.RingBlockBounds.CountLaw.bounds
+          #print axioms EnergyLib.RingBlockBounds.vec3_zero
+          #print axioms EnergyLib.RingBlockBounds.vec3_one
+          #print axioms EnergyLib.RingBlockBounds.vec3_two
+          #print axioms EnergyLib.RingBlockBounds.lower_attained
+          #print axioms EnergyLib.RingBlockBounds.upper_attained
+          #print axioms EnergyLib.RingBlockBounds.JointLaw.expect_count
+          #print axioms EnergyLib.RingBlockBounds.JointLaw.moments
+          #print axioms EnergyLib.RingBlockBounds.JointLaw.bounds
+          #print axioms EnergyLib.RingBlockBounds.sum_prefix
+          #print axioms EnergyLib.RingBlockBounds.zmod_prefix
+          #print axioms EnergyLib.RingBlockBounds.base_count_S
+          #print axioms EnergyLib.RingBlockBounds.base_count_D
+          #print axioms EnergyLib.RingBlockBounds.sum_rotate
+          #print axioms EnergyLib.RingBlockBounds.lift_counts
+          #print axioms EnergyLib.RingBlockBounds.lift_marginals
+          #print axioms EnergyLib.RingBlockBounds.lift_failure
+          #print axioms EnergyLib.RingBlockBounds.joint_lower_attained
+          #print axioms EnergyLib.RingBlockBounds.joint_upper_attained
+          #print axioms EnergyLib.RingBlockBounds.Regression.endpoints
+          #print axioms EnergyLib.RingBlockBounds.Regression.joint_endpoints
+          #print axioms EnergyLib.RingBlockBounds.Regression.independent_inside
+          LEAN
+          lake env lean -DwarningAsError=true /tmp/RingBlockAudit.lean | tee /tmp/ring-block-audits.txt
+          python3 - <<'PY'
+          import re
+          receipt=open('/tmp/ring-block-audits.txt').read()
+          names=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",receipt,re.S)
+          assert len(names)==26,names
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name, axioms in names:
+              assert set(a.strip() for a in axioms.split(',') if a.strip())<=allowed,(name,axioms)
+          print('PASS 26/26 standard-only or axiom-free declarations')
+          PY
+      - name: Fresh independent kernel replay
+        run: |
+          set -euo pipefail
+          lake env leanchecker --fresh EnergyLib.Reliability.RingBlockRegression
