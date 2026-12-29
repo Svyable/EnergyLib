@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: 0BSD
-import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
@@ -19,7 +20,7 @@ single interruption, D means disconnection; the abstract failure event is a
 D or two S. No graph, flow, physical grid equivalence or independence is assumed.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators
 namespace EnergyLib.RingBlockBounds
 
@@ -184,7 +185,6 @@ theorem lower_attained (n : ℕ) (hn : 3 ≤ n) {s d : ℝ}
       0 1 0 n 0 0 hd (by positivity) hrem (by ring) (by omega) (by omega) (by omega)
     refine ⟨L, ⟨?_,?_⟩, ?_⟩
     · simp [CountLaw.expect, law3, L, Fin.sum_univ_three]
-      ring
     · simp [CountLaw.expect, law3, L, Fin.sum_univ_three]
       ring
     · change L.failure = max (max d p) 0
@@ -218,7 +218,6 @@ theorem upper_attained (n : ℕ) (hn : 3 ≤ n) {s d : ℝ}
       (by omega) (by omega) (by omega)
     refine ⟨L, ⟨?_,?_⟩, ?_⟩
     · simp [CountLaw.expect, law3, L, Fin.sum_univ_three]
-      ring
     · simp [CountLaw.expect, law3, L, Fin.sum_univ_three]
     · rw [min_eq_right hu]
       simp [CountLaw.failure, CountLaw.expect, CountLaw.indicator, law3, L, Fin.sum_univ_three]

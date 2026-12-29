@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: 0BSD
-import EnergyLib.Reliability.RingBlockRotation
+module
+public import EnergyLib.Reliability.RingBlockRotation
 import Mathlib.Tactic.NormNum
 
-noncomputable section
+@[expose] public noncomputable section
 namespace EnergyLib.RingBlockBounds.Regression
 
 theorem endpoints :

@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: 0BSD
-import EnergyLib.Reliability.RingBlockBounds
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+public import EnergyLib.Reliability.RingBlockBounds
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-! # Uniform cyclic rotation realizes count laws as identical block marginals -/
-noncomputable section
+@[expose] public noncomputable section
 open scoped BigOperators
 namespace EnergyLib.RingBlockBounds
 
