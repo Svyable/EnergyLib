@@ -116,7 +116,9 @@ theorem single (hb : 0 ≤ b) (hu : b ≤ 1) : Possible 0 b q := by
   · intro i
     simp
   · intro i
-    fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two, rows, moments, x, Count] <;> ring
+    have sum2 (f : Count 0 → ℝ) : ∑ j, f j = f 0 + f 1 := Fin.sum_univ_two f
+    simp only [Matrix.mulVec, dotProduct, sum2]
+    fin_cases i <;> norm_num [rows, moments, x] <;> ring
 
 variable (D H p V s τ : ℝ)
 def bill (v : ℝ) := EnergyLib.NoisyWarning.frontier D H p V (delivered s v)
@@ -159,8 +161,51 @@ theorem optimum (hb : 0 ≤ b) (hu : b ≤ 1) (hh : 0 ≤ H) (hv : 0 ≤ V)
   · exact (low 0 zero).trans h
   · have hjb : 2*(j:ℝ)*τ ≤ gap := cutoff j b q D H p V s τ hj hh hv hs h
     have bound := (div_lt_iff₀ (show 0 < 2*τ by positivity)).mp hn
-    have small : (j:ℝ) < N := by linarith
+    have small : (j:ℝ) < N := by
+      apply lt_of_mul_lt_mul_right _ ht.le
+      linarith
     have jl : j < N := by exact_mod_cast small
     exact low j (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_lt jl), hj⟩)
+
+/- Zero average pair covariance does not justify an independent model.
+At b = 1/5 and q = 1/25 five copies are strictly worse than three. -/
+set_option maxHeartbeats 1200000 in
+theorem reversal :
+    worst 1 (1/5) (1/25) < worst 2 (1/5) (1/25) := by
+  have sum4 (f : Count 1 → ℝ) : ∑ j, f j = f 0 + (f 1 + (f 2 + f 3)) := by
+    change (∑ i : Fin 4, f i) = _
+    simp [Fin.sum_univ_succ]
+  have sum6 (f : Count 2 → ℝ) :
+      ∑ j, f j = f 0 + (f 1 + (f 2 + (f 3 + (f 4 + f 5)))) := by
+    change (∑ i : Fin 6, f i) = _
+    simp [Fin.sum_univ_succ]
+  let x : Count 1 → ℝ := ![13/25, 9/25, 3/25, 0]
+  let y : Count 2 → ℝ := ![4/15, 3/5, 0, 2/15, 0, 0]
+  have hx : Law 1 (1/5) (1/25) x := by
+    refine ⟨⟨?_, fun _ => by simp⟩, ?_⟩
+    · intro j
+      fin_cases j <;> norm_num [x]
+    · intro i
+      simp only [Matrix.mulVec, dotProduct, sum4]
+      fin_cases i <;> norm_num [rows, moments, x]
+  have hy : Law 2 (1/5) (1/25) y := by
+    refine ⟨⟨?_, fun _ => by simp⟩, ?_⟩
+    · intro j
+      fin_cases j <;> norm_num [y]
+    · intro i
+      simp only [Matrix.mulVec, dotProduct, sum6]
+      fin_cases i <;> norm_num [rows, moments, y]
+  let z : Fin 3 → ℝ := ![0,0,1/2]
+  have hx' : worst 1 (1/5) (1/25) = dotProduct (loss 1) x := by
+    apply certificate 1 (1/5) (1/25) (z := z) hx
+    · intro j
+      fin_cases j <;> norm_num [rows, loss, z, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+    · simp only [dotProduct, sum4]
+      norm_num [loss, x, z, moments, Count, dotProduct, Fin.sum_univ_succ]
+  obtain ⟨_, _, _, _, _, _, top⟩ := sharp 2 (1/5) (1/25) ⟨y, hy⟩
+  rw [hx']
+  apply lt_of_lt_of_le _ (top y hy)
+  simp only [dotProduct, sum4, sum6]
+  norm_num [loss, x, y]
 
 end EnergyLib.OddVote
