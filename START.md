@@ -1,6 +1,9 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # Contributor start
 
+For precise setup, task coordination, good-first proposals and contribution paths without Lean,
+read [CONTRIBUTING.md](CONTRIBUTING.md). The live task directory is [here](https://svyable.github.io/EnergyLib/tasks/).
+
 1. Browse the [open community tasks](docs/tasks.json), check the roadmap and open issues for overlap, and ask about scope before large changes.
 2. Use the native Mathlib definitions and existing energy/economics/engineering APIs where
    appropriate. Do not copy another project's source without verified permission.

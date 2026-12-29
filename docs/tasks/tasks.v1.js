@@ -8,7 +8,7 @@ function mount(tasks, inventory){
   function render(){
     const q=byId('query').value.toLowerCase().trim(), family=byId('family').value, difficulty=byId('difficulty').value;
     const selected=tasks.filter(t=>(!family||family===t.family)&&(!difficulty||difficulty===t.difficulty)&&JSON.stringify(t).toLowerCase().includes(q));
-    byId('count').textContent=selected.length+' of '+tasks.length+' open proof tasks';
+    byId('count').textContent=selected.length+' of '+tasks.length+' proposed proof tasks';
     byId('cards').replaceChildren(...selected.map(t=>{
       const card=el('article','','card');card.id=t.id;
       card.append(el('div',t.id+' · '+t.family.replace(/([a-z])([A-Z])/g,'$1 $2'),'label'),el('h2',t.title),el('span',t.difficulty+' · '+t.status,'pill'),el('p',t.description),el('p',t.statement,'statement'),el('h3','Acceptance criteria'));

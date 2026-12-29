@@ -62,6 +62,6 @@ OpenAI Codex assisted with proofs, examples, testing and documentation. No indep
 
 ## Contributing
 
-Read [START.md](START.md) and [ROADMAP.md](ROADMAP.md). Prefer one reusable theorem with a
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [START.md](START.md) and [ROADMAP.md](ROADMAP.md). Prefer one reusable theorem with a
 real consumer, an attaining example or dropped-premise test, and independently reviewable scope.
 Original code is licensed under 0BSD. Original documentation and data are dedicated under CC0-1.0. See [LIBLICENSE.md](LIBLICENSE.md) for the nonbinding covenant, applicable grants, and third-party rights.
