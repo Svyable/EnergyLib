@@ -4,6 +4,8 @@ public import EnergyLib.Reliability.RingBlockBounds
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
 
 /-! # Uniform cyclic rotation realizes count laws as identical block marginals -/
 @[expose] public noncomputable section
@@ -79,7 +81,10 @@ end JointLaw
 theorem sum_prefix (m x : ℕ) (hx : x ≤ m) :
     (∑ i : Fin m, if i.val < x then (1:ℕ) else 0) = x := by
   induction m with
-  | zero => have h : x = 0 := by omega; subst x; simp
+  | zero =>
+    have hx0 : x = 0 := by omega
+    subst x
+    simp
   | succ m ih =>
     rw [Fin.sum_univ_castSucc]
     by_cases h : x ≤ m
@@ -107,8 +112,9 @@ theorem base_count_S (x y : ℕ) (h : x+y ≤ n) :
     _ = ∑ i : ZMod n, if i.val < x then (1:ℕ) else 0 := by
       apply Finset.sum_congr rfl
       intro i _
-      unfold baseState
-      split_ifs <;> decide
+      by_cases hsmall : i.val < x
+      · simp [baseState, hsmall]
+      · by_cases hwide : i.val < x+y <;> simp [baseState, hsmall, hwide]
     _ = x := zmod_prefix x (by omega)
 
 theorem base_count_D (x y : ℕ) (h : x+y ≤ n) :
@@ -120,8 +126,10 @@ theorem base_count_D (x y : ℕ) (h : x+y ≤ n) :
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _
-    unfold baseState
-    split_ifs <;> try decide <;> omega
+    by_cases hsmall : i.val < x
+    · have hwide : i.val < x+y := by omega
+      simp [baseState, hsmall, hwide]
+    · by_cases hwide : i.val < x+y <;> simp [baseState, hsmall, hwide]
   rw [base_count_S x y h, zmod_prefix (x+y) h] at he
   omega
 
@@ -140,12 +148,17 @@ theorem sum_rotate {M : Type*} [AddCommMonoid M] (f : ZMod n → M) (i : ZMod n)
 def lift (L : CountLaw n Ω) : JointLaw n (Ω × ZMod n) where
   weight := fun a => L.weight a.1 / n
   block := fun a i => baseState (L.S a.1) (L.D a.1) (i+a.2)
-  nonneg a := div_nonneg (L.nonneg a.1) (by positivity)
+  nonneg a := div_nonneg (L.nonneg a.1) (Nat.cast_nonneg _)
   total := by
     rw [Fintype.sum_prod_type]
     simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul]
     have hn : (n:ℝ) ≠ 0 := by exact_mod_cast NeZero.ne n
-    simpa only [mul_comm, div_mul_cancel₀ _ hn] using L.total
+    calc
+      _ = ∑ ω, L.weight ω := by
+        apply Finset.sum_congr rfl
+        intro ω _
+        rw [mul_comm, div_mul_cancel₀ _ hn]
+      _ = 1 := L.total
 
 /-- Rotation does not change either count. -/
 theorem lift_counts (L : CountLaw n Ω) (ω : Ω × ZMod n) :
@@ -179,7 +192,9 @@ theorem lift_marginals (L : CountLaw n Ω) {s d : ℝ} (hm : L.Moments s d) :
       have hcast : (↑(∑ j : ZMod n, if baseState (L.S ω) (L.D ω) j = b then (1:ℕ) else 0):ℝ) = (f ω:ℝ) :=
         congrArg (fun v : ℕ => (v:ℝ)) hnat
       simp only [Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero] at hcast
-      simpa only [add_comm i, sum_rotate] using hcast
+      simp_rw [add_comm i]
+      rw [sum_rotate]
+      exact hcast
     simp_rw [hstep]
     unfold CountLaw.expect
     rw [Finset.sum_div]
