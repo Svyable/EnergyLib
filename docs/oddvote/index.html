@@ -20,7 +20,9 @@
 <p id="allocation"></p>
 <table><thead><tr><th>Failed copies</th><th>Probability</th><th>Vote</th></tr></thead><tbody id="rows"></tbody></table>
 <p id="proof"></p><details><summary>How to check the certificate</summary><p>The quadratic must be at least zero for losing failure counts and at least one for counts that defeat the vote. Its average is fixed by the measured moments. The displayed distribution meets the curve exactly, so the bound is attainable. Each failure count can be realized by choosing that many positions uniformly.</p><p>Exported mass triples give count, numerator and denominator. The polynomial array gives constant, linear and squared coefficients followed by the common denominator. Integer fractions are stored as strings. Monetary totals use exact comparisons before display rounding.</p><a href="https://github.com/Svyable/EnergyLib/blob/research/odd-repetition/Bridges/OddVote.lean">Lean source ↗</a></details></section></article></main>
-<footer>EnergyLib · USD per event · <a href="https://svyable.github.io/EnergyLib/noisy/">Signal Budget ↗</a></footer>
+<footer>EnergyLib · USD per event · <a href="https://svyable.github.io/EnergyLib/noisy/">Signal Budget ↗</a>
+<a class="liblib-link" style="display:flex;align-items:center;min-height:44px" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 function optimize([B,Q,S,D,H,P,V,T]){
  const Z=10000n,[b,q,s,d,h,p,v,t]=[Math.round(B*100),Math.round(Q*100),Math.round(S*100),D,H,P,V,T].map(BigInt)
