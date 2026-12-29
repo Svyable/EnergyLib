@@ -166,11 +166,11 @@ theorem lift_counts (L : CountLaw n Ω) (ω : Ω × ZMod n) :
   constructor
   · change (∑ i : ZMod n, if baseState (L.S ω.1) (L.D ω.1) (i+ω.2) = .S
         then (1:ℕ) else 0) = _
-    rw [sum_rotate]
+    rw [sum_rotate (fun j => if baseState (L.S ω.1) (L.D ω.1) j = .S then (1:ℕ) else 0) ω.2]
     exact base_count_S _ _ (L.bounded _)
   · change (∑ i : ZMod n, if baseState (L.S ω.1) (L.D ω.1) (i+ω.2) = .D
         then (1:ℕ) else 0) = _
-    rw [sum_rotate]
+    rw [sum_rotate (fun j => if baseState (L.S ω.1) (L.D ω.1) j = .D then (1:ℕ) else 0) ω.2]
     exact base_count_D _ _ (L.bounded _)
 
 /-- Both marginals are exact at every site, not merely their average. -/
@@ -184,7 +184,9 @@ theorem lift_marginals (L : CountLaw n Ω) {s d : ℝ} (hm : L.Moments s d) :
       (lift L).marginal i b = L.expect (fun ω => f ω) / n := by
     unfold JointLaw.marginal
     rw [Fintype.sum_prod_type]
-    simp only [lift, ← Finset.mul_sum]
+    change (∑ ω : Ω, ∑ j : ZMod n, L.weight ω / (n:ℝ) *
+      (if baseState (L.S ω) (L.D ω) (i+j) = b then 1 else 0)) =
+      L.expect (fun ω => f ω) / n
     have hstep (ω : Ω) :
         (∑ j : ZMod n, if baseState (L.S ω) (L.D ω) (i+j) = b then (1:ℝ) else 0) =
           (f ω:ℝ) := by
@@ -193,14 +195,19 @@ theorem lift_marginals (L : CountLaw n Ω) {s d : ℝ} (hm : L.Moments s d) :
         congrArg (fun v : ℕ => (v:ℝ)) hnat
       simp only [Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero] at hcast
       simp_rw [add_comm i]
-      rw [sum_rotate]
+      rw [sum_rotate (fun j => if baseState (L.S ω) (L.D ω) j = b then (1:ℝ) else 0) i]
       exact hcast
-    simp_rw [hstep]
-    unfold CountLaw.expect
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro ω _
-    ring
+    calc
+      _ = ∑ ω, L.weight ω / (n:ℝ) * (f ω:ℝ) := by
+        apply Finset.sum_congr rfl
+        intro ω _
+        rw [← Finset.mul_sum, hstep]
+      _ = _ := by
+        unfold CountLaw.expect
+        rw [Finset.sum_div]
+        apply Finset.sum_congr rfl
+        intro ω _
+        ring
   constructor
   · intro i
     rw [h i .S L.S (fun ω => base_count_S _ _ (L.bounded _)), hm.1, mul_comm, mul_div_cancel_right₀ _ hn]
