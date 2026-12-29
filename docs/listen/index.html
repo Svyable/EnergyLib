@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listen Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f4f3eb;color:#123337;padding:22px;font:16px/1.5 system-ui}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{border-bottom:1px solid #bccbc2;padding-bottom:12px}small,b{font:bold 12px monospace;letter-spacing:.07em;text-transform:uppercase}h1,h2,strong{font:normal 26px Georgia;margin:0 0 10px}h1{font-size:clamp(40px,6vw,70px);letter-spacing:-.04em;margin-top:22px}p{margin:8px 0 16px}main{display:grid;grid-template-columns:37% 1fr;gap:14px}section{background:white;padding:20px;border-radius:16px;margin-bottom:14px}input,button{border:1px solid #afc0bb;border-radius:7px;font:inherit;color:inherit;background:white;padding:8px;min-width:0}input{width:100%;text-align:right}button{cursor:pointer;font-size:14px}button:hover,#save{background:#ffd17b;color:#123337}label{display:grid;grid-template-columns:1fr 33%;gap:6px;align-items:center;margin-top:9px;font-size:14px}input:invalid{background:#ffd4bc}#hero{background:#103c40;color:white}strong{display:block;font-size:48px;color:#aff2cf}#deal{color:#ffdb93;font-size:22px}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:10px 3px;border-bottom:1px solid #dde5e0}td:first-child,th:first-child{text-align:left}tr.win{background:#d8f4e5}i{display:block;background:#208272;height:5px;border-radius:4px;margin-top:5px}details,footer,.hint{font-size:14px}summary{cursor:pointer}a{color:#07685a}#error{color:#913521}hr{border:0;border-top:1px solid #ddd;margin:16px 0}@media(max-width:760px){body{padding:12px}main{display:flex;flex-direction:column;gap:0}article{display:contents}#hero{order:-1}section{padding:14px}table{font-size:12px}td,th{padding:8px 1px}strong{font-size:37px}}
+</style>
+<style>
+#total{font-size:48px}#plot{width:100%;display:block}#choice{color:#ffda93;font-size:22px}#pick{font:inherit;width:100%;margin-bottom:14px;padding:7px;border:1px solid #a6bcb3;background:white;border-radius:7px}code{overflow-wrap:anywhere}#proof{overflow-wrap:anywhere}#short{font-size:14px}summary{font-weight:600}
+</style>
+<style>
+#total{font-size:44px}#choice{font-size:19px}#chart{margin-top:24px}.line{display:grid;grid-template-columns:60px 1fr 84px;align-items:center;font:13px monospace;gap:6px;margin:11px 0}.line div{background:#275257;border-radius:5px}.line i{background:#9febcc;height:12px;margin:0}.line:first-child i{background:#ffca75}.line span:last-child{text-align:right}#moves{display:flex;flex-wrap:wrap;gap:6px}#moves button{background:#e2f7ef}#moves button:hover{background:#ffd17b}#moves button:disabled{display:none}#path{font:14px monospace;color:#127167;overflow-wrap:anywhere}#act{font-size:25px}#note,footer{font-size:14px}article,section{min-width:0}#back{margin:8px 0}#prob{height:10px;border-radius:5px;background:#eda766;margin:10px 0}#prob i{height:10px}#money{background:#eff3ef;padding:10px;border-radius:8px;font-size:14px}
+</style>
+<header><b>EnergyLib / Operations</b><button id="save">Export policy ↓</button></header>
+<h1>Listen Desk</h1><p>Send the remaining reserve now or pay for another warning? Test observations and compare a flexible policy with fixed listening times.</p>
+<p role="alert" id="error"></p>
+<main><section><h2>Event assumptions</h2>
+<div class="bar"><button id="base">Clear or silent</button><button id="noisy">Noisy link</button><button id="high">High fee</button></div>
+<div id="fields"></div>
+<p class="hint">Each sample takes one minute. Until dispatch, half of each minute’s energy goes to each site. In the final sample, the channel delivers a sign with certainty, but the sign may still be wrong.</p>
+<details><summary>Physical and statistical model</summary><p>One site loses supply. Each has a fixed battery covering all but the shared reserve H. At commitment, send all remaining energy to the more likely site. Emergency energy covers any shortfall. Costs exclude installed batteries.</p><p>Conditional on the site, samples are independent. An erasure gives no information. Otherwise the ±1 sign flips with the listed probability. Additive disturbances are zero, the negative of the sign, or twice its negative. The posterior is updated using Bayes’ rule. Estimates depend on these assumptions and omit network and storage losses.</p></details></section>
+<article><section id="hero" aria-live="polite"><small>Adaptive expected event cost</small><strong id="total"></strong><div id="choice"></div><div id="chart"></div><p id="why"></p></section>
+<section id="play"><div class="bar"><h2>Follow a report</h2><button id="back">↶ Start over</button></div>
+<div id="path"></div><div id="prob"><i id="west"></i></div><div class="bar hint"><span id="w"></span><span id="e"></span></div>
+<p id="act"></p><p id="money"></p><p id="note"></p><div id="moves"></div><p class="hint">Select a possible next observation to explore that branch, even if dispatch is already optimal. Prices here exclude past fees.</p></section></article></main>
+<footer>Finite-horizon planning example. The chart compares expected costs before any observation. The policy uses floating-point arithmetic with a small tie tolerance. The export includes all reachable branches, model inputs and the best fixed deadline. The Lean theorem verifies the decision rule for a supplied state model. It does not validate a sensor or the browser code.</footer>
+<script>
+function solve([H,R,V,C,N,P,E,B]){
+ if(R*N>H)throw Error('Transfers during listening exceed the available reserve. Reduce the rate or the sample limit.')
+ const prior=P/100,flip=B/100
+ function visit(w,t){
+  const F=H-t*R,stop=V*(H-F)/2+V*F*Math.min(w,1-w)
+  const row={t,w,F,stop,dispatch:w>.5?'West':'East',children:[],fixed:[stop],value:stop,action:'Dispatch',samples:0}
+  if(t===N)return row
+  const erase=t===N-1?0:E/100
+  for(const [label,a,b] of [['West',(1-erase)*(1-flip),(1-erase)*flip],['Silent',erase,erase],['East',(1-erase)*flip,(1-erase)*(1-flip)]]){
+   const prob=w*a+(1-w)*b
+   if(prob>0)row.children.push({label,prob,node:visit(w*a/prob,t+1)})
+  }
+  const avg=fn=>row.children.reduce((s,c)=>s+c.prob*fn(c.node),0)
+  for(let k=0;k<N-t;k++)row.fixed.push(C+avg(x=>x.fixed[k]))
+  row.threshold=stop-avg(x=>x.value)
+  row.wait=C+avg(x=>x.value)
+  if(row.wait<stop-1e-9){row.action='Listen';row.value=row.wait;row.samples=1+avg(x=>x.samples)}
+  return row
+ }
+ const root=visit(prior,0),fixed=Math.min(...root.fixed)
+ return {input:{H,R,V,C,N,P,E,B},root,fixed,deadline:root.fixed.indexOf(fixed),saving:fixed-root.value}
+}
+const $=id=>document.getElementById(id),usd=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD'}),pct=x=>(x*100).toFixed(1)+'%'
+const labels=['Shared reserve · kWh','Transfer · kWh/min','Emergency · $/kWh','Sample fee · $','Sample limit · min','Prior West · %','Early erasure · %','Sign flip · %']
+$('fields').innerHTML=labels.map((l,i)=>'<label>'+l+'<input id="u'+i+'" required type="number" min="'+([1,1,0,0,1,0,0,0][i])+'" max="'+[500,100,5000,10000,6,100,100,50][i]+'"></label>').join('')
+let result
+function explore(x,path){
+ $('path').textContent=['Start',...path].join(' → ')
+ $('west').style.width=pct(x.w);$('w').textContent='West '+pct(x.w);$('e').textContent='East '+pct(1-x.w)
+ $('act').textContent=x.action==='Listen'?'Listen for one more minute':x.F?'Dispatch '+x.F+' kWh to '+x.dispatch:'Reserve already transferred'
+ $('money').textContent='Dispatch now '+usd(x.stop)+(x.children.length?' · Listen '+usd(x.wait):' · Deadline reached')
+ $('note').textContent=x.F+' kWh left to route. '+(x.children.length?(x.threshold<0?'Even a free sample would cost time and raise the bill.':'Break-even next fee '+usd(x.threshold)+' with future fees unchanged.'):'')
+ $('moves').replaceChildren()
+ x.children.forEach(c=>{const b=document.createElement('button');b.textContent=c.label+' · '+pct(c.prob);b.onclick=()=>explore(c.node,path.concat(c.label));$('moves').append(b)})
+}
+function draw(){
+ try{
+  if(document.querySelector('input:invalid'))throw Error('Check highlighted inputs. Use whole numbers and at most six samples.')
+  result=solve(labels.map((_,i)=>+$('u'+i).value))
+  $('error').textContent='';$('hero').hidden=$('play').hidden=$('save').disabled=false
+  const {root,fixed,deadline,saving}=result
+  $('total').textContent=usd(root.value)
+  $('choice').textContent=usd(Math.max(0,saving))+' saved vs. best fixed time'
+  const vals=[root.value,...root.fixed],max=Math.max(1,...vals)
+  $('chart').innerHTML=vals.map((v,i)=>'<div class="line"><span>'+(i?(i-1)+' min':'Adaptive')+'</span><div><i style="width:'+100*v/max+'%"></i></div><span>'+usd(v)+'</span></div>').join('')
+  $('why').textContent='Best fixed time '+deadline+' min at '+usd(fixed)+'. Adaptive average '+root.samples.toFixed(2)+' min.'
+  explore(root,[])
+ }catch(e){$('hero').hidden=$('play').hidden=$('save').disabled=true;$('error').textContent=e.message}
+}
+function preset(a){a.forEach((v,i)=>$('u'+i).value=v);draw()}
+$('fields').oninput=draw;$('back').onclick=()=>explore(result.root,[])
+$('base').onclick=()=>preset([8,1,100,40,2,50,50,0])
+$('noisy').onclick=()=>preset([12,1,100,15,5,60,25,12])
+$('high').onclick=()=>preset([8,1,100,300,2,50,50,0])
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));a.download='listen.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('base').click()
+</script></html>

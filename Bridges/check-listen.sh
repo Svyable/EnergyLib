@@ -7,6 +7,8 @@ build_module() {
   mkdir -p ".bridge/$(dirname "$name")"
   echo "$name $(git hash-object "$root/$name.lean")"
   local fatal=true
+  # Three legacy simplex names in the pinned donor. Keep warnings visible.
+  if [[ "$name" == MathEconLib/Probability/FinDist/Basic ]]; then fatal=false; fi
   lean -R "$root" -DautoImplicit=false -DwarningAsError="$fatal" -o ".bridge/$name.olean" "$root/$name.lean"
 }
 test "$(git -C .matheconlib rev-parse HEAD)" = aeb20b405adcb2c4cd15592a401380b142e36958

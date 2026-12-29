@@ -22,6 +22,31 @@ def route (H F V w u : ℝ) :=
 
 def stop (H F V w : ℝ) := V*((H-F)/2 + F*min w (1-w))
 
+/-- Correspondence to the symmetric two-site EnergyLib recourse bill.
+Remove the sunk equipment purchase. The reported site receives the full
+flexible tranche plus its share of the earlier even split. -/
+theorem recourse (D H F V p e : ℝ) (hf : 0 ≤ F) (hh : F ≤ H) (he : e ≤ 1/2) :
+    NoisyWarning.cost D H p V e (D-H) (D-H) ((H-F)/2+F) ((H-F)/2) -
+      2*p*(D-H) = stop H F V e := by
+  unfold NoisyWarning.cost NoisyWarning.rightGap NoisyWarning.wrongGap stop
+  rw [min_eq_left (by linarith : e ≤ 1-e)]
+  rw [max_eq_right (by linarith : 0 ≤ D-(D-H)-((H-F)/2+F)),
+      max_eq_right (by linarith : 0 ≤ D-(D-H)-(H-(H-F)/2)),
+      max_eq_right (by linarith : 0 ≤ D-(D-H)-(H-((H-F)/2+F))),
+      max_eq_right (by linarith : 0 ≤ D-(D-H)-(H-F)/2)]
+  ring
+
+/-- Compared with a balanced guess the useful energy is proportional to
+remaining capacity times absolute posterior bias. -/
+theorem confidence (H F V w : ℝ) :
+    V*H/2 - stop H F V w = V*F*|w-1/2| := by
+  unfold stop
+  rcases le_total w (1-w) with h | h
+  · rw [min_eq_left h, abs_of_nonpos (by linarith : w-1/2 ≤ 0)]
+    ring
+  · rw [min_eq_right h, abs_of_nonneg (by linarith : 0 ≤ w-1/2)]
+    ring
+
 def send (w : ℝ) : Share :=
   if w ≤ 1-w then ⟨0, le_rfl, zero_le_one⟩ else ⟨1, zero_le_one, le_rfl⟩
 

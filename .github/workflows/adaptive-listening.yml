@@ -67,3 +67,19 @@ jobs:
           PY
       - name: Independent replay
         run: lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" leanchecker --fresh Listen'
+  desk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: node tests/listen.test.js
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npx playwright install chromium
+          node tests/listen-browser.cjs
+      - name: Check deployed Timing Desk integration
+        if: github.ref == 'refs/heads/research/adaptive-listening'
+        run: node tests/listen-browser.cjs --live
