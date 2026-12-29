@@ -72,7 +72,13 @@ theorem netCarbon_eq (q r ci co : ℝ) :
 displaced intensity exceeds the charging intensity. -/
 theorem no_carbon_increase_iff {q r ci co : ℝ} (hq : 0 < q) :
     netCarbon q r ci co ≤ 0 ↔ ci ≤ r * co := by
-  rw [netCarbon_eq, mul_nonpos_iff_of_pos_left hq, carbonSlope, sub_nonpos]
+  rw [netCarbon_eq, carbonSlope]
+  constructor
+  · intro h
+    by_contra hn
+    exact (not_lt_of_ge h) (mul_pos hq (sub_pos.mpr (lt_of_not_ge hn)))
+  · intro h
+    exact mul_nonpos_of_nonneg_of_nonpos hq.le (sub_nonpos.mpr h)
 
 /-- Incremental economic margin, including the specified carbon charge. -/
 def carbonMargin (q b s r ci co τ : ℝ) : ℝ :=
@@ -126,14 +132,14 @@ theorem feasible_iff {cap allowance r ci co q : ℝ} (hA : 0 ≤ allowance) :
   unfold feasible carbonCap
   rw [netCarbon_eq]
   by_cases hd : 0 < carbonSlope r ci co
-  · rw [if_pos hd]
+  · rw [ite_eq_left hd]
     constructor
     · rintro ⟨hq, hb⟩
       exact ⟨hq.1, le_min hq.2 ((le_div_iff₀ hd).mpr hb)⟩
     · intro hq
       exact ⟨⟨hq.1, (le_min_iff.mp hq.2).1⟩,
         (le_div_iff₀ hd).mp (le_min_iff.mp hq.2).2⟩
-  · rw [if_neg hd]
+  · rw [ite_eq_right hd]
     constructor
     · exact And.left
     · intro hq
