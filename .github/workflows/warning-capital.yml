@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: 0BSD
+name: Warning investment
+on:
+  push:
+    branches: [main, 'research/warning-capital']
+    paths: ['EnergyLib/Reliability/WarningCapital.lean', 'docs/warningcapital/**', 'tests/warningcapital*', '.github/workflows/warning-capital.yml']
+  pull_request:
+    paths: ['EnergyLib/Reliability/WarningCapital.lean', 'docs/warningcapital/**', 'tests/warningcapital*', '.github/workflows/warning-capital.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Build native chronological model
+        run: |
+          set -eo pipefail
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          lake exe cache get
+          echo "HEAD=$(git rev-parse HEAD) SOURCE=$(git hash-object EnergyLib/Reliability/WarningCapital.lean) MATHLIB=$(git -C .lake/packages/mathlib rev-parse HEAD)"
+          lake build EnergyLib.Reliability.WarningCapital
+      - name: Audit public declarations
+        run: |
+          set -euo pipefail
+          file=EnergyLib/Reliability/WarningCapital.lean
+          if grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' "$file"; then exit 1; fi
+          python3 - <<'PY'
+          import re,pathlib
+          names=re.findall(r'^(?:theorem|def|structure|abbrev) (\w+)',pathlib.Path('EnergyLib/Reliability/WarningCapital.lean').read_text(),re.M)
+          assert len(names)>=15
+          pathlib.Path('Audit.lean').write_text('import EnergyLib.Reliability.WarningCapital\n'+''.join('#print axioms EnergyLib.WarningCapital.'+n+'\n' for n in names))
+          PY
+          lake env lean -DwarningAsError=true Audit.lean | tee audit.log
+          python3 - . <<'PY'
+          import pathlib,re,sys
+          folder=pathlib.Path(sys.argv[1])
+          log=(folder/'audit.log').read_text()
+          names=re.findall(r'#print axioms (\S+)',(folder/'Audit.lean').read_text())
+          for n in names:
+              hit=re.search("'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",log)
+              if hit:
+                  assert set(map(str.strip,hit[1].split(','))) <= {'propext','Classical.choice','Quot.sound'}, n
+              else:
+                  assert "'"+n+"' does not depend on any axioms" in log,n
+          print('Checked',len(names),'warningcapital declarations')
+          PY
+      - name: Independent replay
+        run: lake env leanchecker --fresh EnergyLib.Reliability.WarningCapital
