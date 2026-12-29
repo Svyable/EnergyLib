@@ -128,4 +128,75 @@ theorem efficient (B : ℝ) (start : ∃ z, Works a T z ∧ spend a z ≤ B) :
   exact ⟨z, hz, (low x hx le_rfl).trans hb, fun y h b => (opt y h b).trans hq,
     fun y h q => low y h (hq.trans q)⟩
 
+/-- Empty battery at a receiving site. Import at rating during a two-hour
+window, then disconnect for two one-hour periods at 4 kW each. -/
+def window (l p e : ℝ) : Plan where
+  firm := 0
+  input := p
+  output := p
+  initial := 0
+  capacity := e
+  reserve := 0
+  chargeEff := 4/5
+  dischargeEff := 4/5
+  demand t := if t = 0 then 0 else 4
+  renewable t := if t = 0 then l else 0
+  hours t := if t = 0 then 2 else 1
+  retain _ := 1
+
+theorem window_valid {l p e : ℝ} (hp : 0 ≤ p) (he : 0 ≤ e) :
+    Valid (window l p e) := by
+  refine ⟨he, hp, hp, by norm_num [window], by norm_num [window], ?_,
+    fun _ => by norm_num [window], fun _ => by simp [window]⟩
+  intro t
+  simp only [window]
+  split <;> norm_num
+
+/-- The outage requires all three ratings simultaneously. -/
+theorem required {l p e : ℝ} (hl : 0 ≤ l) (hp : 0 ≤ p) (he : 0 ≤ e)
+    (ok : Feasible (window l p e) 3 0) :
+    25/4 ≤ l ∧ 25/4 ≤ p ∧ 10 ≤ e := by
+  have h := ((feasible_iff (window_valid hp he)).mp ok).2.2 3 le_rfl
+  have hn : -l ≤ 0 := neg_nonpos.mpr hl
+  let f := stock (window l p e) 0
+  have h1 : f 1 = min e (4/5 * (min p l * 2)) := by
+    norm_num [f, stock, EnergyLib.Foundations.StorageOperations.storageStep, gain, drain,
+      margin, window, max_eq_right hl, max_eq_left hn]
+  have step (t : ℕ) (ht : t ≠ 0) : f (t+1) ≤ f t - 5 := by
+    unfold f
+    rw [stock]
+    refine (min_le_right _ _).trans ?_
+    norm_num [EnergyLib.Foundations.StorageOperations.storageStep, gain, drain,
+      margin, window, ht, min_eq_right hp, sub_eq_add_neg]
+  change 0 ≤ f 3 at h
+  have h2 : f 3 ≤ f 2 - 5 := step 2 (by decide)
+  have h3 : f 2 ≤ f 1 - 5 := step 1 (by decide)
+  have enough : 10 ≤ f 1 := by linarith
+  rw [h1, le_min_iff] at enough
+  obtain ⟨he', hu⟩ := enough
+  exact ⟨by linarith [min_le_right p l], by linarith [min_le_left p l], he'⟩
+
+theorem window_attained : Feasible (window (25/4) (25/4) 10) 3 0 := by
+  apply (feasible_iff (window_valid (by norm_num) (by norm_num))).mpr
+  refine ⟨by norm_num [Set.mem_Icc, window], ?_, ?_⟩
+  · intro t ht
+    interval_cases t <;> norm_num [window, margin, max_def]
+  · intro t ht
+    interval_cases t <;> norm_num [window, stock, gain, drain, margin,
+      EnergyLib.Foundations.StorageOperations.storageStep, min_def, max_def]
+
+theorem minimum_bill :
+    IsLeast {b : ℝ | ∃ l p e : ℝ, 0 ≤ l ∧ 0 ≤ p ∧ 0 ≤ e ∧
+      Feasible (window l p e) 3 0 ∧ b = 40*l + 80*p + 50*e} 1250 := by
+  refine ⟨⟨25/4, 25/4, 10, by norm_num, by norm_num, by norm_num, window_attained,
+    by norm_num⟩, ?_⟩
+  rintro _ ⟨l, p, e, hl, hp, he, h, rfl⟩
+  obtain ⟨a, b, c⟩ := required hl hp he h
+  linarith
+
+theorem one_hour_fails : ¬ Feasible (window (25/4) (25/4) 5) 3 0 := by
+  intro h
+  have low := (required (by norm_num) (by norm_num) (by norm_num) h).2.2
+  norm_num at low
+
 end EnergyLib.Expansion
