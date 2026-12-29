@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{
  const browser=await chromium.launch()
  try{
-  const page=await browser.newPage({viewport:{width:360,height:840}})
+  const page=await browser.newPage({viewport:{width:320,height:840}})
   page.setDefaultTimeout(15000)
   await page.goto(require('node:url').pathToFileURL('docs/listen/index.html').href)
   async function check(v){
@@ -11,6 +11,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
    assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   }
   await check('$135.00')
+  const lib=page.locator('footer a.liblib-link')
+  assert.equal(await lib.getAttribute('href'),'https://svyable.github.io/LibLib/')
+  assert.ok((await lib.boundingBox()).height>=44)
   await page.click('#moves button:first-child')
   assert.match(await page.innerText('#act'),/7 kWh to West/)
   await page.click('#back')
