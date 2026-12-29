@@ -190,7 +190,7 @@ theorem expired (o : Contract) (h : N ≤ decode o) (e : ℝ) :
   have z : sumK (late cap o) = 0 := by
     apply Finset.sum_eq_zero
     intro i _
-    exact if_pos (lt_of_lt_of_le i.isLt h)
+    exact ite_eq_left (lt_of_lt_of_le i.isLt h)
   have g := option_value D p V (early cap o) (late cap o) e
   rw [split_capacity, z, zero_mul] at g
   exact (sub_eq_zero.mp g).symm
