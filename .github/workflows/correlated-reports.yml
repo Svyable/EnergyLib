@@ -3,9 +3,9 @@ name: Correlated reports
 on:
   push:
     branches: [main, 'research/correlated-reports']
-    paths: ['Bridges/Correlated.lean', 'docs/correlated/**', 'tests/correlated*', '.github/workflows/correlated-reports.yml']
+    paths: ['Bridges/Correlated.lean', 'Bridges/check-correlated.sh', 'docs/correlated/**', 'tests/correlated*', '.github/workflows/correlated-reports.yml']
   pull_request:
-    paths: ['Bridges/Correlated.lean', 'docs/correlated/**', 'tests/correlated*', '.github/workflows/correlated-reports.yml']
+    paths: ['Bridges/Correlated.lean', 'Bridges/check-correlated.sh', 'docs/correlated/**', 'tests/correlated*', '.github/workflows/correlated-reports.yml']
 permissions:
   contents: read
 jobs:
@@ -39,6 +39,7 @@ jobs:
           lake exe cache get
           echo "HEAD=$(git rev-parse HEAD) SOURCE=$(git hash-object Bridges/Correlated.lean) MATHLIB=$(git -C .lake/packages/mathlib rev-parse HEAD)"
           lake build EnergyLib.Reliability.NoisyWarning
+          lake env bash Bridges/check-correlated.sh
       - name: Audit public declarations
         run: |
           set -euo pipefail
@@ -47,8 +48,8 @@ jobs:
           python3 - <<'PY'
           import re,pathlib
           names=re.findall(r'^(?:theorem|def|structure|abbrev) (\w+)',pathlib.Path('Bridges/Correlated.lean').read_text(),re.M)
-          assert len(names)>=18
-          pathlib.Path('Audit.lean').write_text('import EnergyLib.Reliability.NoisyWarning\n'+''.join('#print axioms Correlated.'+n+'\n' for n in names))
+          assert len(names)>=19
+          pathlib.Path('Audit.lean').write_text('import Correlated\n'+''.join('#print axioms EnergyLib.Correlated.'+n+'\n' for n in names))
           PY
           lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" lean -DwarningAsError=true Audit.lean' | tee audit.log
           python3 - . <<'PY'
@@ -65,4 +66,4 @@ jobs:
           print('Checked',len(names),'correlated declarations')
           PY
       - name: Independent replay
-        run: lake env leanchecker --fresh EnergyLib.Reliability.NoisyWarning
+        run: lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" leanchecker --fresh Correlated'
