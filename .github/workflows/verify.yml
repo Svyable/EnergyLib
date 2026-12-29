@@ -117,3 +117,25 @@ jobs:
           print('All 17 named microgrid axiom audits passed')
           PY
           lake env leanchecker --fresh EnergyLib.Storage.MicrogridLedger
+
+      - name: Carbon-aware storage exact declaration audit and independent replay
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/carbon-aware-storage' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          lake env lean -DwarningAsError=true EnergyLib/Storage/CarbonShift.lean
+          lake env lean -DwarningAsError=true tests/CarbonShiftAudit.lean | tee carbon-shift-audit.log
+          python3 - <<'PY'
+          import re
+          text=open('carbon-shift-audit.log').read()
+          names=[line.split()[2] for line in open('tests/CarbonShiftAudit.lean') if line.startswith('#print axioms ')]
+          assert len(names)==18 and len(set(names))==18
+          for n in names:
+            m=re.search(r"'"+re.escape(n)+r"' depends on axioms: \[([^\]]*)\]",text)
+            if m:
+              assert {a.strip() for a in m.group(1).split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, n
+            else:
+              assert "'"+n+"' does not depend on any axioms" in text, n
+          print('All 18 named carbon-shift axiom audits passed')
+          PY
+          lake env leanchecker --fresh EnergyLib.Storage.CarbonShift
