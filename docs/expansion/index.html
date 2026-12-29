@@ -22,6 +22,9 @@
 </article></main><footer>EnergyLib · Planning example · USD, kW and kWh · <a href="https://svyable.github.io/EnergyLib/portfolio/">Portfolio Desk ↗</a></footer>
 <script>
 function size(cfg){
+ try{return optimize(cfg,true)}catch{return optimize(cfg,false)}
+
+function optimize(cfg,stable){
  const {budget,cost,charge,discharge,paths}=cfg
  const C=charge/100,D=discharge/100,n=4+paths.flat().length
  const A=[],b=[],names=[],unit=(j,k=1)=>Array.from({length:n},(_,i)=>i===j?k:0)
@@ -47,11 +50,15 @@ function size(cfg){
   if(iter>3000)throw Error('Iteration limit')
   let col=f.findIndex((v,i)=>i<N&&v< -1e-9)
   if(col<0)col=q.findIndex((v,i)=>i<N&&Math.abs(f[i])<=1e-10&&v< -1e-7)
+  if(stable&&col>=0){
+   const first=f[col]< -1e-9
+   for(let i=col+1;i<N;i++)if(first?f[i]<f[col]:Math.abs(f[i])<=1e-10&&q[i]<q[col])col=i
+  }
   if(col<0)break
   let row=-1
   for(let i=0;i<m;i++)if(T[i][col]>1e-10){
    const delta=row<0?-1:T[i][N]/T[i][col]-T[row][N]/T[row][col]
-   if(delta< -1e-10||(Math.abs(delta)<=1e-10&&basis[i]<basis[row]))row=i
+   if(delta< -1e-10||(Math.abs(delta)<=1e-10&&(stable?T[i][col]>T[row][col]:basis[i]<basis[row])))row=i
   }
   if(row<0)throw Error('No stable pivot')
   basis[row]=col
@@ -78,6 +85,7 @@ function size(cfg){
   })
  })
  return {cfg,t,L,P,E,bill,dispatch,certificate:{A,b,names,z,p,upper,residuals}}
+}
 }
 const $=id=>document.getElementById(id),fmt=x=>(Math.abs(x)<1e-7?0:x).toLocaleString('en-US',{maximumFractionDigits:3}),money=x=>'$'+fmt(x)
 const labels=['Budget · $','Line · $/kW','Converter · $/kW','Cells · $/kWh','Charging efficiency · %','Discharging efficiency · %']

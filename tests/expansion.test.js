@@ -25,3 +25,12 @@ for(let i=0;i<300;i++){
  if(process.argv.includes('--data'))console.log(JSON.stringify([a,z.t,z.bill]))
 }
 console.log('300 two-path numerical certificates passed')
+for(const [length,count] of [[8,500],[12,200]]){
+ seed=82
+ for(let i=0;i<800*6;i++)pick(10)
+ for(let i=0;i<count;i++){
+  const paths=Array.from({length:2},()=>Array.from({length},()=>[1+pick(3),pick(10),pick(15),pick(5)*25,80+pick(21)]))
+  size({...cfg,paths,budget:pick(2500),charge:65+pick(36),discharge:65+pick(36)})
+ }
+ console.log(count,'longer two-path certificates passed at',length,'intervals per path')
+}

@@ -55,7 +55,7 @@ jobs:
       - name: Independent replay
         run: lake env leanchecker --fresh EnergyLib.Reliability.Expansion
   desk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
