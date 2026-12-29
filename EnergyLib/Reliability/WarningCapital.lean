@@ -37,8 +37,8 @@ def Eligible (R : History m) (z : Design n m) : Prop :=
 
 theorem closed_box (R : History m) : IsCompact {z | Eligible a T q R z} := by
   unfold Eligible
-  refine (Expansion.compact a T).inter_right ?_
   simp only [Set.ofPred_and, Set.ofPred_forall]
+  refine (Expansion.compact a T).inter_right ?_
   refine IsClosed.inter (isClosed_le continuous_const (by fun_prop)) ?_
   exact isClosed_iInter fun t => isClosed_iInter fun _ => isClosed_iInter fun s =>
     isClosed_iInter fun u => isClosed_iInter fun _ => isClosed_iInter fun i =>
@@ -156,6 +156,37 @@ theorem fee_iff (hp : 0 ≤ p) (hr : p ≤ r) (fee : ℝ) :
     linarith
   · intro hf
     exact ⟨floorNeed A H, floorNeed B H, (told_iff A B H _ _).mpr ⟨le_rfl, le_rfl⟩, add_le_add le_rfl hf⟩
+
+/-- A tent with a possibly flat top. No warning can replace more than
+the smaller load, the prepositioning pool or the remaining combined gap. -/
+theorem curve :
+    overlap A B H = max 0 (min (min A B) (min H (A+B-H))) := by
+  unfold overlap floorNeed
+  congr 1
+  apply le_antisymm
+  · have hA := le_max_right (0:ℝ) (A-H)
+    have hB := le_max_right (0:ℝ) (B-H)
+    have h0 := le_max_left (0:ℝ) (A-H)
+    have h1 := le_max_left (0:ℝ) (B-H)
+    exact le_min (le_min (by linarith) (by linarith)) (le_min (by linarith) (by linarith))
+  · let w := min (min A B) (min H (A+B-H))
+    have h : w ≤ min A B := min_le_left _ _
+    have g : w ≤ min H (A+B-H) := min_le_right _ _
+    obtain ⟨ha, hb⟩ := le_min_iff.mp h
+    obtain ⟨hc, hd⟩ := le_min_iff.mp g
+    change w ≤ _
+    simp only [max_def]
+    split_ifs <;> linarith
+
+theorem peak (ha : 0 ≤ A) (hb : 0 ≤ B) :
+    IsGreatest {v : ℝ | ∃ h : ℝ, 0 ≤ h ∧ v = overlap A B h} (min A B) := by
+  have hm := le_min ha hb
+  constructor
+  · refine ⟨A, ha, ?_⟩
+    rw [curve, add_sub_cancel_left, min_self, max_eq_right hm]
+  · rintro _ ⟨h, _, rfl⟩
+    rw [curve]
+    exact max_le hm (min_le_left _ _)
 
 /-- More charging capacity can first increase and then erase the warning premium. -/
 theorem nonmonotone :
