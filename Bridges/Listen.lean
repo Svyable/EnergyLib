@@ -127,25 +127,24 @@ theorem lower (π : Policy S) (n : ℕ) (s : S) : value m n s ≤ cost m π n s 
   induction n generalizing s with
   | zero => simp [value, cost]
   | succ n ih =>
-    rw [value, cost]
+    simp only [value, cost]
     cases π n s with
     | none => exact (min_le_right _ _).trans (more_mono m ih s)
-    | some u => exact (min_le_left _ _).trans
-        (route_bound m.H (m.left s) m.V (m.west s) (m.hf s) m.hv u)
+    | some u =>
+      exact (min_le_left _ _).trans (route_bound m.H (m.left s) m.V (m.west s) (m.hf s) m.hv u)
 
 theorem attain (n : ℕ) : cost m (rule m) n = value m n := by
   induction n with
   | zero => simp [cost, value]
   | succ n ih =>
     funext s
-    rw [cost, value, ih]
-    unfold rule
-    split
-    · rename_i h
-      rw [min_eq_left h]
+    simp only [cost, value, ih]
+    by_cases h : now m s ≤ more m (value m n) s
+    · rw [min_eq_left h]
+      simp only [rule, h, ↓reduceIte]
       exact dispatch _ _ _ _
-    · rename_i h
-      rw [min_eq_right (le_of_not_ge h)]
+    · rw [min_eq_right (le_of_not_ge h)]
+      simp [rule, h]
 
 theorem optimal (n : ℕ) (s : S) :
     IsLeast {x | ∃ π, x = cost m π n s} (value m n s) := by
@@ -163,8 +162,7 @@ theorem horizon (n : ℕ) (s : S) : value m (n+1) s ≤ value m n s := by
   induction n generalizing s with
   | zero => simp [value]
   | succ n ih =>
-    rw [value, value m (n+1)]
-    exact min_le_min le_rfl (more_mono m ih s)
+    exact min_le_min (le_refl (now m s)) (more_mono m ih s)
 
 /-- Exact loss from committing now to one action across all next reports.
 x and y are the stop and continue bills at a received sample. -/

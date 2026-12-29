@@ -3,9 +3,9 @@ name: Listen reports
 on:
   push:
     branches: [main, 'research/adaptive-listening']
-    paths: ['Bridges/Listen.lean', 'Bridges/check-listen.sh', 'docs/listen/**', 'tests/listen*', '.github/workflows/adaptive-listening.yml']
+    paths: ['Listen.md', 'Bridges/Listen.lean', 'Bridges/check-listen.sh', 'docs/listen/**', 'tests/listen*', '.github/workflows/adaptive-listening.yml']
   pull_request:
-    paths: ['Bridges/Listen.lean', 'Bridges/check-listen.sh', 'docs/listen/**', 'tests/listen*', '.github/workflows/adaptive-listening.yml']
+    paths: ['Listen.md', 'Bridges/Listen.lean', 'Bridges/check-listen.sh', 'docs/listen/**', 'tests/listen*', '.github/workflows/adaptive-listening.yml']
 permissions:
   contents: read
 jobs:
@@ -48,7 +48,7 @@ jobs:
           python3 - <<'PY'
           import re,pathlib
           names=re.findall(r'^(?:theorem|def|structure|abbrev) (\w+)',pathlib.Path('Bridges/Listen.lean').read_text(),re.M)
-          assert len(names)>=20
+          assert len(names)==25
           pathlib.Path('Audit.lean').write_text('import Listen\n'+''.join('#print axioms EnergyLib.Listen.'+n+'\n' for n in names))
           PY
           lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" lean -DwarningAsError=true Audit.lean' | tee audit.log
