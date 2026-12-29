@@ -23,24 +23,28 @@ th,td{padding:9px 5px;border-bottom:1px solid #a6bab7;overflow-wrap:anywhere}th:
 #schedule{margin:22px 0;background:white;padding:12px;border-radius:12px}#schedule p{margin:8px 0;font-size:14px}footer{border-top:1px solid #9caea8;font-size:14px}
 @media(max-width:740px){section,#sites{grid-template-columns:1fr}section{gap:8px;padding:16px}.row{grid-template-columns:13px repeat(6,1fr) 22px;gap:4px}.row input{font-size:14px;padding:8px 2px}.row small{font-size:11px}label{font-size:12px}input{padding:7px 4px}button{padding:8px 6px}#schedule{padding:8px}table{font-size:13px;table-layout:fixed}th,td{padding:7px 2px}th{font-size:10px}th:first-child{width:8%}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / REGIONAL DESK</a><span>WEST ⇄ EAST</span></header>
 <h1>Move power before<br>the line goes down.</h1>
 <p>How much firm generation can two regions retire? Choose one split that works across every outage path. The battery and transfer schedules can adapt to the path.</p>
 <nav><button id=sun>Daylight transfer</button><button id=weak>Weaker line</button><button id=early>Early failure</button><button id=both>Two paths</button></nav>
 <section aria-live=polite><div><small id=tag></small><strong id=result></strong><p id=case></p></div><div id=split></div></section>
-<div id=schedule></div>
+<div id=schedule class="mobile-scroll" role="region" aria-label="Scrollable result schedule" tabindex="0"></div>
 <h2>Regional fleets</h2><p>Firm and battery ratings are in kW. Size, start and reserve are in kWh. Kept is the percentage stored through each interval before charging or discharging.</p>
 <div id=sites></div>
 <div class=line><h2>Load and available power</h2><button id=add>+ Interval</button></div>
 <p>Green is available renewable power in kW. Each line column gives the transfer limit in either direction. Enter zero for a complete failure.</p>
 <label><input type=checkbox id=second style="width:auto"> Require a second outage path with different line limits</label>
-<div id=headings></div><div id=rows></div>
+<span class="mobile-scroll-hint">Scroll the schedule horizontally to edit every column.</span><div class="mobile-scroll wide-schedule regional" role="region" aria-label="Scrollable editable schedule" tabindex="0"><div id=headings></div><div id=rows></div></div>
 <details open><summary>How to read this result</summary>
 <p>The model chooses the retirement in each region and power transfers together. Positive transfers run west to east. Output rows give battery energy at the end of each interval. Other optimal schedules may exist. Stored energy may never fall below reserve at a boundary.</p>
 <p>Each alternative path starts from the same charge. The dispatch knows its path in advance. If operators learn of outages only as they happen, this can overstate feasible retirement. Load and renewable power are constant within a row. Lines are lossless. Surplus may be spilled. No AC grid, ramping, fuel, market or terminal charge constraint beyond reserve.</p>
 <p>The offline solver uses integer arithmetic for a continuous linear program and rechecks the battery trajectory. Values shown to three decimals are rounded. Do not dispatch from rounded values. The Lean proof establishes the mathematical model and its optimum, not the browser implementation. This is a planning example, not a safety assessment.</p>
 <p>Enter up to six intervals, 0–9999.99 in physical units, positive hours and whole percentages. Conversion efficiencies must be positive. The optional second path changes line limits only. The Lean model also allows more regions, paths and time steps.</p></details>
-<footer><a href="https://svyable.github.io/EnergyLib/recharge/">Single-region Recharge Desk</a><a href="https://svyable.github.io/EnergyLib/">EnergyLib proofs</a></footer>
+<footer><a href="https://svyable.github.io/EnergyLib/recharge/">Single-region Recharge Desk</a><a href="https://svyable.github.io/EnergyLib/">EnergyLib proofs</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 // Exact two-phase dictionary simplex. All entries share a positive denominator.
 // Each row initially means basic = RHS - sum(entry * nonbasic).

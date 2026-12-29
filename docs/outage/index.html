@@ -15,6 +15,8 @@ strong{font-size:clamp(30px,5vw,50px);display:block;color:#b8f790;overflow-wrap:
 details{margin:22px 0}summary{cursor:pointer;font-weight:bold}footer{font-size:14px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.row{gap:5px;font-size:13px;grid-template-columns:20px 1fr 1fr 1fr 1fr 24px}small,label{font-size:11px}input,button{padding:8px 2px}section{padding:15px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / OUTAGE DESK</a><span>POWER × TIME</span></header>
 <h1>Will the battery last?</h1>
 <p>Find the most firm capacity you can retire while meeting every load in one outage. Change the demands, durations or battery below.</p>
@@ -22,15 +24,17 @@ details{margin:22px 0}summary{cursor:pointer;font-weight:bold}footer{font-size:1
 <section aria-live=polite><small id=tag></small><strong id=answer></strong><p id=why></p><p id=limits></p></section>
 <div class=grid id=fields></div>
 <div class=pair><h2>Outage schedule</h2><button id=add>+ Interval</button></div>
-<div class=row><small>ID</small><small>Load<br>kW</small><small>Time<br>h</small><small>Output<br>kW</small><small>End<br>kWh</small></div>
-<div id=rows></div>
+<span class="mobile-scroll-hint">Scroll the schedule horizontally to edit every column.</span><div class="mobile-scroll wide-schedule" role="region" aria-label="Scrollable editable schedule" tabindex="0"><div class=row><small>ID</small><small>Load<br>kW</small><small>Time<br>h</small><small>Output<br>kW</small><small>End<br>kWh</small></div>
+<div id=rows></div></div>
 <p id=caption></p>
 <details open><summary>What sets the limit?</summary>
 <p>Each interval needs the positive part of load minus remaining firm power. The battery must cover that gap in kW. Multiply each gap by its hours and add. This total must fit within (start − reserve) × discharge efficiency.</p>
 <p>For each group of intervals, add deliverable energy to the energy margin of the original fleet in that group, then divide by its total hours. The smallest group limit, the power limit and fleet size together determine the answer. Ties show one witness.</p>
 <p>One discharge-only outage with constant load per row, free spill, fixed efficiency and no leakage, recharge, ramp or network constraints. Use net load after any guaranteed background generation. No equipment or safety certification. Enter up to 10 intervals, quantities 0–9999.99 with two decimal places, positive durations and whole efficiency percentages 1–100.</p>
 <p>Bounds are compared as integer fractions. The displayed decision rounds down to whole watts, and the schedule uses that decision. Charge readings round to three decimals. The Lean proof covers the real-valued model. The browser is tested separately.</p></details>
-<footer><a href="https://svyable.github.io/EnergyLib/tasks/#E065">E065 · Firm retirement</a><a href="https://svyable.github.io/lightcone/libs/field/#energy">Lightcone · Energy</a></footer>
+<footer><a href="https://svyable.github.io/EnergyLib/tasks/#E065">E065 · Firm retirement</a><a href="https://svyable.github.io/lightcone/libs/field/#energy">Lightcone · Energy</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 const el=id=>document.getElementById(id),rows=el('rows'),fields=el('fields')
 for(const label of ['Firm kW','Power kW','Start kWh','Size kWh','Reserve kWh','Eff. %'])fields.insertAdjacentHTML('beforeend','<label>'+label+'<input inputmode=decimal></label>')
