@@ -169,4 +169,38 @@ theorem joint (hp : 0 ≤ p) (hv : 2*p ≤ V) (hc : ∀ i, 0 ≤ cap i)
   obtain ⟨y, hy, bad⟩ := (aux j (ok j hj)).2
   exact ⟨y, hy, fun w hw => (least j hj).trans (bad w hw)⟩
 
+/-- For a fixed physical window, compare fees against the remaining
+rerouting opportunity for each candidate, even with different decode times. -/
+theorem wait_iff (o u : Contract) :
+    premium D p V cap b q u ≤ premium D p V cap b q o ↔
+      u.fee - o.fee ≤
+        sumK (late cap u) * max 0 (p-delivered u.sensor (worst u.k b q)*V) -
+        sumK (late cap o) * max 0 (p-delivered o.sensor (worst o.k b q)*V) := by
+  have gain (j : Contract) := option_value D p V (early cap j) (late cap j)
+    (delivered j.sensor (worst j.k b q))
+  have hu := gain u
+  have ho := gain o
+  rw [split_capacity] at hu ho
+  unfold premium
+  constructor <;> intro h <;> linarith only [hu, ho, h]
+
+/-- At the deadline even a perfect forecast cannot displace backup. -/
+theorem expired (o : Contract) (h : N ≤ decode o) (e : ℝ) :
+    price D p V (early cap o) (late cap o) e = p*(2*D-sumK cap) := by
+  have z : sumK (late cap o) = 0 := by
+    apply Finset.sum_eq_zero
+    intro i _
+    exact if_pos (lt_of_lt_of_le i.isLt h)
+  have g := option_value D p V (early cap o) (late cap o) e
+  rw [split_capacity, z, zero_mul] at g
+  exact (sub_eq_zero.mp g).symm
+
+/-- A perfect but expired report loses even with zero fees. Two aggregate
+blocks represent the common and adaptive portions of an 8 kWh window. -/
+theorem reversal :
+    price 8 100 500 (fun _ : Fin 1 => 8/3) (fun _ => 16/3) (3/25) + 40 = 1880/3 ∧
+    price 8 100 500 (fun _ : Fin 1 => 8) (fun _ => 0) 0 = 800 ∧
+    (1880:ℝ)/3 < 800 := by
+  norm_num [price, EnergyLib.NoisyWarning.frontier, sumK, min_def]
+
 end EnergyLib.Timing
