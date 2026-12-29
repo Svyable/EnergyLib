@@ -33,6 +33,18 @@ theorem channel_expect (μ : FinDist Ω) (g t : ℝ) (x : ℕ → ℝ) (noise : 
       μ.expect (fun w => f (failures g t x (noise w))) := by
   simp only [channelLaw, FinDist.expect_finMixture, FinDist.expect_pure]
 
+/-- A finite set of additive disturbance traces realizes every count law. -/
+def pulses (k : Fin 4) (i : ℕ) : ℝ := if i < k.val then -2 else 0
+
+theorem pulse_count (k : Fin 4) :
+    failures 1 0 (fun _ => 1) (pulses k) = k := by
+  apply Fin.ext
+  fin_cases k <;> norm_num [failures, additiveChannel, pulses]
+
+theorem channel_roundtrip (μ : FinDist (Fin 4)) :
+    channelLaw μ 1 0 (fun _ => 1) pulses = μ := by
+  simp only [channelLaw, pulse_count, FinDist.finMixture_pure_right]
+
 variable (d : FinDist (Fin 4))
 
 def bit := (d.pmf 1 + 2*d.pmf 2 + 3*d.pmf 3)/3

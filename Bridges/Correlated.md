@@ -1,0 +1,11 @@
+# Correlated warning copies
+
+EnergyLib base 9ce2752ab1d310771703f42c8a7ab9978dd0de8a. AI-assisted with OpenAI Codex. The optional bridge compiles the original WaveLib Seed.Sampling and Seed.Channels modules at 345db75f21d4497ae9b1ef46b245e46dffabf7c5 and Svyable/matheconlib FinDist.Basic and FinDist.Expect at aeb20b405adcb2c4cd15592a401380b142e36958. No changes to the default lake dependencies.
+
+For three copies define b as average error probability, q as average unordered pair joint failure and t as triple failure. From a finite distribution of WaveLib additive noise traces, count received pilot levels strictly below a threshold. FinDist.finMixture pushes the trace law onto counts. The majority vote error is the expectation of the indicator for counts at least two. Conversely a unit pilot and negative pulses realize every count law. This construction need not make positions interchangeable. The summaries average across positions. The baseline chooses one position uniformly.
+
+The mass vector in count order is (1−3b+3q−t, 3b−6q+3t, 3q−3t, t). Its nonnegative range gives the exact vote error interval. With b=10% and q=6%, count probabilities (86,0,12,2)% give 14% majority error and (82,12,0,6)% give 6%. At 8 transferable kWh and $500 per emergency kWh, with $100/kWh batteries and a perfect sensor, the one-copy cost including $25 is $425. Repetition costs $315 to $635. Even zero pair correlation need not imply independent copies.
+
+Use the NoisyWarning assumptions for the economic interpretation. Sensor errors must be independent of the aggregate link error and warning labels symmetric. A nonnegative fee passes the robust test if it works even at the upper endpoint. The desk suppresses economic comparisons above 50% possible link error. It does not infer probability confidence intervals from a finite trace.
+
+Reproduce via .github/workflows/correlated-reports.yml. With pinned checkouts at .WaveLib and .matheconlib, run lake build EnergyLib.Reliability.NoisyWarning, lake env bash Bridges/check-correlated.sh and lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" leanchecker --fresh Correlated'. Tests enumerate eight-pattern histograms with twelve observations and mean error at most one half. Run node tests/correlated.test.js and node tests/correlated-browser.cjs with Playwright Chromium.

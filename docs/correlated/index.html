@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f4f3eb;color:#123337;padding:22px;font:16px/1.5 system-ui}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{border-bottom:1px solid #bccbc2;padding-bottom:12px}small,b{font:bold 12px monospace;letter-spacing:.07em;text-transform:uppercase}h1,h2,strong{font:normal 26px Georgia;margin:0 0 10px}h1{font-size:clamp(40px,6vw,70px);letter-spacing:-.04em;margin-top:22px}p{margin:8px 0 16px}main{display:grid;grid-template-columns:37% 1fr;gap:14px}section{background:white;padding:20px;border-radius:16px;margin-bottom:14px}input,button{border:1px solid #afc0bb;border-radius:7px;font:inherit;color:inherit;background:white;padding:8px;min-width:0}input{width:100%;text-align:right}button{cursor:pointer;font-size:14px}button:hover,#save{background:#ffd17b;color:#123337}label{display:grid;grid-template-columns:1fr 33%;gap:6px;align-items:center;margin-top:9px;font-size:14px}input:invalid{background:#ffd4bc}#hero{background:#103c40;color:white}strong{display:block;font-size:48px;color:#aff2cf}#deal{color:#ffdb93;font-size:22px}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:10px 3px;border-bottom:1px solid #dde5e0}td:first-child,th:first-child{text-align:left}tr.win{background:#d8f4e5}i{display:block;background:#208272;height:5px;border-radius:4px;margin-top:5px}details,footer,.hint{font-size:14px}summary{cursor:pointer}a{color:#07685a}#error{color:#913521}hr{border:0;border-top:1px solid #ddd;margin:16px 0}@media(max-width:760px){body{padding:12px}main{display:flex;flex-direction:column;gap:0}article{display:contents}#hero{order:-1}section{padding:14px}table{font-size:12px}td,th{padding:8px 1px}strong{font-size:37px}}
+</style>
+<style>
+#slider{accent-color:#145957;padding:0}svg{display:block;width:100%}#range{font-size:clamp(32px,5vw,50px)}#data td:first-child{text-align:left}#data td{width:26%}#data td:first-child{width:22%}#data td:last-child{background:#ecf6ed}#error{font-weight:600}#hero p{color:#d2e5e1}#deal{font:23px Georgia}input:disabled{opacity:.6}hr{border-top:1px solid #d6e1dc}summary{font-weight:600}
+</style>
+<header><b>EnergyLib × WaveLib × MathEconLib</b><button id="save">Export witnesses ↓</button></header>
+<h1>Relay Desk</h1>
+<p>Send one copy or take a majority vote on three? Explore what the measured error rates leave uncertain.</p>
+<p id="error" role="alert"></p>
+<main><section><h2>Link measurements</h2>
+<div class="bar"><button id="base">Reversal</button><button id="pairs">Zero pair correlation</button><button id="burst">Common failure</button></div>
+<div id="fields"></div>
+<p class="hint">Average over all three positions and all three distinct pairs. The pair rate is the probability that both copies in a randomly selected pair fail. Use observations from the same population of messages.</p>
+<details><summary>Model and limits</summary><p>Exactly one of two equally likely sites needs D usable kWh. The existing feeder moves H ≤ D kWh. Both sites have the same battery price p. Emergency energy costs V ≥ 2p. The forecast error is independent of communication errors, and the error mechanism is symmetric across warning labels. The copies can have arbitrary dependence. The one-copy comparison uses a uniformly chosen position.</p><p>Fees are per transmitted bit. Costs include local backup and expected emergency purchases. The comparison fixes the feeder, excludes sunk costs and assumes no extra sensor fee. It does not guarantee service without emergency supply. Inputs are treated as exact probabilities, without sampling uncertainty. The chart uses floating point.</p></details></section>
+<article>
+<section id="hero" aria-live="polite"><small>Possible three-copy majority error</small><strong id="range"></strong>
+<svg id="plot" viewBox="0 0 460 104" role="img" aria-label="Majority error interval compared with single-copy error"></svg>
+<div id="deal"></div><p id="summary"></p></section>
+<section id="ledger"><h2>Same measurements, different failures</h2>
+<p>Move the slider to vary the probability that all three copies fail. The individual and pair averages stay fixed.</p>
+<label for="slider" style="display:block">Triple failure · <output id="triple"></output></label>
+<input type="range" min="0" max="1000" value="500" id="slider">
+<table id="data"><thead><tr><th>Failures</th><th>Best vote</th><th>Worst vote</th><th>Selected</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="selected"></p>
+<details><summary>Why the endpoints are sharp</summary><p>Let b be the mean copy error, q the mean pair failure and t the triple failure rate. The probabilities of 0, 1, 2 and 3 failures are 1−3b+3q−t, 3b−6q+3t, 3q−3t and t. Requiring every probability to be nonnegative gives exactly the slider range. The majority error is 3q−2t. To realize each column, draw the failure count then choose the failed positions uniformly.</p><a href="https://github.com/Svyable/EnergyLib/blob/research/correlated-reports/Bridges/Correlated.lean">Lean source ↗</a></details></section>
+</article></main><footer>Compare the independent model in <a href="https://svyable.github.io/EnergyLib/noisy/">Signal Budget ↗</a></footer>
+<script>
+function analyze([B,Q,S,D,H,p,V,fee],position){
+ const b=B/100,q=Q/100,s=S/100
+ const lo=Math.max(0,2*q-b),hi=Math.min(q,1-3*b+3*q)
+ if(hi<lo-1e-12)throw Error('Inconsistent measurements. No three-copy distribution has those error rates.')
+ if(H>D||V<2*p)throw Error('Use shared energy no larger than demand and an emergency price at least twice the battery price.')
+ const cost=v=>2*p*(D-H)+H*Math.min(p,V*(s+(1-2*s)*v))
+ const priceable=3*q-2*lo<=.5+1e-12
+ function witness(t){
+  const mass=[1-3*b+3*q-t,3*b-6*q+3*t,3*q-3*t,t].map(x=>Math.max(0,x))
+  const vote=mass[2]+mass[3]
+  return {t,mass,vote,delivered:s+(1-2*s)*vote,total:priceable?cost(vote)+3*fee:null}
+ }
+ const best=witness(hi),worst=witness(lo),selected=witness(lo+(hi-lo)*position)
+ return {b,q,s,D,H,p,V,fee,lo,hi,best,worst,selected,priceable,single:cost(b)+fee,limit:priceable?(cost(b)-cost(worst.vote))/2:null}
+}
+const $=id=>document.getElementById(id),num=x=>(Math.abs(x)<1e-8?0:x).toLocaleString('en-US',{maximumFractionDigits:4}),pct=x=>num(x*100)+'%',usd=x=>(x< -1e-8?'−':'')+'$'+num(Math.abs(x))
+const labels=['Copy error · %','Pair failure · %','Forecast error · %','Demand per site · kWh','Shared energy · kWh','Battery · $/kWh','Emergency · $/kWh','Link fee · $/bit']
+$('fields').innerHTML=labels.map((l,i)=>(i===3?'<hr><h2>Cost per event</h2>':'')+'<label>'+l+'<input required type="number" min="0" step="any" max="'+(i<3?50:100000)+'" id="u'+i+'"></label>').join('')
+let data
+function show(){
+ try{
+  if(document.querySelector('input:invalid'))throw Error('Use nonnegative amounts and error rates between 0 and 50%.')
+  const r=analyze(labels.map((_,i)=>+$('u'+i).value),+$('slider').value/1000)
+  const {b,best,worst,selected:z,single,limit,priceable}=r
+  $('error').textContent=''
+  $('hero').hidden=$('ledger').hidden=$('save').disabled=false
+  $('range').textContent=pct(best.vote)+' – '+pct(worst.vote)
+  const top=Math.max(.1,Math.ceil(10*worst.vote)/10,Math.ceil(10*b)/10),X=v=>24+410*v/top
+  $('plot').innerHTML='<path d="M24 51H434" stroke="#64928e" stroke-width="3"/><path stroke-linecap="round" stroke-width="11" stroke="#91e7bf" d="M'+X(best.vote)+' 51H'+X(worst.vote)+'"/><path stroke="#ffd17b" stroke-width="3" d="M'+X(b)+' 32V72"/><circle fill="white" stroke="#103c40" stroke-width="2" cx="'+X(z.vote)+'" cy="51" r="7"/><g font-size="14" fill="white"><text x="24" y="19" fill="#ffd17b">One copy · '+pct(b)+'</text><text x="434" y="19" text-anchor="end">Selected · '+pct(z.vote)+'</text><text x="24" y="94">0%</text><text x="434" y="94" text-anchor="end">'+pct(top)+'</text></g>'
+  $('deal').textContent=!priceable?'Economic comparison out of scope':worst.total<=single+1e-7?'Three copies never cost more':best.total>=single-1e-7?'One copy never costs more':'The cheaper choice depends on triple failures'
+  $('summary').textContent=priceable?'One copy costs '+usd(single)+'. Three cost '+usd(best.total)+' to '+usd(worst.total)+'. '+(limit< -1e-8?'Even free repetition can raise expected cost.':'Three are always competitive at up to '+usd(limit)+' per bit.'):'Some majority error rates exceed 50%. The investment theorem stops at 50%.'
+  $('slider').disabled=Math.abs(r.hi-r.lo)<1e-12
+  $('triple').textContent=pct(z.t)
+  $('rows').innerHTML=z.mass.map((_,i)=>'<tr><td>'+i+'</td>'+[best,worst,z].map(w=>'<td>'+pct(w.mass[i])+'<i style="width:'+100*w.mass[i]+'%"></i></td>').join('')+'</tr>').join('')
+  $('selected').textContent='Delivered forecast error '+pct(z.delivered)+'. '+(priceable?'Expected three-copy cost '+usd(z.total)+'. Savings '+usd(single-z.total)+'.':'')
+  data=r
+ }catch(e){$('hero').hidden=$('ledger').hidden=$('save').disabled=true;$('error').textContent=e.message}
+}
+function preset(b,q){[b,q,0,8,8,100,500,25].forEach((x,i)=>$('u'+i).value=x);$('slider').value=500;show()}
+$('base').onclick=()=>preset(10,6)
+$('pairs').onclick=()=>preset(10,1)
+$('burst').onclick=()=>preset(10,10)
+$('fields').oninput=$('slider').oninput=show
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='relay-law.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+preset(10,6)
+</script></html>

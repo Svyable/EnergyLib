@@ -48,7 +48,7 @@ jobs:
           python3 - <<'PY'
           import re,pathlib
           names=re.findall(r'^(?:theorem|def|structure|abbrev) (\w+)',pathlib.Path('Bridges/Correlated.lean').read_text(),re.M)
-          assert len(names)>=19
+          assert len(names)>=22
           pathlib.Path('Audit.lean').write_text('import Correlated\n'+''.join('#print axioms EnergyLib.Correlated.'+n+'\n' for n in names))
           PY
           lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" lean -DwarningAsError=true Audit.lean' | tee audit.log
@@ -67,3 +67,18 @@ jobs:
           PY
       - name: Independent replay
         run: lake env bash -c 'LEAN_PATH="$PWD/.bridge:$LEAN_PATH" leanchecker --fresh Correlated'
+  desk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - run: node tests/correlated.test.js
+      - run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          npx playwright install chromium
+          node tests/correlated-browser.cjs
+      - if: github.ref == 'refs/heads/research/correlated-reports'
+        run: node tests/correlated-browser.cjs --live

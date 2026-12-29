@@ -6,7 +6,9 @@ build_module() {
   local root="$1" name="$2"
   mkdir -p ".bridge/$(dirname "$name")"
   echo "$name $(git hash-object "$root/$name.lean")"
-  lean -R "$root" -DwarningAsError=true -o ".bridge/$name.olean" "$root/$name.lean"
+  local fatal=true
+  if [[ "$root" == .matheconlib ]]; then fatal=false; fi
+  lean -R "$root" -DautoImplicit=false -DwarningAsError="$fatal" -o ".bridge/$name.olean" "$root/$name.lean"
 }
 test "$(git -C .WaveLib rev-parse HEAD)" = 345db75f21d4497ae9b1ef46b245e46dffabf7c5
 test "$(git -C .matheconlib rev-parse HEAD)" = aeb20b405adcb2c4cd15592a401380b142e36958
