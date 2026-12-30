@@ -267,5 +267,37 @@
       "EnergyLib.Storage.HeatPump.changing_COP_reverses",
       "EnergyLib.Storage.HeatPump.thermal_power_boundary"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Warnings.lean",
+    "blobSha": "5fd20afd738b4c96dda9add081b87f79174987e1",
+    "proofCommit": "301195661fed913e4defc3a5261588a002c19fa7",
+    "workflowRun": 52400406458,
+    "leanJob": 162087089330,
+    "demoJob": 162086868113,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6420,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Warnings.history_prefix",
+      "EnergyLib.Warnings.dispatch_agrees",
+      "EnergyLib.Warnings.compact_safe",
+      "EnergyLib.Warnings.optimal_interval",
+      "EnergyLib.Warnings.more_notice",
+      "EnergyLib.Warnings.value_nonneg",
+      "EnergyLib.Warnings.zero_iff",
+      "EnergyLib.Warnings.fee_iff",
+      "EnergyLib.Warnings.policy_works",
+      "EnergyLib.Warnings.policy_safe",
+      "EnergyLib.Warnings.town_energy",
+      "EnergyLib.Warnings.preposition",
+      "EnergyLib.Warnings.no_warning",
+      "EnergyLib.Warnings.one_warning"
+    ]
   }
 ]
