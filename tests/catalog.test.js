@@ -39,7 +39,10 @@ test('external replay preserves the donor source, pins the client and rejects st
 test('landed carbon and heat-pump receipt overlays are bound to exact theorem-only source',()=>{
  const fs=require('node:fs');
  const files=['EnergyLib/Storage/CarbonShift.lean','EnergyLib/Storage/HeatPump.lean'];
- const records=JSON.parse(fs.readFileSync('proof-receipts.json','utf8'));
+ const ledger=JSON.parse(fs.readFileSync('proof-receipts.json','utf8'));
+ // Check the original standalone evidence in isolation, then replay the
+ // same assertions with the current input-bound records and all dependencies.
+ const records=ledger.filter(r=>!Object.hasOwn(r,'replayInputs'));
  const metadata=JSON.parse(fs.readFileSync('docs/theorem-metadata.json','utf8'));
  const source=Object.fromEntries(files.map(p=>[p,fs.readFileSync(p,'utf8')]));
  const expected=[12,10];
@@ -55,4 +58,26 @@ test('landed carbon and heat-pump receipt overlays are bound to exact theorem-on
  assert.ok(c.theorems.every(t=>t.status==='kernel-replay-passed'));
  const stale=buildCatalog({...source,[files[0]]:source[files[0]]+'\n'},records,metadata,sha);
  assert.deepEqual(stale.counts,{discovered:22,verified:10});
+
+ const inputs={...source},pins={};
+ for(const [i,p] of files.entries()){
+  const rs=ledger.filter(r=>r.source===p&&r.blobSha===blobHash(source[p])&&r.replayInputs);
+  assert.ok(rs.length>0,p);
+  assert.equal(new Set(rs.map(r=>r.proofCommit)).size,rs.length,p);
+  for(const entry of rs){
+   assert.equal(entry.theoremNames.length,expected[i],p);
+   assert.deepEqual([...entry.theoremNames].sort(),declarations(source[p]).map(d=>d.name).sort(),p);
+   for(const path of Object.keys(entry.replayInputs.sourceBlobs))inputs[path]=fs.readFileSync(path,'utf8');
+   for(const path of Object.keys(entry.replayInputs.pinBlobs))pins[path]=fs.readFileSync(path,'utf8');
+  }
+ }
+ const active=src=>buildCatalog(src,ledger,metadata,sha,pins).theorems
+  .filter(t=>files.includes(t.source)&&t.evidence);
+ const current=active(inputs);
+ assert.equal(current.length,22);
+ assert.ok(current.every(t=>ledger.some(r=>r.source===t.source&&r.replayInputs&&
+   r.proofCommit===t.evidence.proofCommit)));
+ assert.equal(active({...inputs,[files[0]]:inputs[files[0]]+'\n'}).length,10);
+ assert.equal(buildCatalog(inputs,ledger,metadata,sha,{}).theorems
+   .filter(t=>files.includes(t.source)&&t.evidence).length,0);
 });

@@ -45,6 +45,10 @@ The formal source uses pinned Mathlib. [The exact initial proof receipt](https:/
 No application or downstream library interoperability is claimed until the actual imports and
 client theorem pass verification.
 
+## Native catalog verification
+
+The [full replay snapshot](docs/research/catalog-replay.md) checks 250 native theorem names and 100 foundation definitions. All 36 native modules are reachable from the public umbrella. The [live inventory](https://svyable.github.io/EnergyLib/catalog.json) is generated at build time. Each full-replay record binds the theorem to its source file, local imports and both dependency pins. Optional bridges have their own checks.
+
 ## Explore
 
 [The public site](https://svyable.github.io/EnergyLib/) is generated from authored `docs/` plus current Lean source and exact proof receipts. A content-bound receipt marks only the matching source blob as verified; new or edited declarations are discovered, not silently certified. The static instrument demonstrates the exact integer prefix calculation. Its
