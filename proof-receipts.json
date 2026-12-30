@@ -299,5 +299,983 @@
       "EnergyLib.Warnings.no_warning",
       "EnergyLib.Warnings.one_warning"
     ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Dispatch/RampTree.lean",
+    "blobSha": "289c7a7d19e0c552a8f3c7c801a9a60b35061471",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Dispatch.RampTree.accepts_intersect",
+      "EnergyLib.Dispatch.RampTree.leastNext_sound",
+      "EnergyLib.Dispatch.RampTree.accepts_preimage",
+      "EnergyLib.Dispatch.RampTree.viable_iff",
+      "EnergyLib.Dispatch.RampTree.exists_viable_iff",
+      "EnergyLib.Dispatch.RampTree.next_iff",
+      "EnergyLib.Dispatch.RampTree.runs_iff",
+      "EnergyLib.Dispatch.RampTree.advance_notice",
+      "EnergyLib.Dispatch.RampTree.target_iff",
+      "EnergyLib.Dispatch.RampTree.informed_feasible",
+      "EnergyLib.Dispatch.RampTree.uninformed_iff",
+      "EnergyLib.Dispatch.RampTree.boundary_unique",
+      "EnergyLib.Dispatch.RampTree.pathwise_gap"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Dispatch/RampTree.lean": "289c7a7d19e0c552a8f3c7c801a9a60b35061471",
+        "EnergyLib/Foundations/Dispatch.lean": "27a5ddf5a29fb4ef1fce93c1b66d96225f45e137"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Contingency.lean",
+    "blobSha": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.reserve_zero",
+      "EnergyLib.Foundations.Reliability.reserve_mono",
+      "EnergyLib.Foundations.Reliability.reserve_split",
+      "EnergyLib.Foundations.Reliability.reserve_covers_iff",
+      "EnergyLib.Foundations.Reliability.peakReserve_le_iff",
+      "EnergyLib.Foundations.Reliability.peakReserve_least",
+      "EnergyLib.Foundations.Reliability.peakReserve_stability",
+      "EnergyLib.Foundations.Reliability.reserve_example",
+      "EnergyLib.Foundations.Reliability.negative_loss_breaks_split"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Deliverability.lean",
+    "blobSha": "7381bf12a8b110c473b9b0789ac000cb656e584d",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.corridor_iff",
+      "EnergyLib.Foundations.Reliability.import_peak_iff",
+      "EnergyLib.Foundations.Reliability.deliverable_iff",
+      "EnergyLib.Foundations.Reliability.networkReserve_iff",
+      "EnergyLib.Foundations.Reliability.networkReserve_least",
+      "EnergyLib.Foundations.Reliability.stranded_surplus"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/Transmission.lean": "eda003a4039cb62910398a6cd656e4eec2c2d2d0",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Reliability/Deliverability.lean": "7381bf12a8b110c473b9b0789ac000cb656e584d"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Expansion.lean",
+    "blobSha": "bfba7e669faa39505212a216e0fa2700d541ce6c",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Expansion.valid",
+      "EnergyLib.Expansion.tests",
+      "EnergyLib.Expansion.inventory",
+      "EnergyLib.Expansion.compact",
+      "EnergyLib.Expansion.bill",
+      "EnergyLib.Expansion.best",
+      "EnergyLib.Expansion.cheapest",
+      "EnergyLib.Expansion.efficient",
+      "EnergyLib.Expansion.window_valid",
+      "EnergyLib.Expansion.required",
+      "EnergyLib.Expansion.window_attained",
+      "EnergyLib.Expansion.minimum_bill",
+      "EnergyLib.Expansion.one_hour_fails"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Foundations/Transmission.lean": "eda003a4039cb62910398a6cd656e4eec2c2d2d0",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Reliability/Deliverability.lean": "7381bf12a8b110c473b9b0789ac000cb656e584d",
+        "EnergyLib/Reliability/Expansion.lean": "bfba7e669faa39505212a216e0fa2700d541ce6c",
+        "EnergyLib/Reliability/Recharge.lean": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+        "EnergyLib/Reliability/Regional.lean": "fab71f844343d5a60a6788e0cae7f47b1770b756",
+        "EnergyLib/Reliability/Retirement.lean": "d73015a22ef26eefb09279a60a50244906c802d6"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/FleetSecurity.lean",
+    "blobSha": "55a38c69c4704c596917a97bb90ca9f1988121ce",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Reliability.FleetSecurity.exists_certificate",
+      "EnergyLib.Reliability.FleetSecurity.loss_eq_threshold",
+      "EnergyLib.Reliability.FleetSecurity.fractional_le_threshold",
+      "EnergyLib.Reliability.FleetSecurity.loss_le_threshold",
+      "EnergyLib.Reliability.FleetSecurity.exact_relaxation",
+      "EnergyLib.Reliability.FleetSecurity.secure_iff_threshold",
+      "EnergyLib.Reliability.FleetSecurity.least_reserve",
+      "EnergyLib.Reliability.FleetSecurity.tied_fleet"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Reliability/FleetSecurity.lean": "55a38c69c4704c596917a97bb90ca9f1988121ce"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/NoisyWarning.lean",
+    "blobSha": "87a83e191bd960cc4e57f87acdf296f44072fb02",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.NoisyWarning.robust",
+      "EnergyLib.NoisyWarning.weights",
+      "EnergyLib.NoisyWarning.lower",
+      "EnergyLib.NoisyWarning.minimum",
+      "EnergyLib.NoisyWarning.fee",
+      "EnergyLib.NoisyWarning.line_best",
+      "EnergyLib.NoisyWarning.joint",
+      "EnergyLib.NoisyWarning.repetition_gain",
+      "EnergyLib.NoisyWarning.repeat_iff",
+      "EnergyLib.NoisyWarning.bad_forecast"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Foundations/Transmission.lean": "eda003a4039cb62910398a6cd656e4eec2c2d2d0",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Reliability/Deliverability.lean": "7381bf12a8b110c473b9b0789ac000cb656e584d",
+        "EnergyLib/Reliability/Expansion.lean": "bfba7e669faa39505212a216e0fa2700d541ce6c",
+        "EnergyLib/Reliability/NoisyWarning.lean": "87a83e191bd960cc4e57f87acdf296f44072fb02",
+        "EnergyLib/Reliability/Recharge.lean": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+        "EnergyLib/Reliability/Regional.lean": "fab71f844343d5a60a6788e0cae7f47b1770b756",
+        "EnergyLib/Reliability/Retirement.lean": "d73015a22ef26eefb09279a60a50244906c802d6",
+        "EnergyLib/Reliability/WarningCapital.lean": "5d5925ea613c78d3c298d0a0583cb37c85c91b6f"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Outage.lean",
+    "blobSha": "f13c4e3d902e333ba4e9f4e3867cafed2bc22f8e",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Outage.trajectory_iff",
+      "EnergyLib.Outage.supports_iff",
+      "EnergyLib.Outage.energy_iff",
+      "EnergyLib.Outage.limit_iff",
+      "EnergyLib.Outage.maximum",
+      "EnergyLib.Outage.three_hours"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Outage.lean": "f13c4e3d902e333ba4e9f4e3867cafed2bc22f8e",
+        "EnergyLib/Reliability/Retirement.lean": "d73015a22ef26eefb09279a60a50244906c802d6",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/OutageSaddle.lean",
+    "blobSha": "aaf5d7eabf32af0e36a0edf51db09b31336c8ccd",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Reliability.OutageSaddle.prev_le",
+      "EnergyLib.Reliability.OutageSaddle.cdf",
+      "EnergyLib.Reliability.OutageSaddle.cost_eq_quantile",
+      "EnergyLib.Reliability.OutageSaddle.grid_bounds",
+      "EnergyLib.Reliability.OutageSaddle.grid_masses",
+      "EnergyLib.Reliability.OutageSaddle.nested_fits",
+      "EnergyLib.Reliability.OutageSaddle.slice_bounds",
+      "EnergyLib.Reliability.OutageSaddle.reserve_bounds",
+      "EnergyLib.Reliability.OutageSaddle.loss_sum",
+      "EnergyLib.Reliability.OutageSaddle.hedge",
+      "EnergyLib.Reliability.OutageSaddle.adversary",
+      "EnergyLib.Reliability.OutageSaddle.universal_saddle",
+      "EnergyLib.Reliability.OutageSaddle.event_bound",
+      "EnergyLib.Reliability.OutageSaddle.worst_at_every_reserve",
+      "EnergyLib.Reliability.OutageSaddle.two_units"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Reliability/OutageSaddle.lean": "aaf5d7eabf32af0e36a0edf51db09b31336c8ccd",
+        "EnergyLib/Reliability/ReserveQuantile.lean": "6e7ce46c6f70d1c1b121134d703e221373aa2e0b"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Recharge.lean",
+    "blobSha": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Recharge.dominates",
+      "EnergyLib.Recharge.realize",
+      "EnergyLib.Recharge.feasible_iff",
+      "EnergyLib.Recharge.stock_antitone",
+      "EnergyLib.Recharge.stock_continuous",
+      "EnergyLib.Recharge.feasible_lower",
+      "EnergyLib.Recharge.optimal",
+      "EnergyLib.Recharge.deficit_bound",
+      "EnergyLib.Recharge.sunset_max",
+      "EnergyLib.Recharge.darkFirst_impossible"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Reliability/Recharge.lean": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+        "EnergyLib/Reliability/Retirement.lean": "d73015a22ef26eefb09279a60a50244906c802d6"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Regional.lean",
+    "blobSha": "fab71f844343d5a60a6788e0cae7f47b1770b756",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Regional.local_valid",
+      "EnergyLib.Regional.works_iff",
+      "EnergyLib.Regional.stock_joint",
+      "EnergyLib.Regional.compact_choices",
+      "EnergyLib.Regional.best",
+      "EnergyLib.Regional.lower",
+      "EnergyLib.Regional.optimal_interval",
+      "EnergyLib.Regional.corridor_screen",
+      "EnergyLib.Regional.corridor_bound",
+      "EnergyLib.Regional.daylight_attained",
+      "EnergyLib.Regional.daylight_max",
+      "EnergyLib.Regional.early_failure"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Foundations/Transmission.lean": "eda003a4039cb62910398a6cd656e4eec2c2d2d0",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Reliability/Deliverability.lean": "7381bf12a8b110c473b9b0789ac000cb656e584d",
+        "EnergyLib/Reliability/Recharge.lean": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+        "EnergyLib/Reliability/Regional.lean": "fab71f844343d5a60a6788e0cae7f47b1770b756",
+        "EnergyLib/Reliability/Retirement.lean": "d73015a22ef26eefb09279a60a50244906c802d6"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/ReserveQuantile.lean",
+    "blobSha": "6e7ce46c6f70d1c1b121134d703e221373aa2e0b",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Reliability.ReserveQuantile.mem_knots",
+      "EnergyLib.Reliability.ReserveQuantile.knot_bounds",
+      "EnergyLib.Reliability.ReserveQuantile.tail_drop_bounds",
+      "EnergyLib.Reliability.ReserveQuantile.normalized_drop",
+      "EnergyLib.Reliability.ReserveQuantile.gap_mass",
+      "EnergyLib.Reliability.ReserveQuantile.tests_of_knots",
+      "EnergyLib.Reliability.ReserveQuantile.optimal_iff",
+      "EnergyLib.Reliability.ReserveQuantile.optimal_iff_knots",
+      "EnergyLib.Reliability.ReserveQuantile.exists_optimal_knot",
+      "EnergyLib.Reliability.ReserveQuantile.higher_price_le",
+      "EnergyLib.Reliability.ReserveQuantile.tied_example"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Reliability/ReserveQuantile.lean": "6e7ce46c6f70d1c1b121134d703e221373aa2e0b"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Retirement.lean",
+    "blobSha": "d73015a22ef26eefb09279a60a50244906c802d6",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Foundations.Reliability.retirement_iff",
+      "EnergyLib.Foundations.Reliability.retirement_exists_iff",
+      "EnergyLib.Foundations.Reliability.retirement_greatest",
+      "EnergyLib.Foundations.Reliability.retirement_deficit",
+      "EnergyLib.Foundations.Reliability.retirement_all_iff",
+      "EnergyLib.Foundations.Reliability.retirement_witness",
+      "EnergyLib.Foundations.Reliability.retirement_optimum_iff",
+      "EnergyLib.Foundations.Reliability.retirement_evening"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Reliability/Retirement.lean": "d73015a22ef26eefb09279a60a50244906c802d6"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/RingBlockBounds.lean",
+    "blobSha": "f131ac023859f95c174c96e4cfc308d308056813",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.RingBlockBounds.CountLaw.expect_const",
+      "EnergyLib.RingBlockBounds.CountLaw.expect_add",
+      "EnergyLib.RingBlockBounds.CountLaw.expect_scale",
+      "EnergyLib.RingBlockBounds.CountLaw.expect_mono",
+      "EnergyLib.RingBlockBounds.CountLaw.bounds",
+      "EnergyLib.RingBlockBounds.vec3_zero",
+      "EnergyLib.RingBlockBounds.vec3_one",
+      "EnergyLib.RingBlockBounds.vec3_two",
+      "EnergyLib.RingBlockBounds.lower_attained",
+      "EnergyLib.RingBlockBounds.upper_attained"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Reliability/RingBlockBounds.lean": "f131ac023859f95c174c96e4cfc308d308056813"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/RingBlockRegression.lean",
+    "blobSha": "9497af2fa946d3d449d2fdaf69cb53e84db5319a",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.RingBlockBounds.Regression.endpoints",
+      "EnergyLib.RingBlockBounds.Regression.joint_endpoints",
+      "EnergyLib.RingBlockBounds.Regression.independent_inside"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Reliability/RingBlockBounds.lean": "f131ac023859f95c174c96e4cfc308d308056813",
+        "EnergyLib/Reliability/RingBlockRegression.lean": "9497af2fa946d3d449d2fdaf69cb53e84db5319a",
+        "EnergyLib/Reliability/RingBlockRotation.lean": "43cd8c0c687871e930183a0c101a2b327fafe685"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/RingBlockRotation.lean",
+    "blobSha": "43cd8c0c687871e930183a0c101a2b327fafe685",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.RingBlockBounds.JointLaw.expect_count",
+      "EnergyLib.RingBlockBounds.JointLaw.moments",
+      "EnergyLib.RingBlockBounds.JointLaw.bounds",
+      "EnergyLib.RingBlockBounds.sum_prefix",
+      "EnergyLib.RingBlockBounds.zmod_prefix",
+      "EnergyLib.RingBlockBounds.base_count_S",
+      "EnergyLib.RingBlockBounds.base_count_D",
+      "EnergyLib.RingBlockBounds.sum_rotate",
+      "EnergyLib.RingBlockBounds.lift_counts",
+      "EnergyLib.RingBlockBounds.lift_marginals",
+      "EnergyLib.RingBlockBounds.lift_failure",
+      "EnergyLib.RingBlockBounds.joint_lower_attained",
+      "EnergyLib.RingBlockBounds.joint_upper_attained"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Reliability/RingBlockBounds.lean": "f131ac023859f95c174c96e4cfc308d308056813",
+        "EnergyLib/Reliability/RingBlockRotation.lean": "43cd8c0c687871e930183a0c101a2b327fafe685"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/SecureDispatch.lean",
+    "blobSha": "5b7143883279a20c43476aa80190cf2a3ad2b651",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Reliability.SecureDispatch.supporting_line",
+      "EnergyLib.Reliability.SecureDispatch.clip_best",
+      "EnergyLib.Reliability.SecureDispatch.admissible_iff",
+      "EnergyLib.Reliability.SecureDispatch.exists_iff",
+      "EnergyLib.Reliability.SecureDispatch.constrained_saddle"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Dispatch/RampTree.lean": "289c7a7d19e0c552a8f3c7c801a9a60b35061471",
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Dispatch.lean": "27a5ddf5a29fb4ef1fce93c1b66d96225f45e137",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Reliability/FleetSecurity.lean": "55a38c69c4704c596917a97bb90ca9f1988121ce",
+        "EnergyLib/Reliability/OutageSaddle.lean": "aaf5d7eabf32af0e36a0edf51db09b31336c8ccd",
+        "EnergyLib/Reliability/ReserveQuantile.lean": "6e7ce46c6f70d1c1b121134d703e221373aa2e0b",
+        "EnergyLib/Reliability/SecureDispatch.lean": "5b7143883279a20c43476aa80190cf2a3ad2b651"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/WarningCapital.lean",
+    "blobSha": "5d5925ea613c78d3c298d0a0583cb37c85c91b6f",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.WarningCapital.continuous_action",
+      "EnergyLib.WarningCapital.closed_box",
+      "EnergyLib.WarningCapital.attained",
+      "EnergyLib.WarningCapital.reuse",
+      "EnergyLib.WarningCapital.warning_value",
+      "EnergyLib.WarningCapital.blind_iff",
+      "EnergyLib.WarningCapital.told_iff",
+      "EnergyLib.WarningCapital.informed_min",
+      "EnergyLib.WarningCapital.blind_min",
+      "EnergyLib.WarningCapital.fee_iff",
+      "EnergyLib.WarningCapital.curve",
+      "EnergyLib.WarningCapital.peak",
+      "EnergyLib.WarningCapital.nonmonotone"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Foundations/Transmission.lean": "eda003a4039cb62910398a6cd656e4eec2c2d2d0",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Reliability/Deliverability.lean": "7381bf12a8b110c473b9b0789ac000cb656e584d",
+        "EnergyLib/Reliability/Expansion.lean": "bfba7e669faa39505212a216e0fa2700d541ce6c",
+        "EnergyLib/Reliability/Recharge.lean": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+        "EnergyLib/Reliability/Regional.lean": "fab71f844343d5a60a6788e0cae7f47b1770b756",
+        "EnergyLib/Reliability/Retirement.lean": "d73015a22ef26eefb09279a60a50244906c802d6",
+        "EnergyLib/Reliability/WarningCapital.lean": "5d5925ea613c78d3c298d0a0583cb37c85c91b6f"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Reliability/Warnings.lean",
+    "blobSha": "5fd20afd738b4c96dda9add081b87f79174987e1",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Warnings.history_prefix",
+      "EnergyLib.Warnings.dispatch_agrees",
+      "EnergyLib.Warnings.compact_safe",
+      "EnergyLib.Warnings.optimal_interval",
+      "EnergyLib.Warnings.more_notice",
+      "EnergyLib.Warnings.value_nonneg",
+      "EnergyLib.Warnings.zero_iff",
+      "EnergyLib.Warnings.fee_iff",
+      "EnergyLib.Warnings.policy_works",
+      "EnergyLib.Warnings.policy_safe",
+      "EnergyLib.Warnings.town_energy",
+      "EnergyLib.Warnings.preposition",
+      "EnergyLib.Warnings.no_warning",
+      "EnergyLib.Warnings.one_warning"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Foundations/Transmission.lean": "eda003a4039cb62910398a6cd656e4eec2c2d2d0",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Reliability/Deliverability.lean": "7381bf12a8b110c473b9b0789ac000cb656e584d",
+        "EnergyLib/Reliability/Recharge.lean": "cdec9f38d5e3e1a2af333dadc3c653b9495619ee",
+        "EnergyLib/Reliability/Regional.lean": "fab71f844343d5a60a6788e0cae7f47b1770b756",
+        "EnergyLib/Reliability/Retirement.lean": "d73015a22ef26eefb09279a60a50244906c802d6",
+        "EnergyLib/Reliability/Warnings.lean": "5fd20afd738b4c96dda9add081b87f79174987e1"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/Bids.lean",
+    "blobSha": "e15ae2c08d06ac638fbf41ec9517381af3830db2",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.Bids.break_even",
+      "EnergyLib.Storage.Bids.gap",
+      "EnergyLib.Storage.Bids.best",
+      "EnergyLib.Storage.Bids.optimal_iff",
+      "EnergyLib.Storage.Bids.quoted_spread_loss",
+      "EnergyLib.Storage.Bids.zero_purchase"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/Efficiency.lean": "8575bbee71cbad0bcfe61f2772ed4c156dcbad15",
+        "EnergyLib/Foundations/Planning.lean": "8ecf1d76285d0057edbacdc6ca15d37d831d01f5",
+        "EnergyLib/Storage/Bids.lean": "e15ae2c08d06ac638fbf41ec9517381af3830db2"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/CarbonShift.lean",
+    "blobSha": "0e386e64ac49e6637dd8d5cb0515b75d545a1fd8",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.CarbonShift.empty_cycle_iff",
+      "EnergyLib.Storage.CarbonShift.netCarbon_eq",
+      "EnergyLib.Storage.CarbonShift.no_carbon_increase_iff",
+      "EnergyLib.Storage.CarbonShift.margin_adjusted",
+      "EnergyLib.Storage.CarbonShift.margin_spread",
+      "EnergyLib.Storage.CarbonShift.increasing_break_even_iff",
+      "EnergyLib.Storage.CarbonShift.abating_break_even_iff",
+      "EnergyLib.Storage.CarbonShift.feasible_iff",
+      "EnergyLib.Storage.CarbonShift.best",
+      "EnergyLib.Storage.CarbonShift.optimal_iff",
+      "EnergyLib.Storage.CarbonShift.profitable_but_polluting",
+      "EnergyLib.Storage.CarbonShift.abatement_can_pay"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/Efficiency.lean": "8575bbee71cbad0bcfe61f2772ed4c156dcbad15",
+        "EnergyLib/Foundations/Emissions.lean": "6bfea42ea4e7896880d4001a9604b54a81a8a528",
+        "EnergyLib/Foundations/Planning.lean": "8ecf1d76285d0057edbacdc6ca15d37d831d01f5",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Storage/Bids.lean": "e15ae2c08d06ac638fbf41ec9517381af3830db2",
+        "EnergyLib/Storage/CarbonShift.lean": "0e386e64ac49e6637dd8d5cb0515b75d545a1fd8"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/HeatPump.lean",
+    "blobSha": "8c4ec8f74e9629cb6624843c1e6c9ee15e40997b",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.HeatPump.closing_floor_iff",
+      "EnergyLib.Storage.HeatPump.feasible_iff",
+      "EnergyLib.Storage.HeatPump.thermalLimit_nonneg",
+      "EnergyLib.Storage.HeatPump.floor_shortfall_no_feasible",
+      "EnergyLib.Storage.HeatPump.service_exists_iff",
+      "EnergyLib.Storage.HeatPump.minimum_electricInput",
+      "EnergyLib.Storage.HeatPump.avoided_electricInput",
+      "EnergyLib.Storage.HeatPump.route_preference_iff",
+      "EnergyLib.Storage.HeatPump.changing_COP_reverses",
+      "EnergyLib.Storage.HeatPump.thermal_power_boundary"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/Efficiency.lean": "8575bbee71cbad0bcfe61f2772ed4c156dcbad15",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Storage/HeatPump.lean": "8c4ec8f74e9629cb6624843c1e6c9ee15e40997b"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/MicrogridLedger.lean",
+    "blobSha": "5c64d22fbf6da7b879bbea2782fab2a3a32538c7",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.MicrogridLedger.one_interval_balance",
+      "EnergyLib.MicrogridLedger.intervalLoss_nonneg",
+      "EnergyLib.MicrogridLedger.prefix_balance",
+      "EnergyLib.MicrogridLedger.cyclic_balance",
+      "EnergyLib.MicrogridLedger.cyclic_zero_iff_each_loss_zero",
+      "EnergyLib.MicrogridLedger.demo_trace",
+      "EnergyLib.MicrogridLedger.demo_cyclic_two_kwh",
+      "EnergyLib.MicrogridLedger.idle_retention_control"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Foundations/Dispatch.lean": "27a5ddf5a29fb4ef1fce93c1b66d96225f45e137",
+        "EnergyLib/Foundations/Efficiency.lean": "8575bbee71cbad0bcfe61f2772ed4c156dcbad15",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Storage/MicrogridLedger.lean": "5c64d22fbf6da7b879bbea2782fab2a3a32538c7"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/PrefixCapacity.lean",
+    "blobSha": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.prefix_zero",
+      "EnergyLib.Storage.prefix_succ",
+      "EnergyLib.Storage.state_eq_prefix",
+      "EnergyLib.Storage.exists_feasible_iff",
+      "EnergyLib.Storage.prefixValues_nonempty",
+      "EnergyLib.Storage.prefix_mem_interval",
+      "EnergyLib.Storage.minPrefix_attained",
+      "EnergyLib.Storage.maxPrefix_attained",
+      "EnergyLib.Storage.fixed_initial_iff",
+      "EnergyLib.Storage.free_initial_iff",
+      "EnergyLib.Storage.requiredInitial_unique",
+      "EnergyLib.Storage.minimum_capacity_attained",
+      "EnergyLib.Storage.cyclic_iff",
+      "EnergyLib.Storage.example_feasible",
+      "EnergyLib.Storage.example_capacity_lower"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/SpillCapacity.lean",
+    "blobSha": "302ecbcad2a6d445f8c76313676886bc2bf82e8a",
+    "proofCommit": "a76a1e8260869b8e25f2d510fa1b4ef5e2078996",
+    "workflowRun": 52694425294,
+    "leanJob": 163078689869,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6448,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.prefix_le_runningHigh",
+      "EnergyLib.Storage.runningHigh_attained",
+      "EnergyLib.Storage.greedySpill_bounds",
+      "EnergyLib.Storage.spillState_succ",
+      "EnergyLib.Storage.spillState_clip",
+      "EnergyLib.Storage.spill_balance",
+      "EnergyLib.Storage.spill_interval_le",
+      "EnergyLib.Storage.spill_fixed_initial_iff",
+      "EnergyLib.Storage.spill_free_initial_iff",
+      "EnergyLib.Storage.spillState_maximal_fixed",
+      "EnergyLib.Storage.spillState_maximal",
+      "EnergyLib.Storage.maxDrawdown_le_iff",
+      "EnergyLib.Storage.maxDrawdown_attained",
+      "EnergyLib.Storage.spill_capacity_iff",
+      "EnergyLib.Storage.spill_minimum_capacity_attained",
+      "EnergyLib.Storage.positive_schedule_zero_spare",
+      "EnergyLib.Storage.positive_schedule_no_spill_capacity",
+      "EnergyLib.Storage.spill_example_drawdown",
+      "EnergyLib.Storage.spill_example_capacity",
+      "EnergyLib.Storage.spill_example_no_spill_capacity"
+    ],
+    "replayInputs": {
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      },
+      "sourceBlobs": {
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a"
+      }
+    }
   }
 ]
