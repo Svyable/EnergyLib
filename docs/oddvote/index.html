@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copy Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f4f3eb;color:#123337;padding:22px;font:16px/1.5 system-ui}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{border-bottom:1px solid #bccbc2;padding-bottom:12px}small,b{font:bold 12px monospace;letter-spacing:.07em;text-transform:uppercase}h1,h2,strong{font:normal 26px Georgia;margin:0 0 10px}h1{font-size:clamp(40px,6vw,70px);letter-spacing:-.04em;margin-top:22px}p{margin:8px 0 16px}main{display:grid;grid-template-columns:37% 1fr;gap:14px}section{background:white;padding:20px;border-radius:16px;margin-bottom:14px}input,button{border:1px solid #afc0bb;border-radius:7px;font:inherit;color:inherit;background:white;padding:8px;min-width:0}input{width:100%;text-align:right}button{cursor:pointer;font-size:14px}button:hover,#save{background:#ffd17b;color:#123337}label{display:grid;grid-template-columns:1fr 33%;gap:6px;align-items:center;margin-top:9px;font-size:14px}input:invalid{background:#ffd4bc}#hero{background:#103c40;color:white}strong{display:block;font-size:48px;color:#aff2cf}#deal{color:#ffdb93;font-size:22px}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:10px 3px;border-bottom:1px solid #dde5e0}td:first-child,th:first-child{text-align:left}tr.win{background:#d8f4e5}i{display:block;background:#208272;height:5px;border-radius:4px;margin-top:5px}details,footer,.hint{font-size:14px}summary{cursor:pointer}a{color:#07685a}#error{color:#913521}hr{border:0;border-top:1px solid #ddd;margin:16px 0}@media(max-width:760px){body{padding:12px}main{display:flex;flex-direction:column;gap:0}article{display:contents}#hero{order:-1}section{padding:14px}table{font-size:12px}td,th{padding:8px 1px}strong{font-size:37px}}
+</style>
+<style>
+#total{font-size:48px}#plot{width:100%;display:block}#choice{color:#ffda93;font-size:22px}#pick{font:inherit;width:100%;margin-bottom:14px;padding:7px;border:1px solid #a6bcb3;background:white;border-radius:7px}code{overflow-wrap:anywhere}#proof{overflow-wrap:anywhere}#short{font-size:14px}summary{font-weight:600}
+</style>
+<header><b>EnergyLib / Robust warnings</b><button id="save">Export certificates ↓</button></header>
+<h1>Copy Desk</h1><p>How many times should you send a warning? Choose the lowest worst-case cost without assuming independent transmission errors.</p>
+<p id="error" role="alert"></p>
+<main><section><h2>Planning inputs</h2>
+<div class="bar"><button id="base">19 copies</button><button id="burst">Burst errors</button><button id="cheap">Lower tariff</button></div><div id="fields"></div>
+<p class="hint">Use the same average copy and pair failure rates for each candidate length. Pair failure means both members of a random distinct pair fail. Infeasible lengths are excluded.</p>
+<details><summary>Scope and limits</summary><p>One of two equally likely sites loses its feeder. Both need the same energy. Route an existing shared reserve after receiving the majority report. Pay for dedicated backup in advance and emergency purchases after the outage. Assume symmetric errors, independent sensor error, divisible energy and a fixed fee per transmitted bit.</p><p>One copy needs no pair observation. For longer messages the worst distribution may vary with length. These are exact moments supplied by the user, with no sampling correction. The desk limits copy error to 25% so the majority error stays below 50% by the mean bound. It assumes a positive tariff and enough time for all transmissions. No latency, simultaneous failures or hard reliability guarantee.</p></details></section>
+<article><section id="hero" aria-live="polite"><small>Optimal odd repetition count</small><strong id="total"></strong><div id="choice"></div><p id="explain"></p>
+<svg id="plot" viewBox="0 0 480 176" role="img" aria-label="Worst cost by feasible odd count"></svg><p id="short"></p></section>
+<section id="witness"><h2>Check a candidate</h2><select id="pick" aria-label="Candidate repetition count"></select>
+<p id="allocation"></p>
+<table><thead><tr><th>Failed copies</th><th>Probability</th><th>Vote</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="proof"></p><details><summary>How to check the certificate</summary><p>The quadratic must be at least zero for losing failure counts and at least one for counts that defeat the vote. Its average is fixed by the measured moments. The displayed distribution meets the curve exactly, so the bound is attainable. Each failure count can be realized by choosing that many positions uniformly.</p><p>Exported mass triples give count, numerator and denominator. The polynomial array gives constant, linear and squared coefficients followed by the common denominator. Integer fractions are stored as strings. Monetary totals use exact comparisons before display rounding.</p><a href="https://github.com/Svyable/EnergyLib/blob/research/odd-repetition/Bridges/OddVote.lean">Lean source ↗</a></details></section></article></main>
+<footer>EnergyLib · USD per event · <a href="https://svyable.github.io/EnergyLib/noisy/">Signal Budget ↗</a>
+<a class="liblib-link" style="display:flex;align-items:center;min-height:44px" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
+<script>
+function optimize([B,Q,S,D,H,P,V,T]){
+ const Z=10000n,[b,q,s,d,h,p,v,t]=[Math.round(B*100),Math.round(Q*100),Math.round(S*100),D,H,P,V,T].map(BigInt)
+ if(q>b||h>d||v<2n*p||t<=0n)throw Error('Use pair error ≤ copy error, shared energy ≤ demand, emergency rate ≥ twice the backup rate and a positive fee.')
+ const min=(u,w)=>u<w?u:w
+ const base=2n*p*(d-h),floor=base*Z+h*min(Z*p,s*v)
+ let best,rows=[],skipped=[],stop
+ for(let n=1n;;n+=2n){
+  if(best&&(floor+n*t*Z)*best.den>best.num*Z){stop=Number(n);break}
+  const m=n*b,F=n*(n-1n)*q,r=(n+1n)/2n,j=m/Z
+  if(F<2n*j*m-j*(j+1n)*Z){skipped.push(Number(n));continue}
+  let counts,poly
+  if(n===1n){counts=[0n,1n];poly=[0n,1n,0n,1n]}
+  else if(F>=(r-1n)*m){counts=[0n,r,n];poly=[0n,r+n,-1n,r*n]}
+  else{
+   const i=((r-1n)*m-F)/(r*Z-m)
+   counts=[i,i+1n,r]
+   poly=[i*(i+1n),-2n*i-1n,1n,(r-i)*(r-i-1n)]
+  }
+  const [A,L,C,J]=poly
+  const U=A*Z+L*m+C*(F+m),W=J*Z
+  const mass=counts.map((k,i)=>{
+   if(n===1n)return [k,k?b:Z-b,Z]
+   const a=counts[(i+1)%3],c=counts[(i+2)%3]
+   let num=F+m-(a+c)*m+a*c*Z,den=Z*(k-a)*(k-c)
+   if(den<0n){num=-num;den=-den}
+   return [k,num,den]
+  })
+  const scale=mass.reduce((z,w)=>z*w[2],1n)
+  let z0=0n,z1=0n,z2=0n,loss=0n
+  for(const [k,num,den] of mass){
+   const w=num*(scale/den)
+   if(w<0n||k>n||A+L*k+C*k*k!==(k>=r?J:0n))throw Error('Support check failed')
+   z0+=w;z1+=k*w;z2+=k*(k-1n)*w;if(k>=r)loss+=w
+  }
+  if(z0!==scale||z1*Z!==m*scale||z2*Z!==F*scale||loss*W!==U*scale)throw Error('Moment check failed')
+  const e=s*W+(Z-2n*s)*U,den=Z*W,hedge=p*den<=v*e
+  const num=(base+n*t)*den+h*min(p*den,v*e)
+  const row={n:Number(n),num,den,cost:Number(num)/Number(den),vote:Number(U)/Number(W),delivered:Number(e)/Number(den),mass,poly,hedge}
+  if(!best||num*best.den<best.num*den)best=row
+  rows.push(row)
+ }
+ return {input:{B,Q,S,D,H,P,V,T},best,rows,skipped,stop,lowerBound:Number(floor)/10000+stop*T}
+}
+const $=id=>document.getElementById(id),usd=x=>x.toLocaleString('en-US',{style:'currency',currency:'USD'}),pct=x=>(x*100).toFixed(3)+'%'
+const labels=['Copy failure · %','Pair failure · %','Sensor error · %','Site need · kWh','Shared energy · kWh','Battery · $/kWh','Emergency · $/kWh','Tariff · $/bit']
+$('fields').innerHTML=labels.map((l,i)=>(i===3?'<hr>':'')+'<label>'+l+'<input required type="number" id="u'+i+'" step="'+(i<3?.01:1)+'" min="'+(i===7?1:0)+'" max="'+[25,25,50,1000,100,500,5000,1000][i]+'"></label>').join('')
+let result
+function inspect(){
+ const r=result.rows[$('pick').value],a=result.input
+ $('allocation').textContent='Majority error '+pct(r.vote)+' · delivered error '+pct(r.delivered)+'. Buy '+(a.D-a.H)+' kWh west and '+(r.hedge?a.D:a.D-a.H)+' kWh east. '+(r.hedge?'Route west regardless of the message.':'Route to the named site.')
+ $('rows').innerHTML=r.mass.map(([k,num,den])=>'<tr><td>'+k+'</td><td>'+pct(Number(num)/Number(den))+'</td><td>'+(Number(k)*2>r.n?'Wrong':'Correct')+'</td></tr>').join('')
+ const [A,L,C,J]=r.poly
+ $('proof').textContent='Upper bound at j failures: ('+A+' + ('+L+')j + ('+C+')j²) / '+J+'. Its average equals '+pct(r.vote)+'.'
+}
+function draw(){
+ try{
+  if(document.querySelector('input:invalid'))throw Error('Check highlighted values. Copy and pair rates allow 0–25%, sensor error 0–50%, and tariffs start at $1.')
+  result=optimize(labels.map((_,i)=>+$('u'+i).value))
+  const {rows,best,stop,skipped,lowerBound}=result
+  $('error').textContent='';$('hero').hidden=$('witness').hidden=$('save').disabled=false
+  $('total').textContent=best.n+(best.n===1?' copy':' copies')
+  $('choice').textContent=usd(best.cost)+' worst-case cost'
+  $('explain').textContent=usd(rows[0].cost-best.cost)+' saved against one copy. Worst majority error '+pct(best.vote)+'.'
+  const max=rows.reduce((v,r)=>Math.max(v,r.cost),1),X=n=>24+432*(n-1)/Math.max(1,rows.at(-1).n-1),Y=c=>138-106*c/max
+  const sample=rows.filter((r,i)=>i%Math.ceil(rows.length/200)===0||r===best||r===rows.at(-1))
+  $('plot').innerHTML='<path d="M24 32H456M24 138H456" stroke="#548580"/><g font-size="14" fill="white"><text x="24" y="18">'+usd(max)+'</text><text x="24" y="161">1 copy</text><text x="456" text-anchor="end" y="161">'+rows.at(-1).n+' copies</text></g>'+sample.map(r=>'<circle fill="#9eedce" r="3" cx="'+X(r.n)+'" cy="'+Y(r.cost)+'"/>').join('')+'<circle fill="#ffce76" r="6" cx="'+X(best.n)+'" cy="'+Y(best.cost)+'"/>'
+  $('short').textContent='From '+stop+' copies onward, even the cost floor is '+usd(lowerBound)+' or more. '+skipped.length+' incompatible counts skipped.'+(rows.length>200?' Plot sampled.':'')
+  $('pick').innerHTML=rows.map((r,i)=>'<option value="'+i+'" '+(r===best?'selected':'')+'>'+r.n+' × · '+usd(r.cost)+'</option>').join('')
+  inspect()
+ }catch(e){$('hero').hidden=$('witness').hidden=$('save').disabled=true;$('error').textContent=e.message}
+}
+function preset(b,q,t){[b,q,0,8,8,100,500,t].forEach((v,i)=>$('u'+i).value=v);draw()}
+$('pick').onchange=inspect;$('fields').oninput=draw
+$('base').onclick=()=>preset(20,4,10)
+$('burst').onclick=()=>preset(10,6,25)
+$('cheap').onclick=()=>preset(20,4,2)
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,(_,x)=>typeof x==='bigint'?String(x):x,2)],{type:'application/json'}));a.download='odd-votes.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('base').click()
+</script></html>

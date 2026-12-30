@@ -5,6 +5,8 @@
 <style>
 *{box-sizing:border-box}body{background:#f4f2eb;color:#132e31;font:16px/1.5 system-ui;margin:0 auto;max-width:1050px;padding:4vw}header,nav,section,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header{border-bottom:1px solid #abb9ae;padding-bottom:14px}small,header{font: bold 12px monospace;letter-spacing:.1em}h1{font:normal clamp(40px,6vw,68px)/1.1 Georgia;margin:32px 0 8px}button,input{font:inherit;border:1px solid #96aaa4;border-radius:8px;background:#fff;padding:9px 12px;color:inherit}button{cursor:pointer}button:hover,button:focus{background:#cff5ad}nav{margin:24px 0}section{align-items:stretch;gap:20px}form,article{padding:clamp(16px,3vw,32px);border-radius:18px;flex:1 1 315px;min-width:0}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white;gap:18px}label{font-size:14px;font-weight:600}input{display:block;margin-top:6px;width:100%;font-size:18px;font-variant-numeric:tabular-nums}article{background:#103436;color:#f7f5eb;overflow-wrap:anywhere}h2{font:normal 36px Georgia;color:#cbf59d;margin:10px 0 20px}.row{border-top:1px solid #476367;padding:9px 0}b{font-variant-numeric:tabular-nums}.track{background:#eb9674;border-radius:5px;height:12px;overflow:hidden;margin:10px 0}#bar{background:#cbf59d;height:100%}footer{font-size:14px;margin:24px 0}a{color:inherit}#err{color:#ffbc9e}p{max-width:78ch}output{display:block}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <header>ENERGYLIB / E098 <a href="https://svyable.github.io/lightcone/libs/field/">Lightcone field desk ↗</a></header>
 <h1>Is the spread worth a cycle?</h1>
 <p>Find the highest purchase price that covers conversion losses. Compare a proposed charge with the best single trade.</p>
@@ -108,7 +110,9 @@ theorem zero_purchase :
     0 ≤ storageArbitrageMargin 0 85 100 (81/100) ∧ ¬ (85 : ℝ) ≤ 100 * (81/100) := by
   norm_num [storageArbitrageMargin]
 end EnergyLib.Storage.Bids
-</pre></details></footer>
+</pre></details>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 const all=s=>[...document.querySelectorAll(s)],inputs=all('section form input'),out=document.querySelector('output')
 function fmt(n,k=2){

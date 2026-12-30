@@ -5,6 +5,8 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1100px;background:#f3f3eb;color:#143c36;padding:3vw;font:16px/1.47 system-ui}h1{font:normal clamp(36px,5vw,58px) Georgia;letter-spacing:-.045em;margin:30px 0 12px}h2{font:normal 25px Georgia;margin:0 0 10px}p{max-width:76ch}a{color:inherit}header,.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}header,small{font:bold 12px monospace;letter-spacing:1px;text-transform:uppercase}.stats,.split{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.split{grid-template-columns:minmax(0,1fr) minmax(0,1.18fr)}article,section{border-radius:16px;padding:20px;background:white;min-width:0}article{background:#123d38;color:#fff}strong{display:block;color:#d6f991;font:500 clamp(24px,3.6vw,44px) system-ui;letter-spacing:-.03em;overflow-wrap:anywhere}.line button,button,select,input{color:inherit;background:white;border:1px solid #a8beb2;font:inherit;border-radius:7px;padding:8px}button,select{cursor:pointer;font-size:14px}button:hover{background:#d6f991}input{text-align:right;width:78px;padding:6px}input:invalid{background:#fee5ca}table{border-collapse:collapse;font-size:14px;width:100%;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:6px 3px;border-bottom:1px solid #dce8de}th:first-child{text-align:left}.scroll{overflow:auto}#matrix input{width:56px}#matrix th{text-align:center}#matrix td{text-align:center}#matrix .in{background:#ffe2ac}.hit{background:#fff0d5}#flow,#cuts{line-height:1.8}#warn{background:#ffdbad;padding:10px;border-radius:8px}footer{font-size:14px;margin:18px 0}button:disabled{opacity:.5}svg{width:100%;max-height:310px}#tight{background:#e6efd1;padding:12px;border-radius:10px;margin:10px 0} @media(max-width:780px){.split{grid-template-columns:1fr}.stats{gap:6px}article,section{padding:12px}small{letter-spacing:0;font-size:11px}.stats{grid-template-columns:1fr 1fr}.stats article:first-child{grid-column:span 2}input{width:64px}button{font-size:13px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <header>EnergyLib / Grid Desk <a href="https://svyable.github.io/EnergyLib/corridor/">Corridor Desk ↗</a></header>
 <h1>Which regions need reserve?</h1>
 <p>Install capacity once. Reroute power after each outage. Compare a least-cost plan with installing the same number of kW at every site.</p>
@@ -14,15 +16,17 @@
 <div class="line"><label>Sites <select id="count" onchange="resizeGrid(+this.value)"></select></label><label>Outage <select id="which" onchange="active=+this.value;build()"></select></label><button id="add" onclick="duplicate()">Copy outage</button><button id="remove" onclick="drop()">Remove outage</button></div>
 <div class="split"><section><h2>Supply and reserve</h2>
 <p>Net kW = demand minus available supply. Negative values mean spare power. Prices apply to every outage.</p>
-<div class="scroll"><table><thead><tr><th>Site</th><th>Net kW</th><th>$/kW</th><th>Buy kW</th></tr></thead><tbody id="sites"></tbody></table></div>
+<div class="scroll mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table><thead><tr><th>Site</th><th>Net kW</th><th>$/kW</th><th>Buy kW</th></tr></thead><tbody id="sites"></tbody></table></div>
 <p id="tight"></p><div id="flow"></div></section>
 <section><h2>Directed line limits</h2>
 <p>Rows send, columns receive. Enter each direction separately in kW. Zero closes a link.</p>
-<div class="scroll"><table id="matrix"></table></div>
+<div class="scroll mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table id="matrix"></table></div>
 <p id="explain"></p><button id="jump">Show limiting outage</button></section></div>
 <section><h2>What proves the cost?</h2><div id="cuts"></div><p>Each row prices a shortage after counting all possible imports. The combined prices charged to any site cannot exceed its unit cost. Their payments match the cost of the displayed feasible plan.</p></section>
 <footer><b>Scope</b> · 2–8 sites and up to 12 alternative outages. Whole inputs up to 9999 in magnitude, nonnegative costs and capacities. Installation is divisible. Directed links are lossless, local reserve is fully available, and surplus can be curtailed. No duration, ramp limits, AC physics, probability or safety guarantee. Calculations use exact fractions within the input limits. The browser checks its witnesses separately from Lean.
-<p><a href="https://github.com/Svyable/EnergyLib/blob/e7addb93f98129e2055dde9bd3e46c9830bf593d/Bridges/GridReserve.lean">Lean bridge ↗</a> · <a href="https://github.com/Svyable/EnergyLib/actions/runs/52383205577/job/162028756470">Verification run ↗</a></p></footer>
+<p><a href="https://github.com/Svyable/EnergyLib/blob/e7addb93f98129e2055dde9bd3e46c9830bf593d/Bridges/GridReserve.lean">Lean bridge ↗</a> · <a href="https://github.com/Svyable/EnergyLib/actions/runs/52383205577/job/162028756470">Verification run ↗</a></p>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 // Finite directed transport, with integer kW inputs. A row is a subset of sites.
 function plan(states,cost){

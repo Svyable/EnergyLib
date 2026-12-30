@@ -288,6 +288,94 @@
     "family": "Regional retirement",
     "statement": "An earlier line failure destroys baseline feasibility for the same demand and generation."
   },
+  "EnergyLib.Storage.CarbonShift.empty_cycle_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "Under positive discharge efficiency, zero opening and closing stored energy force delivered kWh to equal charged kWh times conversion and retention fractions."
+  },
+  "EnergyLib.Storage.CarbonShift.netCarbon_eq": {
+    "family": "Carbon-aware storage",
+    "statement": "Net operational carbon relative to displaced later generation equals purchased kWh times the conversion-adjusted intensity difference."
+  },
+  "EnergyLib.Storage.CarbonShift.no_carbon_increase_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "For a positive charging quantity, net operational carbon is nonpositive precisely when charging intensity is at most delivered-fraction times displaced intensity."
+  },
+  "EnergyLib.Storage.CarbonShift.margin_adjusted": {
+    "family": "Carbon-aware storage",
+    "statement": "Carbon-aware margin is the native storage bid with both buy and sell unit prices adjusted by their marginal carbon charges."
+  },
+  "EnergyLib.Storage.CarbonShift.margin_spread": {
+    "family": "Carbon-aware storage",
+    "statement": "Carbon-aware margin equals charged kWh times the financial spread minus the carbon-price-weighted emissions slope."
+  },
+  "EnergyLib.Storage.CarbonShift.increasing_break_even_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "With positive purchase and strictly positive net emissions slope, break-even is equivalent to a stated upper carbon-price threshold."
+  },
+  "EnergyLib.Storage.CarbonShift.abating_break_even_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "With positive purchase and strictly negative net emissions slope, break-even is equivalent to a stated lower carbon-price threshold."
+  },
+  "EnergyLib.Storage.CarbonShift.feasible_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "For a nonnegative incremental carbon allowance, the exact feasible purchase interval ends at the original cap or the allowance-divided-emissions-slope cap."
+  },
+  "EnergyLib.Storage.CarbonShift.best": {
+    "family": "Carbon-aware storage",
+    "statement": "For nonnegative charge cap and allowance, the greatest attainable carbon-adjusted operating margin is the capped charge times the positive adjusted spread."
+  },
+  "EnergyLib.Storage.CarbonShift.optimal_iff": {
+    "family": "Carbon-aware storage",
+    "statement": "All feasible carbon-aware maximizers are characterized by the sign of the adjusted spread: use all cap for strict gain and zero for strict loss."
+  },
+  "EnergyLib.Storage.CarbonShift.profitable_but_polluting": {
+    "family": "Carbon-aware storage",
+    "statement": "Exact rational example: positive financial margin can increase net operational carbon, a carbon allowance halves feasible charging, and a threshold price ties."
+  },
+  "EnergyLib.Storage.CarbonShift.abatement_can_pay": {
+    "family": "Carbon-aware storage",
+    "statement": "Exact rational example: a financially losing but carbon-abating shift becomes profitable at a specified positive carbon price."
+  },
+  "EnergyLib.Storage.HeatPump.closing_floor_iff": {
+    "family": "Heat-pump storage",
+    "statement": "With positive thermal discharge fraction, preserving a closing floor is exactly equivalent to useful withdrawal no greater than retained headroom times the fraction."
+  },
+  "EnergyLib.Storage.HeatPump.feasible_iff": {
+    "family": "Heat-pump storage",
+    "statement": "With positive COP and discharge fraction, the exact thermal-withdrawal interval is determined by the electric shortfall lower endpoint and heat demand, thermal power and retained stock upper endpoint; electric input is fixed by heat balance."
+  },
+  "EnergyLib.Storage.HeatPump.thermalLimit_nonneg": {
+    "family": "Heat-pump storage",
+    "statement": "Nonnegative heat demand, discharge power, duration and discharge fraction plus adequate retained floor imply a nonnegative thermal ceiling."
+  },
+  "EnergyLib.Storage.HeatPump.floor_shortfall_no_feasible": {
+    "family": "Heat-pump storage",
+    "statement": "A retained stock already below the closing thermal floor rules out every nonnegative withdrawal, regardless of the electric heat pump."
+  },
+  "EnergyLib.Storage.HeatPump.service_exists_iff": {
+    "family": "Heat-pump storage",
+    "statement": "Under a nonnegative thermal ceiling and positive COP/discharge fraction, full heat service is feasible exactly when the thermal ceiling plus electric-envelope useful heat covers demand."
+  },
+  "EnergyLib.Storage.HeatPump.minimum_electricInput": {
+    "family": "Heat-pump storage",
+    "statement": "When the combined service envelope covers demand, maximal thermal withdrawal attains the least electric input among feasible dispatches."
+  },
+  "EnergyLib.Storage.HeatPump.avoided_electricInput": {
+    "family": "Heat-pump storage",
+    "statement": "The difference between the hypothetical all-direct electrical heat input and actual residual input equals withdrawn useful heat divided by COP."
+  },
+  "EnergyLib.Storage.HeatPump.route_preference_iff": {
+    "family": "Heat-pump storage",
+    "statement": "For positive matched early electric input, the heat delivered by the two storage routes is ordered exactly by their COP-adjusted delivered fractions."
+  },
+  "EnergyLib.Storage.HeatPump.changing_COP_reverses": {
+    "family": "Heat-pump storage",
+    "statement": "Exact rational control: reversing early and later COP reverses the preferred route despite an unchanged disadvantage in the thermal storage fraction."
+  },
+  "EnergyLib.Storage.HeatPump.thermal_power_boundary": {
+    "family": "Heat-pump storage",
+    "statement": "Exact rational control: thermal discharge power, retained stock and electric power jointly determine whether full heat service can be met."
+  },
   "EnergyLib.Warnings.history_prefix": {
     "family": "Advance warnings",
     "statement": "Indistinguishable paths at a decision time agree at every earlier decision."

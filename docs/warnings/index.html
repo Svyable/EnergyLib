@@ -33,6 +33,7 @@ button[aria-pressed=true]{background:#163f4e;color:white}
 th:first-child{width:22%}table{table-layout:fixed}.grid input{font-size:16px}
 @media(max-width:660px){#comparison{gap:7px}#comparison article{padding:9px}article h3{font-size:16px}article .big{font-size:24px}#comparison p{font-size:13px}#network{padding:6px}
 #network p{font-size:12px}.grid{grid-template-columns:1fr 1fr}th{font-size:11px}section{margin-top:12px}}
+body{overflow-wrap:anywhere}section>div,article{min-width:0}footer a{display:flex;align-items:center;min-height:44px}
 </style>
 <header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / WARNING DESK</a><span>02 HOURS · 02 PATHS</span></header>
 <h1>What is an hour of warning worth?</h1>
@@ -52,7 +53,7 @@ th:first-child{width:22%}table{table-layout:fixed}.grid input{font-size:16px}
 <p>Without advance notice, first-hour flows and battery actions must agree in both paths. With a reliable warning, the flows may differ. The retirement split is fixed across paths in either case. The fee is the extra kW times the common value per kW over the chosen planning period. Use the same period for the warning price.</p>
 <p>Two one-hour intervals, lossless storage and lines, no reverse flow. Each battery can charge or discharge its full capacity in one hour. Reserve is zero. The surviving feeder is limited by both its rating and the hour-two ceiling. Inputs range from 0 to 9999.99. The solver compares exact rational values before rounding. Tables show one optimum. Rounded readings are unsuitable as dispatch instructions.</p>
 <p>If only the warned case works, there is no feasible baseline for a finite fee comparison. No forecast errors, probabilities, grid physics or reliability valuation are included. The Lean proof covers the mathematical model. The calculator has separate numerical checks.</p></details>
-<footer><a href="https://svyable.github.io/EnergyLib/regional/">Regional Desk</a><a href="https://svyable.github.io/EnergyLib/">EnergyLib proofs</a></footer>
+<footer><a href="https://svyable.github.io/EnergyLib/regional/">Regional Desk</a><a href="https://svyable.github.io/EnergyLib/">EnergyLib proofs</a><a class="liblib-link" style="display:flex;align-items:center;min-height:44px" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
 <script>
 // Exact two-phase dictionary simplex. All entries share a positive denominator.
 // Each row initially means basic = RHS - sum(entry * nonbasic).

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warning Value Desk · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;background:#f6f4eb;padding:24px;color:#123337;font:16px/1.5 system-ui}header,.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}header{border-bottom:1px solid #bbc9bd;padding-bottom:14px}small,b{font:bold 12px monospace;letter-spacing:.08em;text-transform:uppercase}h1,h2,strong{font:normal 26px Georgia;margin:0 0 10px}h1{font-size:clamp(36px,6vw,68px);letter-spacing:-.04em;margin-top:20px}p{margin:8px 0 15px}main{display:grid;grid-template-columns:38% 1fr;gap:14px}section{background:white;border-radius:16px;padding:20px;margin-bottom:14px}input,button{border:1px solid #acc4bb;border-radius:7px;background:white;color:inherit;font:inherit;padding:8px;min-width:0}input{width:100%;text-align:right}button{cursor:pointer;font-size:14px}button:hover,#save{background:#ffd17b;color:#123337}label{display:grid;grid-template-columns:1fr 32%;gap:7px;align-items:center;margin-top:10px;font-size:14px}input:invalid{background:#ffd4bc}#hero{background:#103c40;color:white}strong{display:block;font-size:54px;color:#aff2cf}#range{accent-color:#08796d}svg{width:100%;display:block}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}th,td{border-bottom:1px solid #ddd;padding:9px 0}th:first-child,td:first-child{text-align:left}details,.hint,footer{font-size:14px}summary{cursor:pointer}a{color:#07685a}#error{color:#98372d}hr{border:0;border-top:1px solid #ddd;margin:18px 0} @media(max-width:760px){body{padding:12px}main{display:flex;flex-direction:column;gap:0}article{display:contents}#hero{order:-1}section{padding:14px}table{font-size:13px}}
+</style>
+<link rel="stylesheet" href="../mobile.css">
+
+<header><b>EnergyLib / Investment</b><button id="save">Export evidence ↓</button></header>
+<h1>Warning Value Desk</h1><p>One of two sites will lose its feeder. How much is it worth knowing which one before routing a shared energy reserve?</p>
+<p id="error" role="alert"></p>
+<main><section><h2>Outage plan</h2><div class="bar"><button id="base">Equal sites</button><button id="unequal">Unequal sites</button><button id="full">Cover both</button></div>
+<div id="fields"></div>
+<hr><p class="hint">Enter usable energy after losses. Dedicated backup is bought before the report. The shared energy can be sent to either site before isolation. The connected site needs no backup during that event.</p>
+<details><summary>Assumptions and limits</summary><p>The warning is perfectly reliable and arrives before allocation. A late warning leaves the original allocation unchanged. Exactly one site needs support. The model assumes sufficient transfer power, local storage space and time, divisible backup, linear prices, no simultaneous failures and no probability estimates.</p><p>Prices are one-time amounts over the same planning horizon. The calculation uses the two-site formula in Lean. This page does not solve the general network model.</p></details></section>
+<article><section id="hero" aria-live="polite"><small>Maximum break-even warning fee</small><strong id="value"></strong><p id="decision"></p>
+<svg id="chart" viewBox="0 0 480 182" role="img" aria-label="Break-even warning fee against shared energy"></svg>
+<small>Shared energy available before isolation · kWh</small></section>
+<section id="plan"><h2>What to buy</h2><span class="mobile-scroll-hint">Scroll table horizontally if needed.</span><div class="mobile-scroll" role="region" aria-label="Scrollable data table" tabindex="0"><table><thead><tr><th>Dedicated backup</th><th>Late or none</th><th>Timely</th></tr></thead><tbody id="rows"></tbody></table></div><p id="route"></p><p id="peak"></p><details><summary>Check the certificate</summary><p id="proof"></p><a href="https://github.com/Svyable/EnergyLib/blob/research/warning-capital/EnergyLib/Reliability/WarningCapital.lean">Lean source ↗</a></details></section></article></main>
+<footer>EnergyLib · Two-site planning example · <a href="https://svyable.github.io/EnergyLib/expansion/">Outage Sizing Desk ↗</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
+<script>
+function solve([a,b,h,p,r,fee]){
+ const x=Math.max(0,a-h),y=Math.max(0,b-h),extra=Math.max(0,a+b-h-x-y)
+ const premium=Math.min(p,r)*extra,early=x*p+y*r,late=early+premium
+ const X=x+(p<=r?extra:0),Y=y+(p>r?extra:0)
+ return {a,b,h,p,r,fee,extra,premium,early,late,net:premium-fee,blindBackup:[X,Y],toldBackup:[x,y],blindRoute:[a-X,b-Y],ifWest:[a-x,0],ifEast:[0,b-y]}
+}
+const $=id=>document.getElementById(id),num=x=>x.toLocaleString('en-US'),usd=x=>'$'+num(x)
+const labels=['West need · kWh','East need · kWh','Shared reserve · kWh','West backup · $/kWh','East backup · $/kWh','Warning quote · $']
+$('fields').innerHTML=labels.map((l,i)=>'<label>'+l+'<input required type="number" step="1" min="0" max="'+(i===5?1e10:100000)+'" id="u'+i+'"></label>'+(i===2?'<input id="range" aria-label="Shared reserve slider" type="range" min="0">':'')).join('')
+let result
+function draw(){
+ const fields=labels.map((_,i)=>$('u'+i))
+ const bad=fields.some(el=>!el.validity.valid)
+ $('error').textContent=bad?'Use whole nonnegative amounts within the input limits.':''
+ $('hero').hidden=$('plan').hidden=$('save').disabled=bad
+ if(bad)return
+ result=solve(fields.map(x=>+x.value))
+ const {a,b,h,p,r,fee,extra,premium,early,late,net,blindBackup,toldBackup,blindRoute,ifWest,ifEast}=result
+ $('value').textContent=usd(premium)
+ $('decision').textContent=net>0?'Buy the timely report. Save '+usd(net)+' after the fee.':net===0?'Both plans cost the same including the fee.':'Skip the report. It costs '+usd(-net)+' more than the backup it avoids.'
+ const lo=Math.min(a,b),hi=Math.max(a,b),peak=lo*Math.min(p,r),m=Math.max(1,a+b,h)
+ $('range').max=Math.min(100000,m);$('range').value=h
+ const X=v=>23+434*v/m,Y=v=>148-111*v/Math.max(peak,1)
+ const pts=[0,lo,hi,a+b,m].map(v=>X(v)+','+Y(solve([a,b,v,p,r,0]).premium)).join(' ')
+ $('chart').innerHTML='<path d="M23 148H457M23 37H457" stroke="#507575"/><polygon fill="#195757" points="'+pts+'"/><polyline fill="none" stroke="#a6efcf" stroke-width="3" points="'+pts+'"/><path stroke="#ffcf77" stroke-dasharray="4 4" d="M'+X(h)+' 148V'+Y(premium)+'"/><circle cx="'+X(h)+'" cy="'+Y(premium)+'" r="6" fill="#ffcf77"/><g fill="white" font-size="14"><text x="23" y="20">Peak '+usd(peak)+'</text><text x="23" y="170">0</text><text text-anchor="end" x="457" y="170">'+num(m)+' kWh</text></g>'
+ const rows=[['West',... [blindBackup[0],toldBackup[0]].map(v=>num(v)+' kWh')],['East',...[blindBackup[1],toldBackup[1]].map(v=>num(v)+' kWh')],['Capital',usd(late),usd(early)],['Including fee',usd(late),usd(early+fee)]]
+ $('rows').innerHTML=rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ $('route').textContent='Without notice, send '+blindRoute[0]+' kWh west and '+blindRoute[1]+' kWh east. With notice, send '+ifWest[0]+' kWh if West fails or '+ifEast[1]+' kWh if East fails.'
+ $('peak').textContent=peak?'Warning value peaks at '+usd(peak)+' with '+(lo===hi?lo:lo+' to '+hi)+' kWh available. At '+(a+b)+' kWh both sites can be covered without notice.':'Warning has no capital value at these demands and prices.'
+ $('proof').textContent='Each site still needs its own shortfall after applying all shared energy. Without notice their combined backup must also reach '+Math.max(0,a+b-h)+' kWh. This adds '+extra+' kWh at the cheaper rate of '+usd(Math.min(p,r))+'/kWh. The displayed allocation attains that lower bound.'
+}
+function preset(a){a.forEach((x,i)=>$('u'+i).value=x);draw()}
+$('base').onclick=()=>preset([8,8,8,100,150,300])
+$('unequal').onclick=()=>preset([6,12,9,150,80,300])
+$('full').onclick=()=>preset([8,8,16,100,150,300])
+$('fields').oninput=e=>{if(e.target===$('range'))$('u2').value=e.target.value;draw()}
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));a.download='warning-capital.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('base').click()
+</script></html>

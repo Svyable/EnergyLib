@@ -212,6 +212,64 @@
   },
   {
     "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/CarbonShift.lean",
+    "blobSha": "0e386e64ac49e6637dd8d5cb0515b75d545a1fd8",
+    "proofCommit": "3b10157bd8b32c0bf694d00ac70cb6741b6588b4",
+    "workflowRun": 52430755943,
+    "leanJob": 162189341353,
+    "demoJob": 162189340648,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6422,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.CarbonShift.empty_cycle_iff",
+      "EnergyLib.Storage.CarbonShift.netCarbon_eq",
+      "EnergyLib.Storage.CarbonShift.no_carbon_increase_iff",
+      "EnergyLib.Storage.CarbonShift.margin_adjusted",
+      "EnergyLib.Storage.CarbonShift.margin_spread",
+      "EnergyLib.Storage.CarbonShift.increasing_break_even_iff",
+      "EnergyLib.Storage.CarbonShift.abating_break_even_iff",
+      "EnergyLib.Storage.CarbonShift.feasible_iff",
+      "EnergyLib.Storage.CarbonShift.best",
+      "EnergyLib.Storage.CarbonShift.optimal_iff",
+      "EnergyLib.Storage.CarbonShift.profitable_but_polluting",
+      "EnergyLib.Storage.CarbonShift.abatement_can_pay"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/HeatPump.lean",
+    "blobSha": "8c4ec8f74e9629cb6624843c1e6c9ee15e40997b",
+    "proofCommit": "7373badbeddbca1be47f924c8f70bb35702ebac1",
+    "workflowRun": 52433004512,
+    "leanJob": 162196989042,
+    "demoJob": 162196989308,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6424,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.HeatPump.closing_floor_iff",
+      "EnergyLib.Storage.HeatPump.feasible_iff",
+      "EnergyLib.Storage.HeatPump.thermalLimit_nonneg",
+      "EnergyLib.Storage.HeatPump.floor_shortfall_no_feasible",
+      "EnergyLib.Storage.HeatPump.service_exists_iff",
+      "EnergyLib.Storage.HeatPump.minimum_electricInput",
+      "EnergyLib.Storage.HeatPump.avoided_electricInput",
+      "EnergyLib.Storage.HeatPump.route_preference_iff",
+      "EnergyLib.Storage.HeatPump.changing_COP_reverses",
+      "EnergyLib.Storage.HeatPump.thermal_power_boundary"
+    ]
+  },
+  {
+    "license": "CC0-1.0",
     "source": "EnergyLib/Reliability/Warnings.lean",
     "blobSha": "5fd20afd738b4c96dda9add081b87f79174987e1",
     "proofCommit": "301195661fed913e4defc3a5261588a002c19fa7",

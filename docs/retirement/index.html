@@ -20,19 +20,23 @@ article{padding:10px 0;border-bottom:1px solid #ccdad0}summary{cursor:pointer;fo
 details{margin:28px 0}footer{font-size:14px}nav{justify-content:flex-start}button:disabled{opacity:.45}
 @media(max-width:600px){.row{grid-template-columns:.7fr 1fr 1fr 1fr 30px;gap:5px;font-size:14px}input,button{padding:7px 3px}small{font-size:11px}section{padding:16px}}
 </style>
+<link rel="stylesheet" href="../mobile.css">
+
 <header><a href="https://svyable.github.io/EnergyLib/">ENERGYLIB / 065</a> POWER PLANNING · kW</header>
 <h1>How much firm capacity<br>can you retire?</h1>
 <p>Pick one reduction that keeps supply at or above demand in every listed scenario.</p>
 <nav><button id=example>Evening peak</button><button id=fail>Existing deficit</button><button id=cap>Full replacement</button></nav>
 <section aria-live=polite><b id=tag></b><strong id=answer></strong><p id=note></p></section>
 <div class=line><label>Firm capacity <input id=firm inputmode=decimal> kW</label><button id=add>＋ Scenario</button></div>
-<div class=row><small>CASE</small><small>DEMAND</small><small>REPLACE</small><small>SPARE</small></div>
-<div id=rows></div>
+<span class="mobile-scroll-hint">Scroll the schedule horizontally to edit every column.</span><div class="mobile-scroll wide-schedule" role="region" aria-label="Scrollable editable schedule" tabindex="0"><div class=row><small>CASE</small><small>DEMAND</small><small>REPLACE</small><small>SPARE</small></div>
+<div id=rows></div></div>
 <p>Enter available replacement power for each case. Bars compare absolute spare power before retirement. Negative values show a shortfall.</p>
 <details open><summary>Check the arithmetic</summary>
 <p>Spare = firm + replacement − demand. Take the smallest spare across cases, then cap it at the fleet’s firm capacity. A negative result means the starting fleet is already short.</p>
 <p>Fixed available power only. No energy duration, charging, network constraints, contingency margin or probabilities. This screen cannot authorize plant closure. Inputs range from 0 to 999999 kW with up to three decimals. Calculations use integer watts. Lean checks the mathematical model. The browser code is tested separately.</p></details>
-<footer><a href="https://svyable.github.io/EnergyLib/tasks/#E065">Community task E065 ↗</a><a href="https://svyable.github.io/lightcone/libs/field/#energy">Lightcone · Storage sizing ↗</a></footer>
+<footer><a href="https://svyable.github.io/EnergyLib/tasks/#E065">Community task E065 ↗</a><a href="https://svyable.github.io/lightcone/libs/field/#energy">Lightcone · Storage sizing ↗</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+</footer>
 <script>
 const get=id=>document.getElementById(id), rows=get('rows'),firm=get('firm')
 function append(d,p){
