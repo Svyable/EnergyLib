@@ -1263,5 +1263,61 @@
   "EnergyLib.Storage.gallonsPerKwh_anchor": {
     "family": "Solar pumping units",
     "statement": "At one foot of lift and a perfect pump, one kWh lifts between 318165 and 318166 US gallons."
+  },
+  "EnergyLib.Storage.DailyCycle.state_le_second_day": {
+    "family": "Repeating-day storage",
+    "statement": "No daily cycle can hold more at any boundary than the corresponding level on the second day of the full-start plan."
+  },
+  "EnergyLib.Storage.second_day_cycle": {
+    "family": "Repeating-day storage",
+    "statement": "If daily supply covers demand and the two-day drawdown fits, shifting the full-start rule by one day makes levels and refill decisions repeat from the outset."
+  },
+  "EnergyLib.Storage.maximal_daily_cycle_iff": {
+    "family": "Repeating-day storage",
+    "statement": "A daily cycle maximizing every boundary level exists exactly when the day balances and the two-day drawdown fits above reserve."
+  },
+  "EnergyLib.Storage.midday_cycle_start": {
+    "family": "Repeating-day storage",
+    "statement": "In the three-period example every daily cycle starts at one unit. A feasible plan that need not repeat immediately can start at two."
+  },
+  "EnergyLib.Storage.dayTrace_prefix": {
+    "family": "Storage under switching",
+    "statement": "For any order of day types, the cumulative balance at an intraday boundary equals the opening balance plus the chosen profile’s change to that point."
+  },
+  "EnergyLib.Storage.DayTest.boundary_mono": {
+    "family": "Storage under switching",
+    "statement": "When every day covers its demand, the cumulative available surplus at successive midnights never decreases."
+  },
+  "EnergyLib.Storage.DayTest.drawdown": {
+    "family": "Storage under switching",
+    "statement": "A bound on all internal deficits and all suffix-plus-prefix deficits bounds the drawdown of every interval in every ordering of balanced days."
+  },
+  "EnergyLib.Storage.DayTest.fullest": {
+    "family": "Storage under switching",
+    "statement": "With nonnegative demands and refill limits, the full-start rule serves every order and every horizon whenever the daily and cross-midnight tests pass."
+  },
+  "EnergyLib.Storage.fullestRefill_feedback": {
+    "family": "Storage under switching",
+    "statement": "The full-start rule pumps the smaller of the refill limit and available space after the current draw. The decision needs no forecast."
+  },
+  "EnergyLib.Storage.allOrders_iff": {
+    "family": "Storage under switching",
+    "statement": "All orders admit feasible plans exactly when each day balances and every within-day or suffix-plus-prefix deficit fits above reserve."
+  },
+  "EnergyLib.Storage.allOrders_double": {
+    "family": "Storage under switching",
+    "statement": "When every day covers its demand, twice a common within-day drawdown bound suffices above reserve under arbitrary switching."
+  },
+  "EnergyLib.Storage.dayTest_iff": {
+    "family": "Storage under switching",
+    "statement": "For a finite nonempty menu, three maxima replace all ordered-pair tests. The worst suffix and worst prefix can be chosen independently."
+  },
+  "EnergyLib.Storage.allOrders_capacity_iff": {
+    "family": "Storage under switching",
+    "statement": "For a finite nonempty menu of balanced days, minimum capacity equals reserve plus the larger of the worst within-day drawdown and the sum of the worst suffix and prefix deficits."
+  },
+  "EnergyLib.Storage.switching_sharp": {
+    "family": "Storage under switching",
+    "statement": "With two equal unit draws, either early or late pumping repeated alone needs one unit. Arbitrary switching needs exactly two."
   }
 }
