@@ -16,3 +16,4 @@ import EnergyLib.Reliability.RingBlockRegression
 import EnergyLib.Reliability.FleetSecurity
 import EnergyLib.Dispatch.RampTree
 import EnergyLib.Reliability.ReserveQuantile
+import EnergyLib.Reliability.OutageSaddle

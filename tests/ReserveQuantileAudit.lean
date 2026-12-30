@@ -10,6 +10,7 @@ import EnergyLib.Reliability.ReserveQuantile
 #print axioms EnergyLib.Reliability.ReserveQuantile.mem_knots
 #print axioms EnergyLib.Reliability.ReserveQuantile.knot_bounds
 #print axioms EnergyLib.Reliability.ReserveQuantile.tail_drop_bounds
+#print axioms EnergyLib.Reliability.ReserveQuantile.normalized_drop
 #print axioms EnergyLib.Reliability.ReserveQuantile.gap_mass
 #print axioms EnergyLib.Reliability.ReserveQuantile.tests_of_knots
 #print axioms EnergyLib.Reliability.ReserveQuantile.optimal_iff

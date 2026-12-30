@@ -66,20 +66,37 @@ theorem tail_drop_bounds (hw : ∀ i, 0 ≤ w i) {a b : ℝ} (hab : a ≤ b) :
   constructor
   · refine Finset.sum_le_sum fun i _ => ?_
     by_cases h : b ≤ loss i
-    · rw [if_pos h, max_eq_right (sub_nonneg.mpr (hab.trans h)),
+    · rw [ite_eq_left h, max_eq_right (sub_nonneg.mpr (hab.trans h)),
         max_eq_right (sub_nonneg.mpr h)]
       exact le_of_eq (by ring)
-    · rw [if_neg h, zero_mul, max_eq_left (sub_nonpos.mpr ((not_le.mp h).le)),
+    · rw [ite_eq_right h, zero_mul, max_eq_left (sub_nonpos.mpr ((not_le.mp h).le)),
         mul_zero, sub_zero]
       exact mul_nonneg (hw i) (le_max_left _ _)
   · refine Finset.sum_le_sum fun i _ => ?_
     by_cases h : a < loss i
-    · rw [if_pos h, max_eq_right (sub_nonneg.mpr h.le)]
+    · rw [ite_eq_left h, max_eq_right (sub_nonneg.mpr h.le)]
       have hle := mul_le_mul_of_nonneg_left (le_max_right (0 : ℝ) (loss i - b)) (hw i)
       linarith
     · have hle := not_lt.mp h
-      rw [if_neg h, max_eq_left (sub_nonpos.mpr hle),
+      rw [ite_eq_right h, max_eq_left (sub_nonpos.mpr hle),
         max_eq_left (sub_nonpos.mpr (hle.trans hab)), mul_zero, sub_self, zero_mul]
+
+/-- E070. With normalized nonnegative weights the stop-loss curve falls
+by at most the increase in reserve. The bound is tight below all losses. -/
+theorem normalized_drop (hw : ∀ i, 0 ≤ w i) (ht : (∑ i, w i) = 1)
+    {a b : ℝ} (hab : a ≤ b) :
+    0 ≤ tailExcess n w loss a - tailExcess n w loss b ∧
+    tailExcess n w loss a - tailExcess n w loss b ≤ b - a := by
+  have hi : 0 ≤ inclusiveMass w loss b := by
+    refine Finset.sum_nonneg fun i _ => ?_
+    split <;> simp [hw i]
+  have hs : strictMass w loss a ≤ 1 := by
+    rw [← ht]
+    refine Finset.sum_le_sum fun i _ => ?_
+    split <;> simp [hw i]
+  obtain ⟨hl, hu⟩ := tail_drop_bounds w loss hw hab
+  refine ⟨(mul_nonneg hi (sub_nonneg.mpr hab)).trans hl, hu.trans ?_⟩
+  simpa only [one_mul] using mul_le_mul_of_nonneg_right hs (sub_nonneg.mpr hab)
 
 /-- Between consecutive breakpoints the secant bounds agree exactly. -/
 theorem gap_mass {a b : ℝ} (hab : a < b)
@@ -88,8 +105,8 @@ theorem gap_mass {a b : ℝ} (hab : a < b)
   unfold strictMass inclusiveMass
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases h : a < loss i
-  · rw [if_pos h, if_pos (hgap i h)]
-  · rw [if_neg h, if_neg (fun hb : b ≤ loss i => h (hab.trans_le hb))]
+  · rw [ite_eq_left h, ite_eq_left (hgap i h)]
+  · rw [ite_eq_right h, ite_eq_right (fun hb : b ≤ loss i => h (hab.trans_le hb))]
 
 /-- A finite comparison implies the two tail tests. Neither test asks for
 a perturbation through a binding endpoint. -/
@@ -208,7 +225,8 @@ theorem tied_example :
   constructor
   · apply (optimal_iff v d (fun _ => zero_le_one) (cap := 8) (price := 2) (r := 2)
       (by norm_num) (by norm_num)).mpr
-    norm_num [strictMass, inclusiveMass, Fin.sum_univ_succ, v, d]
+    simp only [strictMass, inclusiveMass, Fin.sum_univ_succ]
+    norm_num [v, d]
   · norm_num [cost, tailExcess, Fin.sum_univ_succ, max_def, v, d]
 
 end
