@@ -66,7 +66,7 @@ details{margin:22px 0}summary{cursor:pointer;font-weight:bold;min-height:44px;di
 </details>
 <details><summary>Why you can trust the arithmetic</summary>
 <p>The rule is old: a tank must cover the largest amount by which use gets ahead of supply over any run of hours. Rippl described it for reservoirs in 1883. What is easy to miss is midnight. Totalling a single day from midnight to midnight can cut the worst night in half and give a tank that is too small.</p>
-<p>The Lean library proves that checking two days in a row is always enough, that nothing smaller can work under any pumping plan, and that the plan shown keeps the tank at least as full as every other plan. It also proves the conversion from kilowatt-hours to gallons. <a href="https://github.com/Svyable/EnergyLib/blob/main/Bridges/SolarTank.md">Read the statement and the proof record.</a></p>
+<p>If the pump can cover the day’s total demand, checking two copies of the day gives the smallest tank that works. Lean proves this bound for every pumping plan and checks the conversion from kilowatt-hours to gallons. The table shows the repeating part of a plan that starts full and pumps as much as fits. <a href="https://github.com/Svyable/EnergyLib/blob/main/Bridges/SolarTank.md">Read the statement and the proof record.</a></p>
 <p>The page is a separate program. It works in exact fractions, rounds the tank up, and is tested against the examples proved in Lean.</p>
 </details>
 <footer><a href="https://svyable.github.io/AgriLib/">AgriLib · irrigation demand</a><a href="https://svyable.github.io/lightcone/libs/field/">Lightcone · Field</a>
