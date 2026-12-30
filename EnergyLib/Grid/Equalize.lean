@@ -84,17 +84,17 @@ theorem quadratic_adjust (d : ι → ℝ) (f : ι → ι → ℝ) {i j : ι} (hi
     rw [residual_adjust]
     by_cases ha : a = i
     · subst a
-      simp only [ite_eq_left rfl, ite_eq_right hij]
+      simp only [ite_true, ite_eq_right hij]
       ring
     · by_cases hb : a = j
       · subst a
-        simp only [ite_eq_right hij.symm, ite_eq_left rfl]
+        simp only [ite_eq_right hij.symm, ite_true]
         ring
       · simp only [ite_eq_right ha, ite_eq_right hb]
         ring
   unfold quadratic
   rw [← sum_sub_distrib]
-  simp only [term, sum_add_distrib, sum_ite_eq', mem_univ, if_true]
+  simp only [term, sum_add_distrib, sum_ite_eq', mem_univ, ite_true]
   ring
 
 /-- Every quadratic minimizer saturates all edges from lower to higher

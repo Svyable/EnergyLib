@@ -29,6 +29,13 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.Chronology.Schedule
 #print axioms EnergyLib.Grid.Chronology.schedule_iff
 #print axioms EnergyLib.Grid.Chronology.prefix_bound
+#print axioms EnergyLib.Grid.Contingencies.postD
+#print axioms EnergyLib.Grid.Contingencies.postC
+#print axioms EnergyLib.Grid.Contingencies.exposure
+#print axioms EnergyLib.Grid.Contingencies.incoming_post
+#print axioms EnergyLib.Grid.Contingencies.gap_post
+#print axioms EnergyLib.Grid.Contingencies.worst_cut_events
+#print axioms EnergyLib.Grid.Contingencies.adaptive_iff
 #print axioms EnergyLib.Grid.adjust
 #print axioms EnergyLib.Grid.adjust_box
 #print axioms EnergyLib.Grid.quadratic
@@ -51,3 +58,8 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.cut_identity
 #print axioms EnergyLib.Grid.gap_le_excess
 #print axioms EnergyLib.Grid.island_eq
+#print axioms EnergyLib.Grid.residual_mono
+#print axioms EnergyLib.Grid.residual_unique
+#print axioms EnergyLib.Grid.residual_shift
+#print axioms EnergyLib.Grid.balanced_shift
+#print axioms EnergyLib.Grid.forecast_bound
