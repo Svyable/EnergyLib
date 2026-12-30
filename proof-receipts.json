@@ -1655,5 +1655,79 @@
         "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
       }
     }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/PeriodicRefill.lean",
+    "blobSha": "473fc5103a2a63280918800024e555346ac22058",
+    "proofCommit": "79304b5fa1e0ebbf21decc07becc93fb056fbf05",
+    "workflowRun": 52856294574,
+    "leanJob": 163626297740,
+    "demoJob": 163626298157,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6474,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.DailyCycle.state_le_second_day",
+      "EnergyLib.Storage.second_day_cycle",
+      "EnergyLib.Storage.maximal_daily_cycle_iff",
+      "EnergyLib.Storage.midday_cycle_start"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Storage/PeriodicRefill.lean": "473fc5103a2a63280918800024e555346ac22058",
+        "EnergyLib/Storage/DailyRefill.lean": "e6af018069fd3ef9200fec945b21885afc842c73",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/SwitchingDays.lean",
+    "blobSha": "271e847de71e5c14a0030d0741e9833b72c5d74a",
+    "proofCommit": "79304b5fa1e0ebbf21decc07becc93fb056fbf05",
+    "workflowRun": 52856294574,
+    "leanJob": 163626297740,
+    "demoJob": 163626298157,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6474,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.dayTrace_prefix",
+      "EnergyLib.Storage.DayTest.boundary_mono",
+      "EnergyLib.Storage.DayTest.drawdown",
+      "EnergyLib.Storage.DayTest.fullest",
+      "EnergyLib.Storage.fullestRefill_feedback",
+      "EnergyLib.Storage.allOrders_iff",
+      "EnergyLib.Storage.allOrders_double",
+      "EnergyLib.Storage.dayTest_iff",
+      "EnergyLib.Storage.allOrders_capacity_iff",
+      "EnergyLib.Storage.switching_sharp"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Storage/SwitchingDays.lean": "271e847de71e5c14a0030d0741e9833b72c5d74a",
+        "EnergyLib/Storage/DailyRefill.lean": "e6af018069fd3ef9200fec945b21885afc842c73",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
   }
 ]
