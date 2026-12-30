@@ -60,6 +60,8 @@ For up to 12 region-hours and 64 assets, the desk checks every cut and groups in
 
 ## Recheck an exported schedule
 
+The [fresh kernel replay](https://github.com/Svyable/EnergyLib/actions/runs/52769622314/job/163330766854) covers [these pinned grid modules](https://github.com/Svyable/EnergyLib/tree/21959c97179a4280e18123fa1f72ca982c099bdb/EnergyLib/Grid). The run checks 63 named grid declarations and the exported example against the standard Lean axiom allowlist. It also changes the 3 kWh claim to 2 kWh and requires Lean to reject it.
+
 The offline desk takes whole kWh. Vertex numbers start at zero and run through regions first, then hours. Parallel arcs are summed per ordered pair for the Lean representation. The browser export includes only numeric data and fixed Lean syntax. Check the exported matrices and node order against the intended inputs. The [integer soundness theorem](../../EnergyLib/Grid/IntegerWitness.lean) lifts the finite witness to an optimality claim against every **real-valued** feasible flow on that matrix.
 
 Run these commands from the project root with the pinned toolchain.
@@ -71,10 +73,26 @@ lake build EnergyLib
 lake env lean -DwarningAsError=true tests/DirectedGridAudit.lean
 lake env lean -DwarningAsError=true tests/DispatchExample.lean
 lake env leanchecker --fresh EnergyLib.Grid
-node --test tests/dispatch.test.js tests/dispatch-stress.test.js
+node --test tests/dispatch.test.js tests/dispatch-stress.test.js tests/grid-balance.test.js
 ```
 
 For a custom example with up to 12 region-hours, select **Export Lean proof** and run `lake env lean -DwarningAsError=true DispatchExample.lean` on the downloaded file in the project root. A successful check is required for each instance. The 12-node limit controls file size and does not guarantee a runtime. Larger grids support JSON verification. The browser itself and its translation from input data to matrices are outside the Lean proof.
+
+## Why the reverse direction matters
+
+Checking only that a line toward a higher residual is saturated can miss a corrective action. For example, take two nodes with net needs 0 and −1 and a single arc from the first to the second. Sending 1/6 on that arc leaves residuals 1/6 and −7/6. The only line toward the higher residual has zero capacity and satisfies the forward test. Cancelling the transfer eliminates the shortage. The proof therefore also requires zero reverse flow at a strict residual difference.
+
+The [independent enumeration](../../tests/grid-balance.test.js) uses three nodes with all 64 directed unit-capacity patterns and all 27 net-need vectors with entries −1, 0 or 1. Each flow varies in steps of 1/6. The checks use integer arithmetic and never call the desk solver.
+
+| Check | Cases |
+| --- | ---: |
+| Grid and flow combinations | 7,077,888 |
+| Grid and threshold combinations with all eight cuts tested | 22,464 |
+| Ordered pairs of forecasts at identical ratings | 46,656 |
+| Grids with multiple balanced flows and one residual vector | 915 of 1,728 |
+| Grids admitting a strictly suboptimal flow under only the forward test | 1,092 of 1,728 |
+
+These counts describe the finite test design. The Lean results quantify over real transfers and arbitrary finite node sets.
 
 ## Model limits
 
