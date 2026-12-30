@@ -6,6 +6,14 @@ energy systems and energy economics. The goal is to connect ideal models, exact 
 and existing verification libraries, while clearly separating proved mathematics from empirical
 engineering claims.
 
+## Can the energy arrive in time?
+
+[Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)
+
+West has 8 kWh in the first hour and East needs 8 kWh in the second. With storage limits of 3 and 2 kWh, only 5 kWh can move forward in time. The desk returns a schedule that delivers 5 and a cut proving no schedule can deliver more. Change the limits or load another grid, then export the numerical certificate or a small instance for Lean.
+
+The native library treats arbitrary finite directed transport networks. It covers all shortage thresholds with one balanced flow, bounds the effect of forecast errors at each node, and gives an exact cut test for redispatch after up to *k* known events. This is a lossless planning model with independent line ratings and full knowledge of the horizon.
+
 ## Reserve procurement under correlated outages
 
 [Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)
@@ -47,7 +55,7 @@ client theorem pass verification.
 
 ## Native catalog verification
 
-The [full replay snapshot](docs/research/catalog-replay.md) checks 250 native theorem names and 100 foundation definitions. All 36 native modules are reachable from the public umbrella. The [live inventory](https://svyable.github.io/EnergyLib/catalog.json) is generated at build time. Each full-replay record binds the theorem to its source file, local imports and both dependency pins. Optional bridges have their own checks.
+The [full replay snapshot](docs/research/catalog-replay.md) checks 250 native theorem names and 100 foundation definitions. The [directed grid replay](https://github.com/Svyable/EnergyLib/actions/runs/52769622314/job/163330766854) adds 42 theorems across eight modules, bringing the combined inventory to 292 native theorems. The [live inventory](https://svyable.github.io/EnergyLib/catalog.json) is generated at build time. Each full-replay record binds the theorem to its source file, local imports and both dependency pins. Optional bridges have their own checks.
 
 ## Explore
 
