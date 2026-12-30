@@ -376,6 +376,798 @@
     "family": "Heat-pump storage",
     "statement": "Exact rational control: thermal discharge power, retained stock and electric power jointly determine whether full heat service can be met."
   },
+  "EnergyLib.Warnings.history_prefix": {
+    "family": "Advance warnings",
+    "statement": "Indistinguishable paths at a decision time agree at every earlier decision."
+  },
+  "EnergyLib.Warnings.dispatch_agrees": {
+    "family": "Advance warnings",
+    "statement": "Equal observation histories imply identical stock, accepted charge and drain for a feasible canonical dispatch."
+  },
+  "EnergyLib.Warnings.compact_safe": {
+    "family": "Advance warnings",
+    "statement": "Nonanticipative policies form a compact feasible set under finite regional constraints."
+  },
+  "EnergyLib.Warnings.optimal_interval": {
+    "family": "Advance warnings",
+    "statement": "Whenever feasible, total retirement fills a closed interval ending at an attained optimum."
+  },
+  "EnergyLib.Warnings.more_notice": {
+    "family": "Advance warnings",
+    "statement": "Earlier reliable line warnings preserve every feasible shorter-notice policy."
+  },
+  "EnergyLib.Warnings.value_nonneg": {
+    "family": "Advance warnings",
+    "statement": "Longer line forecasts have nonnegative retirement value when both optima exist."
+  },
+  "EnergyLib.Warnings.zero_iff": {
+    "family": "Advance warnings",
+    "statement": "Notice has zero value exactly when the shorter history suffices to attain the longer-notice optimum."
+  },
+  "EnergyLib.Warnings.fee_iff": {
+    "family": "Advance warnings",
+    "statement": "At a common nonnegative price per retired kW the break-even fee is the price times the capacity gain."
+  },
+  "EnergyLib.Warnings.policy_works": {
+    "family": "Advance warnings",
+    "statement": "Both example allocations satisfy every regional energy and transfer constraint."
+  },
+  "EnergyLib.Warnings.policy_safe": {
+    "family": "Advance warnings",
+    "statement": "Each example policy respects its own observation timing."
+  },
+  "EnergyLib.Warnings.town_energy": {
+    "family": "Advance warnings",
+    "statement": "An empty lossless store with zero reserve cannot cover a negative cumulative two-hour margin."
+  },
+  "EnergyLib.Warnings.preposition": {
+    "family": "Advance warnings",
+    "statement": "The town losing its feeder must import its entire two-hour shortfall before the outage."
+  },
+  "EnergyLib.Warnings.no_warning": {
+    "family": "Advance warnings",
+    "statement": "Without warning the two towns can retire exactly 2 kW in total."
+  },
+  "EnergyLib.Warnings.one_warning": {
+    "family": "Advance warnings",
+    "statement": "With one interval of warning the two towns can retire all 4 kW."
+  },
+  "EnergyLib.RingBlockBounds.JointLaw.expect_count": {
+    "family": "Correlated ring failures",
+    "statement": "The expected number of blocks in a state equals the sum of that state’s marginal probabilities."
+  },
+  "EnergyLib.RingBlockBounds.JointLaw.moments": {
+    "family": "Correlated ring failures",
+    "statement": "Common interruption and disconnection marginals imply the corresponding count moments."
+  },
+  "EnergyLib.RingBlockBounds.JointLaw.bounds": {
+    "family": "Correlated ring failures",
+    "statement": "Every finite joint law with common marginals satisfies both ring failure bounds for at least three blocks."
+  },
+  "EnergyLib.RingBlockBounds.sum_prefix": {
+    "family": "Correlated ring failures",
+    "statement": "Exactly x indices of a finite sequence of length m are below x when x ≤ m."
+  },
+  "EnergyLib.RingBlockBounds.zmod_prefix": {
+    "family": "Correlated ring failures",
+    "statement": "Exactly x positions around a cycle of length n have representatives below x when x ≤ n."
+  },
+  "EnergyLib.RingBlockBounds.base_count_S": {
+    "family": "Correlated ring failures",
+    "statement": "The initial ring configuration contains exactly the requested number of single interruptions."
+  },
+  "EnergyLib.RingBlockBounds.base_count_D": {
+    "family": "Correlated ring failures",
+    "statement": "The initial ring configuration contains exactly the requested number of disconnections."
+  },
+  "EnergyLib.RingBlockBounds.sum_rotate": {
+    "family": "Correlated ring failures",
+    "statement": "Rotating a cyclic index does not change the sum over all positions."
+  },
+  "EnergyLib.RingBlockBounds.lift_counts": {
+    "family": "Correlated ring failures",
+    "statement": "The random rotation preserves each outcome’s interruption and disconnection counts."
+  },
+  "EnergyLib.RingBlockBounds.lift_marginals": {
+    "family": "Correlated ring failures",
+    "statement": "Uniform rotation gives each block the desired pair of marginal probabilities."
+  },
+  "EnergyLib.RingBlockBounds.lift_failure": {
+    "family": "Correlated ring failures",
+    "statement": "Lifting a count law by rotation preserves failure probability."
+  },
+  "EnergyLib.RingBlockBounds.joint_lower_attained": {
+    "family": "Correlated ring failures",
+    "statement": "A finite joint distribution on actual block states attains the lower failure bound."
+  },
+  "EnergyLib.RingBlockBounds.joint_upper_attained": {
+    "family": "Correlated ring failures",
+    "statement": "A finite joint distribution on actual block states attains the upper failure bound."
+  },
+  "EnergyLib.RingBlockBounds.Regression.endpoints": {
+    "family": "Correlated ring failures",
+    "statement": "At three blocks with marginals 1/5 and 1/10, count laws attain failure probabilities 1/10 and 3/5."
+  },
+  "EnergyLib.RingBlockBounds.Regression.joint_endpoints": {
+    "family": "Correlated ring failures",
+    "statement": "Joint laws with identical per-block marginals attain both three-block endpoints."
+  },
+  "EnergyLib.RingBlockBounds.Regression.independent_inside": {
+    "family": "Correlated ring failures",
+    "statement": "The independent arithmetic benchmark 363/1000 lies strictly between the two endpoints."
+  },
+  "EnergyLib.RingBlockBounds.CountLaw.expect_const": {
+    "family": "Correlated ring failures",
+    "statement": "The expectation of a constant under a normalized count law equals the constant."
+  },
+  "EnergyLib.RingBlockBounds.CountLaw.expect_add": {
+    "family": "Correlated ring failures",
+    "statement": "The expectation of two summed payoffs equals the sum of their expectations."
+  },
+  "EnergyLib.RingBlockBounds.CountLaw.expect_scale": {
+    "family": "Correlated ring failures",
+    "statement": "Scaling a payoff scales its expectation by the same factor."
+  },
+  "EnergyLib.RingBlockBounds.CountLaw.expect_mono": {
+    "family": "Correlated ring failures",
+    "statement": "A pointwise upper bound on a payoff also bounds its expectation."
+  },
+  "EnergyLib.RingBlockBounds.CountLaw.bounds": {
+    "family": "Correlated ring failures",
+    "statement": "For at least three blocks, the interruption and disconnection moments give two sharp bounds on failure probability."
+  },
+  "EnergyLib.RingBlockBounds.vec3_zero": {
+    "family": "Correlated ring failures",
+    "statement": "The first entry of a three-outcome law returns its first supplied value."
+  },
+  "EnergyLib.RingBlockBounds.vec3_one": {
+    "family": "Correlated ring failures",
+    "statement": "The middle entry of a three-outcome law returns its second supplied value."
+  },
+  "EnergyLib.RingBlockBounds.vec3_two": {
+    "family": "Correlated ring failures",
+    "statement": "The last entry of a three-outcome law returns its third supplied value."
+  },
+  "EnergyLib.RingBlockBounds.lower_attained": {
+    "family": "Correlated ring failures",
+    "statement": "A count law on three outcomes attains the lower failure bound for any feasible pair of marginals."
+  },
+  "EnergyLib.RingBlockBounds.upper_attained": {
+    "family": "Correlated ring failures",
+    "statement": "A count law on three outcomes attains the upper failure bound for any feasible pair of marginals."
+  },
+  "EnergyLib.Reliability.FleetSecurity.exists_certificate": {
+    "family": "Fleet security",
+    "statement": "A subset of at most k units and a nonnegative cutoff certify a worst outage. The cutoff is zero or a unit exposure."
+  },
+  "EnergyLib.Reliability.FleetSecurity.loss_eq_threshold": {
+    "family": "Fleet security",
+    "statement": "The sum lost in a certified outage equals the scalar threshold cost."
+  },
+  "EnergyLib.Reliability.FleetSecurity.fractional_le_threshold": {
+    "family": "Fleet security",
+    "statement": "Any fractional disruption using at most k slots loses at most the threshold cost for every nonnegative cutoff."
+  },
+  "EnergyLib.Reliability.FleetSecurity.loss_le_threshold": {
+    "family": "Fleet security",
+    "statement": "Every subset of at most k units respects the same threshold bound."
+  },
+  "EnergyLib.Reliability.FleetSecurity.exact_relaxation": {
+    "family": "Fleet security",
+    "statement": "One integer outage dominates every fractional disruption and attains the minimum continuous threshold cost."
+  },
+  "EnergyLib.Reliability.FleetSecurity.secure_iff_threshold": {
+    "family": "Fleet security",
+    "statement": "One cutoff chosen among zero and the unit exposures suffices to prove security against all allowed outages."
+  },
+  "EnergyLib.Reliability.FleetSecurity.least_reserve": {
+    "family": "Fleet security",
+    "statement": "Evaluating the reserve requirement at a certified outage gives the least secure purchase."
+  },
+  "EnergyLib.Reliability.FleetSecurity.tied_fleet": {
+    "family": "Fleet security",
+    "statement": "For a 100 kW fleet with a tie for the second-largest unit, covering 90 kW against two outages requires 55 kW."
+  },
+  "EnergyLib.Dispatch.RampTree.accepts_intersect": {
+    "family": "Causal ramp scheduling",
+    "statement": "A setpoint belongs to the intersection band exactly when it satisfies both branches."
+  },
+  "EnergyLib.Dispatch.RampTree.leastNext_sound": {
+    "family": "Causal ramp scheduling",
+    "statement": "The least next viable setpoint respects both ramp limits and the downstream interval."
+  },
+  "EnergyLib.Dispatch.RampTree.accepts_preimage": {
+    "family": "Causal ramp scheduling",
+    "statement": "The backward ramp interval contains exactly the setpoints with some feasible next move."
+  },
+  "EnergyLib.Dispatch.RampTree.viable_iff": {
+    "family": "Causal ramp scheduling",
+    "statement": "A causal policy exists at a given output exactly when the backward band accepts it."
+  },
+  "EnergyLib.Dispatch.RampTree.exists_viable_iff": {
+    "family": "Causal ramp scheduling",
+    "statement": "With a free starting output, viability reduces to a valid band with correctly ordered endpoints."
+  },
+  "EnergyLib.Dispatch.RampTree.next_iff": {
+    "family": "Causal ramp scheduling",
+    "statement": "From a given output, the feasible next commands form an explicit interval."
+  },
+  "EnergyLib.Dispatch.RampTree.runs_iff": {
+    "family": "Causal ramp scheduling",
+    "statement": "The least-output policy succeeds whenever any causal schedule can succeed."
+  },
+  "EnergyLib.Dispatch.RampTree.advance_notice": {
+    "family": "Causal ramp scheduling",
+    "statement": "Revealing a branch before the ramp decision preserves every previously feasible starting output."
+  },
+  "EnergyLib.Dispatch.RampTree.target_iff": {
+    "family": "Causal ramp scheduling",
+    "statement": "A prescribed next output is viable exactly when the corresponding ramp is allowed."
+  },
+  "EnergyLib.Dispatch.RampTree.informed_feasible": {
+    "family": "Causal ramp scheduling",
+    "statement": "With advance notice, either extreme can be prepared from zero in the specified two-step model."
+  },
+  "EnergyLib.Dispatch.RampTree.uninformed_iff": {
+    "family": "Causal ramp scheduling",
+    "statement": "For nonnegative parameters, a common preparation for 0 and L exists exactly when L ≤ up + down."
+  },
+  "EnergyLib.Dispatch.RampTree.boundary_unique": {
+    "family": "Causal ramp scheduling",
+    "statement": "When the target spread equals the sum of ramp limits, the unique shared preparation equals the down limit."
+  },
+  "EnergyLib.Dispatch.RampTree.pathwise_gap": {
+    "family": "Causal ramp scheduling",
+    "statement": "A 10 kW spread with 4 kW changes in either direction allows each path separately but rules out a common preparation."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.mem_knots": {
+    "family": "Reserve procurement",
+    "statement": "Candidate decisions are exactly the endpoints and observed losses inside the procurement interval."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.knot_bounds": {
+    "family": "Reserve procurement",
+    "statement": "Every candidate belongs to the procurement interval when the cap is nonnegative."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.tail_drop_bounds": {
+    "family": "Reserve procurement",
+    "statement": "The drop in weighted excess lies between the two endpoint tail rates times the increase in reserve."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.normalized_drop": {
+    "family": "Reserve procurement",
+    "statement": "With nonnegative normalized weights, extra reserve reduces expected excess by at most the extra amount."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.gap_mass": {
+    "family": "Reserve procurement",
+    "statement": "Across a gap with no intermediate losses, the left strict tail and right inclusive tail agree."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.tests_of_knots": {
+    "family": "Reserve procurement",
+    "statement": "Winning every finite breakpoint comparison implies both one-sided price tests."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.optimal_iff": {
+    "family": "Reserve procurement",
+    "statement": "The strict and inclusive tail tests characterize every optimal purchase, including boundary decisions."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.optimal_iff_knots": {
+    "family": "Reserve procurement",
+    "statement": "Comparing a feasible purchase with finitely many breakpoints suffices for global optimality."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.exists_optimal_knot": {
+    "family": "Reserve procurement",
+    "statement": "A minimum occurs at an interval endpoint or an observed loss."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.higher_price_le": {
+    "family": "Reserve procurement",
+    "statement": "Every optimum at a higher price buys at most every optimum at a lower price."
+  },
+  "EnergyLib.Reliability.ReserveQuantile.tied_example": {
+    "family": "Reserve procurement",
+    "statement": "At price 2 and equally weighted losses 8, 2 and 2, a purchase of 2 minimizes cost at 10."
+  },
+  "EnergyLib.Reliability.OutageSaddle.prev_le": {
+    "family": "Dependent outages",
+    "statement": "The preceding grid endpoint with a zero floor never exceeds a nonnegative current endpoint."
+  },
+  "EnergyLib.Reliability.OutageSaddle.cdf": {
+    "family": "Dependent outages",
+    "statement": "Finite differences of a cumulative function recover that function at every nonnegative grid point when its value at zero is zero."
+  },
+  "EnergyLib.Reliability.OutageSaddle.cost_eq_quantile": {
+    "family": "Dependent outages",
+    "statement": "The finite outage objective specializes to the native weighted reserve cost on a full finite index set."
+  },
+  "EnergyLib.Reliability.OutageSaddle.grid_bounds": {
+    "family": "Dependent outages",
+    "statement": "A grid built from valid probabilities and one stays inside the unit interval."
+  },
+  "EnergyLib.Reliability.OutageSaddle.grid_masses": {
+    "family": "Dependent outages",
+    "statement": "Cumulative differences give both the total mass and the selected mass for each unit."
+  },
+  "EnergyLib.Reliability.OutageSaddle.nested_fits": {
+    "family": "Dependent outages",
+    "statement": "The nested finite outage law is normalized and realizes every supplied marginal."
+  },
+  "EnergyLib.Reliability.OutageSaddle.slice_bounds": {
+    "family": "Dependent outages",
+    "statement": "Truncating cumulative mass at a price selects a nonnegative portion of each atom."
+  },
+  "EnergyLib.Reliability.OutageSaddle.reserve_bounds": {
+    "family": "Dependent outages",
+    "statement": "For nonnegative capacities the threshold purchase lies between zero and total capacity."
+  },
+  "EnergyLib.Reliability.OutageSaddle.loss_sum": {
+    "family": "Dependent outages",
+    "statement": "Weighted fleet loss equals the sum of each unit’s rating times its weighted outage mass."
+  },
+  "EnergyLib.Reliability.OutageSaddle.hedge": {
+    "family": "Dependent outages",
+    "statement": "Covering units whose outage probability meets the price bounds total cost for every admissible dependence structure."
+  },
+  "EnergyLib.Reliability.OutageSaddle.adversary": {
+    "family": "Dependent outages",
+    "statement": "At any normalized price the nested outage law forces every reserve amount to cost at least the capped marginal sum."
+  },
+  "EnergyLib.Reliability.OutageSaddle.universal_saddle": {
+    "family": "Dependent outages",
+    "statement": "A single finite law and the threshold purchase attain both sides of the minimax problem at every normalized price."
+  },
+  "EnergyLib.Reliability.OutageSaddle.event_bound": {
+    "family": "Dependent outages",
+    "statement": "On a selected subpopulation, each unit contributes at most its rating times the smaller of its marginal and the selected mass."
+  },
+  "EnergyLib.Reliability.OutageSaddle.worst_at_every_reserve": {
+    "family": "Dependent outages",
+    "statement": "The nested law maximizes expected shortage simultaneously at every fixed reserve amount, including nonoptimal purchases."
+  },
+  "EnergyLib.Reliability.OutageSaddle.two_units": {
+    "family": "Dependent outages",
+    "statement": "At price 2/5, units of 10 and 30 kW with marginals 3/5 and 1/5 give a threshold purchase and value both equal to 10."
+  },
+  "EnergyLib.Reliability.SecureDispatch.supporting_line": {
+    "family": "Constrained reserve",
+    "statement": "At any purchase the strict shortage event gives an affine lower bound touching the total cost there."
+  },
+  "EnergyLib.Reliability.SecureDispatch.clip_best": {
+    "family": "Constrained reserve",
+    "statement": "Projecting a global minimizer into a closed interval preserves optimality within that interval when every point has a supporting line."
+  },
+  "EnergyLib.Reliability.SecureDispatch.admissible_iff": {
+    "family": "Constrained reserve",
+    "statement": "A certified outage and a causal ramp tree reduce the joint procurement constraints to an explicit guarded interval."
+  },
+  "EnergyLib.Reliability.SecureDispatch.exists_iff": {
+    "family": "Constrained reserve",
+    "statement": "A contract passes both requirements exactly when the ramp guard holds and the joint interval is nonempty."
+  },
+  "EnergyLib.Reliability.SecureDispatch.constrained_saddle": {
+    "family": "Constrained reserve",
+    "statement": "Clipping the threshold purchase into the admissible band is minimax against all finite joint outage laws with the specified marginals."
+  },
+  "EnergyLib.Expansion.valid": {
+    "family": "Network expansion",
+    "statement": "Nonnegative additions to storage power and energy preserve the station validity conditions."
+  },
+  "EnergyLib.Expansion.tests": {
+    "family": "Network expansion",
+    "statement": "A bounded design works precisely when flows respect line ratings and every station passes its local test."
+  },
+  "EnergyLib.Expansion.inventory": {
+    "family": "Network expansion",
+    "statement": "The stored energy at each time and station varies continuously with the design."
+  },
+  "EnergyLib.Expansion.compact": {
+    "family": "Network expansion",
+    "statement": "The set of working designs in the specified box is compact."
+  },
+  "EnergyLib.Expansion.bill": {
+    "family": "Network expansion",
+    "statement": "Total capital expense is a continuous function of the design."
+  },
+  "EnergyLib.Expansion.best": {
+    "family": "Network expansion",
+    "statement": "If some design works within budget, a design attaining the largest service level exists."
+  },
+  "EnergyLib.Expansion.cheapest": {
+    "family": "Network expansion",
+    "statement": "If a service target can be met, there is a least-cost design meeting it."
+  },
+  "EnergyLib.Expansion.efficient": {
+    "family": "Network expansion",
+    "statement": "One design maximizes service in budget and minimizes cost among designs providing at least that service."
+  },
+  "EnergyLib.Expansion.window_valid": {
+    "family": "Network expansion",
+    "statement": "The example window is valid with nonnegative power and energy additions."
+  },
+  "EnergyLib.Expansion.required": {
+    "family": "Network expansion",
+    "statement": "The three-period example needs line and battery power of at least 25/4 each and usable energy of at least 10."
+  },
+  "EnergyLib.Expansion.window_attained": {
+    "family": "Network expansion",
+    "statement": "The three lower bounds in the expansion example can be met simultaneously."
+  },
+  "EnergyLib.Expansion.minimum_bill": {
+    "family": "Network expansion",
+    "statement": "At the example prices, the least possible expansion bill is 1,250."
+  },
+  "EnergyLib.Expansion.one_hour_fails": {
+    "family": "Network expansion",
+    "statement": "Five units of energy fail the example even at the required line and battery power ratings."
+  },
+  "EnergyLib.NoisyWarning.robust": {
+    "family": "Imperfect warning signals",
+    "statement": "Meeting both outages after either possible report is equivalent to meeting the blind allocation condition."
+  },
+  "EnergyLib.NoisyWarning.weights": {
+    "family": "Imperfect warning signals",
+    "statement": "The penalty and error assumptions imply the two inequalities used to price shortage."
+  },
+  "EnergyLib.NoisyWarning.lower": {
+    "family": "Imperfect warning signals",
+    "statement": "Every allowed plan costs at least the stated imperfect-report frontier under its price and error conditions."
+  },
+  "EnergyLib.NoisyWarning.minimum": {
+    "family": "Imperfect warning signals",
+    "statement": "When transfer lies between zero and demand, the frontier is attainable under the specified price and error conditions."
+  },
+  "EnergyLib.NoisyWarning.fee": {
+    "family": "Imperfect warning signals",
+    "statement": "The largest competitive warning fee is the transfer amount times the positive part of local price less expected error cost."
+  },
+  "EnergyLib.NoisyWarning.line_best": {
+    "family": "Imperfect warning signals",
+    "statement": "For a fixed reporting offer, the selected transfer level attains the minimum quote on the allowed interval."
+  },
+  "EnergyLib.NoisyWarning.joint": {
+    "family": "Imperfect warning signals",
+    "statement": "A nonempty finite menu admits a jointly optimal report, transfer level, investment and routing plan under the stated conditions."
+  },
+  "EnergyLib.NoisyWarning.repetition_gain": {
+    "family": "Imperfect warning signals",
+    "statement": "The difference in delivered error between one and three transmissions factors into source and channel terms."
+  },
+  "EnergyLib.NoisyWarning.repeat_iff": {
+    "family": "Imperfect warning signals",
+    "statement": "A three-copy warning is competitive exactly below or at the derived per-transmission price threshold."
+  },
+  "EnergyLib.NoisyWarning.bad_forecast": {
+    "family": "Imperfect warning signals",
+    "statement": "In the example, increasing report error from 10% to 25% doubles the minimum cost from 400 to 800."
+  },
+  "EnergyLib.WarningCapital.continuous_action": {
+    "family": "Warning value and capital",
+    "statement": "The recorded routing and storage actions are continuous functions of the design."
+  },
+  "EnergyLib.WarningCapital.closed_box": {
+    "family": "Warning value and capital",
+    "statement": "The bounded designs meeting the service target and information constraints form a compact set."
+  },
+  "EnergyLib.WarningCapital.attained": {
+    "family": "Warning value and capital",
+    "statement": "Every attainable service target has a least-cost eligible design under the given information structure."
+  },
+  "EnergyLib.WarningCapital.reuse": {
+    "family": "Warning value and capital",
+    "statement": "Refining the information structure preserves eligibility of each previously feasible design."
+  },
+  "EnergyLib.WarningCapital.warning_value": {
+    "family": "Warning value and capital",
+    "statement": "A refinement saves a nonnegative amount of capital and that saving is the exact competitive fee ceiling."
+  },
+  "EnergyLib.WarningCapital.blind_iff": {
+    "family": "Warning value and capital",
+    "statement": "Without notice, the two individual floor constraints need one additional combined investment bound."
+  },
+  "EnergyLib.WarningCapital.told_iff": {
+    "family": "Warning value and capital",
+    "statement": "With notice, feasibility reduces to the two local investment floors."
+  },
+  "EnergyLib.WarningCapital.informed_min": {
+    "family": "Warning value and capital",
+    "statement": "At the ordered nonnegative prices, buying the two informed floors attains the minimum cost."
+  },
+  "EnergyLib.WarningCapital.blind_min": {
+    "family": "Warning value and capital",
+    "statement": "Without notice, the minimum cost increases by the cheaper unit price times the overlap."
+  },
+  "EnergyLib.WarningCapital.fee_iff": {
+    "family": "Warning value and capital",
+    "statement": "The informed design can pay a fee and match the blind benchmark exactly when the fee fits the overlap saving."
+  },
+  "EnergyLib.WarningCapital.curve": {
+    "family": "Warning value and capital",
+    "statement": "The overlap is the nonnegative part of the smallest of the two demands, transfer and remaining combined demand."
+  },
+  "EnergyLib.WarningCapital.peak": {
+    "family": "Warning value and capital",
+    "statement": "Over nonnegative transfer levels, the maximum overlap equals the smaller nonnegative demand."
+  },
+  "EnergyLib.WarningCapital.nonmonotone": {
+    "family": "Warning value and capital",
+    "statement": "With two demands of eight, the overlap rises from zero to eight and then falls to zero as transfer doubles."
+  },
+  "EnergyLib.MicrogridLedger.one_interval_balance": {
+    "family": "Microgrid energy balance",
+    "statement": "Over one balanced interval, outside energy equals the change in stored energy plus storage losses."
+  },
+  "EnergyLib.MicrogridLedger.intervalLoss_nonneg": {
+    "family": "Microgrid energy balance",
+    "statement": "Under the stated stock, conversion and retention bounds, interval losses are nonnegative."
+  },
+  "EnergyLib.MicrogridLedger.prefix_balance": {
+    "family": "Microgrid energy balance",
+    "statement": "Summing the interval balances gives a cumulative ledger with only the initial and final stocks remaining."
+  },
+  "EnergyLib.MicrogridLedger.cyclic_balance": {
+    "family": "Microgrid energy balance",
+    "statement": "For a cyclic trajectory, net outside energy equals the sum of all interval losses."
+  },
+  "EnergyLib.MicrogridLedger.cyclic_zero_iff_each_loss_zero": {
+    "family": "Microgrid energy balance",
+    "statement": "Under the loss sign conditions, a cyclic ledger has zero outside balance exactly when every interval loss vanishes."
+  },
+  "EnergyLib.MicrogridLedger.demo_trace": {
+    "family": "Microgrid energy balance",
+    "statement": "The two-interval example satisfies the dispatch and storage equations and returns to its initial state."
+  },
+  "EnergyLib.MicrogridLedger.demo_cyclic_two_kwh": {
+    "family": "Microgrid energy balance",
+    "statement": "The cyclic example uses two kWh of net outside energy and loses exactly two kWh."
+  },
+  "EnergyLib.MicrogridLedger.idle_retention_control": {
+    "family": "Microgrid energy balance",
+    "statement": "An idle store holding four units and retaining three quarters loses one unit despite zero transfers."
+  },
+  "EnergyLib.Storage.prefix_le_runningHigh": {
+    "family": "Storage with curtailment",
+    "statement": "Every earlier cumulative increment is bounded by the running maximum with a nonnegative offset."
+  },
+  "EnergyLib.Storage.runningHigh_attained": {
+    "family": "Storage with curtailment",
+    "statement": "The running maximum is either the initial offset or an attained cumulative increment."
+  },
+  "EnergyLib.Storage.greedySpill_bounds": {
+    "family": "Storage with curtailment",
+    "statement": "Greedy curtailment stays between zero and the positive part of the current increment."
+  },
+  "EnergyLib.Storage.spillState_succ": {
+    "family": "Storage with curtailment",
+    "statement": "The next storage level equals current stock plus the increment less greedy curtailment."
+  },
+  "EnergyLib.Storage.spillState_clip": {
+    "family": "Storage with curtailment",
+    "statement": "The greedy update clips the uncurtailed next stock at capacity."
+  },
+  "EnergyLib.Storage.spill_balance": {
+    "family": "Storage with curtailment",
+    "statement": "Each feasible stock level equals initial energy plus cumulative increments less cumulative curtailment."
+  },
+  "EnergyLib.Storage.spill_interval_le": {
+    "family": "Storage with curtailment",
+    "statement": "Over any forward interval, the change in stored energy cannot exceed its cumulative net increment."
+  },
+  "EnergyLib.Storage.spill_fixed_initial_iff": {
+    "family": "Storage with curtailment",
+    "statement": "With fixed starting energy, the initial ceiling, prefix floors and all forward drawdown bounds characterize feasibility."
+  },
+  "EnergyLib.Storage.spill_free_initial_iff": {
+    "family": "Storage with curtailment",
+    "statement": "With a free start, capacity must cover the reserve and every forward drawdown, and these conditions suffice."
+  },
+  "EnergyLib.Storage.spillState_maximal_fixed": {
+    "family": "Storage with curtailment",
+    "statement": "At a given initial energy, greedy curtailment leaves at least as much stored energy as every feasible alternative."
+  },
+  "EnergyLib.Storage.spillState_maximal": {
+    "family": "Storage with curtailment",
+    "statement": "Starting full and curtailing greedily dominates every feasible trajectory at every boundary."
+  },
+  "EnergyLib.Storage.maxDrawdown_le_iff": {
+    "family": "Storage with curtailment",
+    "statement": "A number bounds the maximum drawdown exactly when it bounds every earlier-to-later cumulative drop."
+  },
+  "EnergyLib.Storage.maxDrawdown_attained": {
+    "family": "Storage with curtailment",
+    "statement": "Some ordered pair of time boundaries attains the maximum drawdown."
+  },
+  "EnergyLib.Storage.spill_capacity_iff": {
+    "family": "Storage with curtailment",
+    "statement": "With free curtailment and a free start, the required capacity equals reserve plus maximum drawdown."
+  },
+  "EnergyLib.Storage.spill_minimum_capacity_attained": {
+    "family": "Storage with curtailment",
+    "statement": "The exact minimum capacity with curtailment supports a feasible schedule."
+  },
+  "EnergyLib.Storage.positive_schedule_zero_spare": {
+    "family": "Storage with curtailment",
+    "statement": "A schedule gaining one unit each period can be run at reserve capacity by curtailing surplus."
+  },
+  "EnergyLib.Storage.positive_schedule_no_spill_capacity": {
+    "family": "Storage with curtailment",
+    "statement": "Without curtailment, the same positive schedule needs one additional unit of capacity per period."
+  },
+  "EnergyLib.Storage.spill_example_drawdown": {
+    "family": "Storage with curtailment",
+    "statement": "The three-period example has a maximum cumulative drawdown of two."
+  },
+  "EnergyLib.Storage.spill_example_capacity": {
+    "family": "Storage with curtailment",
+    "statement": "With curtailment, capacity two is necessary and sufficient in the example."
+  },
+  "EnergyLib.Storage.spill_example_no_spill_capacity": {
+    "family": "Storage with curtailment",
+    "statement": "Without curtailment, the same example requires capacity four."
+  },
+  "EnergyLib.Grid.residual_eq_netInjection": {
+    "family": "Directed grid",
+    "statement": "The residual at a numbered node is net need plus the native transmission model’s net export."
+  },
+  "EnergyLib.Grid.incoming_eq_cutCapacity": {
+    "family": "Directed grid",
+    "statement": "Import capacity equals the existing cut-capacity function with the edge orientation reversed."
+  },
+  "EnergyLib.Grid.cut_identity": {
+    "family": "Directed grid",
+    "statement": "A region’s residual above a threshold equals its cut gap plus exports and unused import capacity."
+  },
+  "EnergyLib.Grid.gap_le_excess": {
+    "family": "Directed grid",
+    "statement": "Every regional cut gives a lower bound on total positive residual above a threshold."
+  },
+  "EnergyLib.Grid.island_eq": {
+    "family": "Directed grid",
+    "statement": "The vertices strictly above a threshold give an attaining cut for a balanced flow."
+  },
+  "EnergyLib.Grid.excess_nonneg": {
+    "family": "Directed grid",
+    "statement": "Total unmet energy above a common allowance is nonnegative."
+  },
+  "EnergyLib.Grid.excess_zero_iff": {
+    "family": "Directed grid",
+    "statement": "Unmet energy vanishes exactly when every residual lies within the allowance."
+  },
+  "EnergyLib.Grid.island_nested": {
+    "family": "Directed grid",
+    "statement": "Raising the residual threshold can only shrink the associated set of vertices."
+  },
+  "EnergyLib.Grid.all_thresholds": {
+    "family": "Directed grid",
+    "statement": "One balanced flow minimizes shortage at every common allowance, with matching nested cuts."
+  },
+  "EnergyLib.Grid.certify": {
+    "family": "Directed grid",
+    "statement": "A feasible flow and a cut with equal values prove optimality of both."
+  },
+  "EnergyLib.Grid.budget_iff": {
+    "family": "Directed grid",
+    "statement": "A total shortage budget is achievable exactly when every cut gap fits that budget."
+  },
+  "EnergyLib.Grid.route_iff": {
+    "family": "Directed grid",
+    "statement": "Net needs can be met exactly when no region needs more than it can import."
+  },
+  "EnergyLib.Grid.obstruction_iff": {
+    "family": "Directed grid",
+    "statement": "Failure to meet demand is equivalent to a region whose net need exceeds its import limit."
+  },
+  "EnergyLib.Grid.worst_k": {
+    "family": "Directed grid",
+    "statement": "Against any competing flow, a balanced flow has no larger sum of its k largest positive shortages."
+  },
+  "EnergyLib.Grid.simultaneous_worst_k": {
+    "family": "Directed grid",
+    "statement": "One flow minimizes all worst-k positive shortage totals at once."
+  },
+  "EnergyLib.Grid.adjust_box": {
+    "family": "Balancing",
+    "statement": "Changing one arc within its rating preserves all flow bounds."
+  },
+  "EnergyLib.Grid.continuous_quadratic": {
+    "family": "Balancing",
+    "statement": "The sum of squared residuals depends continuously on the transfer matrix."
+  },
+  "EnergyLib.Grid.exists_quadratic_min": {
+    "family": "Balancing",
+    "statement": "On a finite grid with nonnegative ratings some flow minimizes squared residuals."
+  },
+  "EnergyLib.Grid.residual_adjust": {
+    "family": "Balancing",
+    "statement": "Changing a transfer changes the two endpoint residuals by opposite amounts."
+  },
+  "EnergyLib.Grid.quadratic_adjust": {
+    "family": "Balancing",
+    "statement": "The exact objective change on a non-loop arc is quadratic in the signed adjustment."
+  },
+  "EnergyLib.Grid.balanced_of_quadratic_min": {
+    "family": "Balancing",
+    "statement": "At a quadratic optimum every transfer toward a higher residual is saturated and reverse flow is zero."
+  },
+  "EnergyLib.Grid.exists_balanced": {
+    "family": "Balancing",
+    "statement": "Every finite grid with nonnegative capacities admits a balanced flow."
+  },
+  "EnergyLib.Grid.Chronology.capacity_nonneg": {
+    "family": "Hourly dispatch",
+    "statement": "Nonnegative line and storage limits induce nonnegative capacities on the region-hour graph."
+  },
+  "EnergyLib.Grid.Chronology.forbidden_zero": {
+    "family": "Hourly dispatch",
+    "statement": "All feasible flows vanish outside same-hour lines and forward, one-hour storage links."
+  },
+  "EnergyLib.Grid.Chronology.split_arc": {
+    "family": "Hourly dispatch",
+    "statement": "Each admissible transfer splits into a same-hour component and a same-region carry."
+  },
+  "EnergyLib.Grid.Chronology.carry_agrees": {
+    "family": "Hourly dispatch",
+    "statement": "The stock sent from one hour is precisely what arrives in the next."
+  },
+  "EnergyLib.Grid.Chronology.carry_rating": {
+    "family": "Hourly dispatch",
+    "statement": "Energy carried to the next hour lies between zero and the rated storage capacity."
+  },
+  "EnergyLib.Grid.Chronology.sum_outgoing": {
+    "family": "Hourly dispatch",
+    "statement": "Total outgoing energy splits into current-hour transfers and stock carried forward."
+  },
+  "EnergyLib.Grid.Chronology.sum_incoming": {
+    "family": "Hourly dispatch",
+    "statement": "Total incoming energy splits into current-hour transfers and stock brought forward."
+  },
+  "EnergyLib.Grid.Chronology.residual_eq": {
+    "family": "Hourly dispatch",
+    "statement": "The abstract residual equals hourly net need plus net export and the change in stock."
+  },
+  "EnergyLib.Grid.Chronology.schedule_iff": {
+    "family": "Hourly dispatch",
+    "statement": "A lossless hourly schedule exists exactly when every set of region-hours passes its import test."
+  },
+  "EnergyLib.Grid.Chronology.prefix_bound": {
+    "family": "Hourly dispatch",
+    "statement": "No schedule can use future production to pay for a net deficit over an initial block of hours."
+  },
+  "EnergyLib.Grid.Contingencies.incoming_post": {
+    "family": "Contingencies",
+    "statement": "After additive events the import limit falls by the sum of their individual import losses."
+  },
+  "EnergyLib.Grid.Contingencies.gap_post": {
+    "family": "Contingencies",
+    "statement": "A regional cut gap changes by the sum of exposures to the realized events."
+  },
+  "EnergyLib.Grid.Contingencies.worst_cut_events": {
+    "family": "Contingencies",
+    "statement": "Each cut has an attaining set of at most k events and a matching scalar upper bound."
+  },
+  "EnergyLib.Grid.Contingencies.adaptive_iff": {
+    "family": "Contingencies",
+    "statement": "A feasible response to every set of up to k known events exists exactly when each cut passes its exposure test."
+  },
+  "EnergyLib.Grid.residual_mono": {
+    "family": "Forecast stability",
+    "statement": "Increasing net demand cannot decrease a balanced residual at any node when capacities stay fixed."
+  },
+  "EnergyLib.Grid.residual_unique": {
+    "family": "Forecast stability",
+    "statement": "All balanced flows on the same grid produce identical signed residuals."
+  },
+  "EnergyLib.Grid.residual_shift": {
+    "family": "Forecast stability",
+    "statement": "A uniform change in net demand shifts every residual by the same amount."
+  },
+  "EnergyLib.Grid.balanced_shift": {
+    "family": "Forecast stability",
+    "statement": "A balanced flow stays balanced after a uniform shift in net demand."
+  },
+  "EnergyLib.Grid.forecast_bound": {
+    "family": "Forecast stability",
+    "statement": "At fixed ratings, rebalancing transmits at most the largest absolute forecast error to any residual."
+  },
+  "EnergyLib.Grid.IntegerWitness.sound": {
+    "family": "Dispatch certificates",
+    "statement": "An integer flow and a matching integer cut certify the optimum against every real-valued flow."
+  },
   "EnergyLib.Storage.Supplies.interval_le": {
     "family": "Repeating-day storage",
     "statement": "Over any run of periods, the stored level rises by at most the refill capability minus the demand."

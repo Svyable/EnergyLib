@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch Desk · EnergyLib</title>
+<meta name="description" content="Find the minimum unmet energy in a lossless grid. Inspect the matching regional cut and export a checkable certificate.">
+<link rel="stylesheet" href="desk.css">
+<script defer src="solve.js"></script>
+<script defer src="stress.js"></script>
+<script defer src="export.js"></script>
+<script defer src="desk.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="../"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><rect width="28" height="28" fill="currentColor" rx="7"/><path d="M5 15h6l3-8 2 14 3-8h4" stroke="#ecfda5" stroke-width="2" fill="none" stroke-linejoin="round"/></svg> EnergyLib</a>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/docs/research/directed-grid.md">Read the proof ↗</a>
+</div></header>
+<main class="wrap">
+<p class="kicker">Grid reliability &nbsp; / &nbsp; Energy in kWh</p>
+<h1>Dispatch Desk</h1>
+<p class="lead">When supply matches demand across the whole day, can energy still arrive in the wrong place or at the wrong time?</p>
+<div class="choices" role="group" aria-label="Load a worked example">
+<button type="button" data-example="0" aria-pressed="true">01 · Storage</button>
+<button type="button" data-example="1" aria-pressed="false">02 · Transmission</button>
+<button type="button" data-example="2" aria-pressed="false">03 · Timing</button>
+<button type="button" data-example="3" aria-pressed="false">04 · Redundancy</button>
+</div>
+<section class="tune" aria-label="Experiment">
+<div><h2 id="title">Loading example…</h2><p id="story"></p></div>
+<div id="knobs"></div>
+</section>
+<div id="issue" role="alert" hidden></div>
+<noscript>Enable JavaScript to compute the flow and verify the certificate in your browser.</noscript>
+<div id="results" hidden>
+<div class="workspace">
+<section class="sheet"><div class="row"><h2>Energy routes</h2><span id="total"></span></div>
+<p>Each block is one region in one hour. Routes show energy moved / capacity in kWh.</p>
+<div id="map"></div>
+<div class="legend"><span><i class="orange"></i>In the cut</span><span><i class="green"></i>Outside</span><span><b>↘</b> Import into cut</span></div>
+</section>
+<section class="receipt">
+<div class="checked">✓ &nbsp; Certificate checked</div>
+<div aria-live="polite" aria-atomic="true">
+<h2>Minimum unmet energy</h2>
+<strong id="minimum"></strong> <span class="unit">kWh</span>
+</div>
+<div class="bill"><span>Net need inside cut</span><b id="need"></b></div>
+<div class="bill"><span>Import capacity</span><b id="imports"></b></div>
+<div class="bill sum"><span>Unavoidable gap</span><b id="gap"></b></div>
+<p id="explain"></p>
+<button type="button" id="download">Export certificate · JSON ↓</button>
+<button type="button" id="lean">Export Lean proof ↓</button>
+<p id="lean-note">Run the file in EnergyLib to check the claim in Lean. Available for up to 12 region-hours.</p>
+</section>
+</div>
+<section class="proof"><h2>Why this proves the minimum</h2>
+<p>A cut groups region-hours together. Internal transfers cancel. Even if every incoming route runs at capacity, the group must go short by at least its net need minus possible imports. The computed flow leaves exactly that much unmet across the entire grid. The lower and upper bounds agree.</p>
+<details><summary>Inspect every route and residual</summary>
+<p>Residual equals net need plus exports minus imports. Positive means unmet energy. Negative means unused supply. Storage carries energy to the next hour.</p>
+<div id="nodes"></div><div id="routes"></div>
+</details>
+<details id="stress">
+<summary>Stress test simultaneous outages</summary>
+<p>Each failure disables a directed line or a regional store for every hour. The operator knows which assets failed before choosing a new schedule. Each cut loses its largest incoming capacities, grouped by asset. The worst cut determines the result.</p>
+<div class="buttons">
+<label for="budget">Maximum failed assets</label>
+<input type="number" id="budget" value="1" step="1" min="0" max="64" required>
+<button type="button" id="check-outages">Find worst case</button>
+</div>
+<p role="status" id="outcome"></p>
+<button type="button" id="save-outage" hidden>Export affected grid and schedule · JSON ↓</button>
+<p>Available for up to 12 region-hours and 64 assets. The export checks one affected grid. The comparison across failures is a separate browser calculation.</p>
+</details>
+</section>
+</div>
+<details id="editor">
+<summary>Edit or import a grid</summary>
+<p>Enter whole kWh. Each row of <code>needs</code> covers one hour in region order. Positive entries are demand and negative entries are supply. <code>storage</code> gives each region’s capacity between consecutive hours. Directed lines use zero-based region indices and one limit per hour.</p>
+<label for="json">Grid JSON</label>
+<textarea id="json" rows="12" spellcheck="false" autocomplete="off"></textarea>
+<div class="buttons"><button type="button" id="apply">Solve grid</button><button type="button" id="restore">Restore last result</button></div>
+<label for="upload">Load a grid or certificate to edit before solving</label>
+<input id="upload" type="file" accept=".json,application/json">
+<p id="error" role="alert"></p>
+</details>
+<p class="limits"><b>Model scope.</b> The full horizon is known. Storage starts empty and carries energy forward without loss. Transfers obey independent directed limits. Supply may go unused. This idealized transport model omits AC power flow, ramping and uncertainty. It does not provide an operational schedule. The browser checks each numerical certificate separately from the Lean proofs.</p>
+</main>
+<footer><div class="wrap bar"><span>EnergyLib · Offline calculator</span><a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></div></footer>
+</body>
+</html>

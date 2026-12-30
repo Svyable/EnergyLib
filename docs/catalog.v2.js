@@ -28,7 +28,7 @@ try{
   }
  }
  const ev=$('proofEvidence');ev.replaceChildren(el('strong','Evidence policy'));
- ev.append(el('p','Catalog generated from source at '+data.sourceCommit.slice(0,12)+'. A theorem is marked verified only if its exact source-file Git blob matches a pinned receipt. New or edited declarations are discovered, not silently inheritors of older verification.'));
+ ev.append(el('p','Catalog generated from source at '+data.sourceCommit.slice(0,12)+'. The full replay binds each theorem to its source file, local imports, Lean version and dependency pins. A changed input requires fresh evidence for affected results. The checks establish the stated mathematics under its assumptions.'));
  const list=el('ul');
  const batches=new Map(data.theorems.filter(t=>t.evidence).map(t=>[t.evidence.proofCommit,t.evidence]));
  for(const [commit,e] of batches){const li=el('li');li.append(link('Proof source '+commit.slice(0,12),repo+'/tree/'+commit),document.createTextNode(' · '),link('Lean build, axiom audit and fresh replay',replayRepo(e)+'/actions/runs/'+e.workflowRun+'/job/'+e.leanJob));if(e.demoJob)li.append(document.createTextNode(' · '),link('Exact demo tests',repo+'/actions/runs/'+e.workflowRun+'/job/'+e.demoJob));list.append(li);}

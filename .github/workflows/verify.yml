@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'EnergyLib.lean'
+      - 'tests/DispatchExample.lean'
+      - 'tests/DirectedGridAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -13,6 +15,8 @@ on:
   pull_request:
     paths:
       - 'EnergyLib.lean'
+      - 'tests/DispatchExample.lean'
+      - 'tests/DirectedGridAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -48,6 +52,35 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
+      - name: Audit grid declarations and recheck the exported dispatch witness
+        run: |
+          set -euo pipefail
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
+          for audit in $(cat verify-list); do
+            git hash-object "$audit"
+            lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
+          done
+          python3 - <<'PY'
+          import re
+          allowed={'Classical.choice','Quot.sound','propext'}
+          for f in open('verify-list').read().split():
+              names=[line.split()[2] for line in open(f) if line.startswith('#print axioms ')]
+              assert names and len(names)==len(set(names))
+              log=open(f+'.log').read()
+              for n in names:
+                  m=re.search(r"'"+re.escape(n)+r"' depends on axioms:\s*\[([^\]]*)\]",log)
+                  if m:
+                      assert {a.strip() for a in m[1].split(',') if a.strip()}<=allowed,n
+                  else:
+                      assert "'"+n+"' does not depend on any axioms" in log,n
+              print(f,'PASS',len(names),'standard only')
+          PY
+      - name: Reject a false two kWh witness
+        run: |
+          set -euo pipefail
+          sed 's/flow cut 3 :=/flow cut 2 :=/' tests/DispatchExample.lean > Invalid.lean
+          if lake env lean Invalid.lean > invalid.log 2>&1; then exit 1; fi
+          grep -E 'decide|false' invalid.log
       - name: Seed catalog integrity and named definition axioms
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/seed-first-100' }}
         run: |
