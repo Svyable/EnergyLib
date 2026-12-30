@@ -29,6 +29,22 @@ The held Lightcone experiment [irrigation-pump-bridge](https://github.com/Svyabl
 * `forced_inflow_control`. If draws could be negative (rain that cannot be refused) the formula fails. AgriLib clips net demand at zero, so the field model always meets the condition.
 * `empty_start_control`. A tank of the right size that starts empty can still fail. The theorem lets the starting level be chosen.
 
+## Repeating schedules and arbitrary switches
+
+[PeriodicRefill](../EnergyLib/Storage/PeriodicRefill.lean) proves that requiring the plan to repeat immediately costs no extra capacity. The displayed second day of the full-start rule gives the largest level at each boundary among daily cycles. In the three-period example a cycle must start at 1 m³, even though a transient plan can start at 2 m³.
+
+[SwitchingDays](../EnergyLib/Storage/SwitchingDays.lean) handles a menu of equal-length demand and refill profiles. Any profile may follow any other, including itself. For a finite nonempty menu, check that each day's refill limit covers its total demand. If one fails, repeating it exhausts every finite store. Otherwise compute three maxima across the menu, with empty intervals allowed.
+
+| Quantity | Deficit to maximize |
+| --- | --- |
+| W | Any consecutive periods within one day |
+| S | A suffix ending at midnight |
+| P | A prefix starting at midnight |
+
+The exact capacity is **R + max(W, S + P)**. A deficit crossing midnight can only decrease when whole intervening days are included. Conversely the worst suffix and worst prefix can occur back to back. The operator can start full and pump the smaller of the current limit and the space available after the current draw. Even complete foreknowledge cannot lower this capacity.
+
+For a draw of 1 m³ in each of two periods, compare limits (2, 0) and (0, 2) m³. Either day repeated alone needs 1 m³ above reserve. Following the first with the second forces two dry periods and needs 2 m³. This attains the general factor of two in `allOrders_double`. Tank Desk itself still calculates one repeating day.
+
 ## Limits
 
 Constant lift and efficiency, known sun and demand, full use of panel power, draws that are not negative. No evaporation or leakage unless entered as a loss, no cloudy spells, no well yield, pump curve, or start-up threshold. Within a period, rates are taken as steady. A planning aid, not an engineering certification.
@@ -43,12 +59,13 @@ lake exe cache get
 lake build EnergyLib
 lake env bash Bridges/check-tank.sh /absolute/path/to/AgriLib
 node tests/tank.test.js
+node --test tests/tank-switching.test.js
 npm install --no-save --package-lock=false --ignore-scripts playwright@1.56.1
 npx playwright install chromium
 node tests/tank-browser.cjs
 ```
 
-AgriLib is pinned at 6305233bfad36840de9a55c5a881d64c0d73f51b. The script compiles with warnings as errors, checks every named declaration against propext, Classical.choice and Quot.sound, and runs `leanchecker --fresh SolarTank`.
+AgriLib is pinned at 6305233bfad36840de9a55c5a881d64c0d73f51b. The script compiles with warnings as errors, checks every named declaration against propext, Classical.choice and Quot.sound, and runs `leanchecker --fresh TankAudit` on a combined module importing the bridge and both extensions.
 
 ## Receipt
 
