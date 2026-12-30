@@ -59,7 +59,10 @@ theorem cdf (f : ℝ → ℝ) (hf : f 0 = 0) (s : Finset ℝ)
       rw [ite_eq_left le_rfl]
       rcases s.eq_empty_or_nonempty with he | hn
       · subst s
-        simp [stepMass, prev, hf]
+        have hz : (insert a (∅ : Finset ℝ)).filter (fun y => y < a) = ∅ := by
+          rw [filter_insert, ite_eq_right (lt_irrefl a), filter_empty]
+        simp only [stepMass, prev, hz]
+        simp [hf]
       · let m := s.max' hn
         have hm : m ∈ s := max'_mem _ _
         have hprev : prev (insert a s) a = m := by

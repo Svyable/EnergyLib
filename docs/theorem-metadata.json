@@ -375,5 +375,61 @@
   "EnergyLib.Storage.HeatPump.thermal_power_boundary": {
     "family": "Heat-pump storage",
     "statement": "Exact rational control: thermal discharge power, retained stock and electric power jointly determine whether full heat service can be met."
+  },
+  "EnergyLib.Warnings.history_prefix": {
+    "family": "Advance warnings",
+    "statement": "Indistinguishable paths at a decision time agree at every earlier decision."
+  },
+  "EnergyLib.Warnings.dispatch_agrees": {
+    "family": "Advance warnings",
+    "statement": "Equal observation histories imply identical stock, accepted charge and drain for a feasible canonical dispatch."
+  },
+  "EnergyLib.Warnings.compact_safe": {
+    "family": "Advance warnings",
+    "statement": "Nonanticipative policies form a compact feasible set under finite regional constraints."
+  },
+  "EnergyLib.Warnings.optimal_interval": {
+    "family": "Advance warnings",
+    "statement": "Whenever feasible, total retirement fills a closed interval ending at an attained optimum."
+  },
+  "EnergyLib.Warnings.more_notice": {
+    "family": "Advance warnings",
+    "statement": "Earlier reliable line warnings preserve every feasible shorter-notice policy."
+  },
+  "EnergyLib.Warnings.value_nonneg": {
+    "family": "Advance warnings",
+    "statement": "Longer line forecasts have nonnegative retirement value when both optima exist."
+  },
+  "EnergyLib.Warnings.zero_iff": {
+    "family": "Advance warnings",
+    "statement": "Notice has zero value exactly when the shorter history suffices to attain the longer-notice optimum."
+  },
+  "EnergyLib.Warnings.fee_iff": {
+    "family": "Advance warnings",
+    "statement": "At a common nonnegative price per retired kW the break-even fee is the price times the capacity gain."
+  },
+  "EnergyLib.Warnings.policy_works": {
+    "family": "Advance warnings",
+    "statement": "Both example allocations satisfy every regional energy and transfer constraint."
+  },
+  "EnergyLib.Warnings.policy_safe": {
+    "family": "Advance warnings",
+    "statement": "Each example policy respects its own observation timing."
+  },
+  "EnergyLib.Warnings.town_energy": {
+    "family": "Advance warnings",
+    "statement": "An empty lossless store with zero reserve cannot cover a negative cumulative two-hour margin."
+  },
+  "EnergyLib.Warnings.preposition": {
+    "family": "Advance warnings",
+    "statement": "The town losing its feeder must import its entire two-hour shortfall before the outage."
+  },
+  "EnergyLib.Warnings.no_warning": {
+    "family": "Advance warnings",
+    "statement": "Without warning the two towns can retire exactly 2 kW in total."
+  },
+  "EnergyLib.Warnings.one_warning": {
+    "family": "Advance warnings",
+    "statement": "With one interval of warning the two towns can retire all 4 kW."
   }
 }

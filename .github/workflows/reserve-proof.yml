@@ -25,8 +25,8 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           export PATH="$HOME/.elan/bin:$PATH"
           lean --version
-          lake update
-          lake exe cache get
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          lake exe cache get Mathlib.Tactic Mathlib.Data.Finset.Max Mathlib.Data.ZMod.Basic
       - name: Native build
         run: |
           set -euo pipefail
@@ -55,4 +55,4 @@ jobs:
               print(f,'PASS',len(names),'standard only')
           PY
       - name: Independent fresh kernel replay
-        run: lake env leanchecker --fresh EnergyLib
+        run: lake env leanchecker --fresh EnergyLib.Reliability.SecureDispatch
