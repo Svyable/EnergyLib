@@ -1,5 +1,4 @@
 -- SPDX-License-Identifier: 0BSD
-module
 
 import EnergyLib.Grid.IntegerWitness
 
