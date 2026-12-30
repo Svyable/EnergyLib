@@ -6,6 +6,12 @@ energy systems and energy economics. The goal is to connect ideal models, exact 
 and existing verification libraries, while clearly separating proved mathematics from empirical
 engineering claims.
 
+## Reserve procurement under correlated outages
+
+[Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)
+
+For a one-hour model, fix the outage probabilities of individual units and allow any finite joint law. One distribution maximizes residual shortage for every reserve amount. With a normalized reserve price between zero and one, cover units whose outage probability meets or exceeds that price. Apply the separate N−k and causal ramp tests by projecting into their joint feasible interval. An empty interval certifies infeasibility. In the four-unit example, the hard tests move the optimum from 35 to 55 kW and raise the worst cost from 19.50 to 21.50 penalty units.
+
 ## First contribution: ideal finite-period storage sizing
 
 For prescribed signed energy increments `net(k)`, let `P(k)` be their cumulative sum before
