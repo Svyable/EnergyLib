@@ -34,13 +34,46 @@ function declarations(source){
  });
  return out;
 }
-function buildCatalog(sources,receipts,meta,sourceCommit){
+// Record the repository's one-import-per-line Lean headers, including
+// imports in dependencies. Return null on missing inputs, never a partial map.
+function replayInputs(sources,pins,root){
+ const sourceBlobs={},pinBlobs={};
+ for(const file of ['lean-toolchain','lakefile.toml']){
+  if(!Object.hasOwn(pins,file))return null;
+  pinBlobs[file]=blobHash(pins[file]);
+ }
+ const todo=[root];
+ while(todo.length){
+  const file=todo.pop();
+  if(Object.hasOwn(sourceBlobs,file))continue;
+  if(!Object.hasOwn(sources,file))return null;
+  sourceBlobs[file]=blobHash(sources[file]);
+  const imports=stripComments(sources[file]).matchAll(/^\s*(?:(?:public|meta|private)\s+)*import\s+(?:all\s+)?(EnergyLib(?:\.\w+)*)\b/gm);
+  for(const m of imports)todo.push(m[1].replaceAll('.','/')+'.lean');
+ }
+ return {sourceBlobs,pinBlobs};
+}
+
+function matchesInputs(receipt,sources,pins){
+ if(!Object.hasOwn(receipt,'replayInputs'))return true;
+ const expected=receipt.replayInputs,actual=replayInputs(sources,pins,receipt.source);
+ if(!expected?.sourceBlobs||!expected.pinBlobs||!actual)return false;
+ return ['sourceBlobs','pinBlobs'].every(group=>
+  Object.keys(expected[group]).length===Object.keys(actual[group]).length&&
+  Object.entries(actual[group]).every(([file,sha])=>expected[group][file]===sha));
+}
+function buildCatalog(sources,receipts,meta,sourceCommit,pins={}){
+ // Once a source blob has a dependency-bound record, a stale import must
+ // not silently fall back to an older record for that same blob.
+ const key=r=>r.source+'@'+r.blobSha;
+ const bound=new Set(receipts.filter(r=>Object.hasOwn(r,'replayInputs')).map(key));
+ const current=receipts.filter(r=>(Object.hasOwn(r,'replayInputs')||!bound.has(key(r)))&&matchesInputs(r,sources,pins));
  const theorems=[];
  for(const file of Object.keys(sources).sort()){
   const hash=blobHash(sources[file]);
   for(const d of declarations(sources[file])){
    const m=meta[d.name]||{};
-   const receipt=receipts.find(r=>r.source===file&&r.blobSha===hash&&
+   const receipt=current.find(r=>r.source===file&&r.blobSha===hash&&
        r.theoremNames.includes(d.name)&&r.status==='kernel-replay-passed');
    if(receipt?.workflowRepo && (receipt.workflowRepo!=='Svyable/matheconlib' ||
       !/^[0-9a-f]{40}$/.test(receipt.workflowCommit||''))) throw Error('Invalid external replay provenance');
@@ -86,14 +119,14 @@ function main(){
  const sources=Object.fromEntries(walk('EnergyLib').map(file=>[file.replaceAll(path.sep,'/'),fs.readFileSync(file,'utf8')]));
  const receipts=JSON.parse(fs.readFileSync('proof-receipts.json','utf8'));
  const meta=JSON.parse(fs.readFileSync('docs/theorem-metadata.json','utf8'));
- const catalog=buildCatalog(sources,receipts,meta,sourceCommit);
  const tasks=JSON.parse(fs.readFileSync('docs/tasks.json','utf8')).tasks;
  const definitionReceipt=JSON.parse(fs.readFileSync('docs/definition-receipts.json','utf8'));
  const pinFiles=Object.fromEntries(Object.keys(definitionReceipt.pinBlobs).flatMap(p=>fs.existsSync(p)?[[p,fs.readFileSync(p,'utf8')]]:[]));
+ const catalog=buildCatalog(sources,receipts,meta,sourceCommit,pinFiles);
  catalog.definitions=buildDefinitionInventory(sources,tasks,definitionReceipt,pinFiles,sourceCommit);
  catalog.definitionCounts={discovered:catalog.definitions.length,checked:catalog.definitions.filter(d=>d.evidence).length};
  fs.writeFileSync(out,JSON.stringify(catalog,null,2)+'\n');
  console.log('Catalog:',catalog.counts.discovered,'discovered,',catalog.counts.verified,'exact-receipt verified');
 }
 if(require.main===module)main();
-module.exports={blobHash,stripComments,declarations,buildCatalog,buildDefinitionInventory};
+module.exports={blobHash,stripComments,declarations,buildCatalog,buildDefinitionInventory,replayInputs};
