@@ -12,6 +12,8 @@ import EnergyLib.Reliability.Regional
 import EnergyLib.Storage.MicrogridLedger
 import EnergyLib.Storage.CarbonShift
 import EnergyLib.Storage.HeatPump
+import EnergyLib.Storage.DailyRefill
+import EnergyLib.Storage.SolarLift
 import EnergyLib.Reliability.RingBlockRegression
 import EnergyLib.Reliability.Warnings
 import EnergyLib.Reliability.FleetSecurity
