@@ -13,6 +13,8 @@ import EnergyLib.Storage.MicrogridLedger
 import EnergyLib.Storage.CarbonShift
 import EnergyLib.Storage.HeatPump
 import EnergyLib.Storage.DailyRefill
+import EnergyLib.Storage.PeriodicRefill
+import EnergyLib.Storage.SwitchingDays
 import EnergyLib.Storage.SolarLift
 import EnergyLib.Reliability.RingBlockRegression
 import EnergyLib.Reliability.Warnings
