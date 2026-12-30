@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: 0BSD
+name: Full EnergyLib replay
+on:
+  push:
+    branches: [research/complete-native-catalog-replay]
+permissions:
+  contents: read
+concurrency:
+  group: complete-native-catalog-replay
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Lean and native dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "EXACT_HEAD=$GITHUB_SHA"
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+          lake exe cache get 
+      - name: Native build
+        run: |
+          set -euo pipefail
+          if grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'; then exit 1; fi
+          echo MATHLIB=$(git -C .lake/packages/mathlib rev-parse HEAD)
+          lake build EnergyLib
+      - name: Named axiom audit
+        run: |
+          set -euo pipefail
+          for audit in $(cat verify-list); do
+            git hash-object "$audit"
+            lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
+          done
+          python3 - <<'PY'
+          import re
+          allowed={'Classical.choice','Quot.sound','propext'}
+          for f in open('verify-list').read().split():
+              names=[line.split()[2] for line in open(f) if line.startswith('#print axioms ')]
+              assert names and len(names)==len(set(names))
+              log=open(f+'.log').read()
+              for n in names:
+                  m=re.search(r"'"+re.escape(n)+r"' depends on axioms:\s*\[([^\]]*)\]",log)
+                  if m:
+                      assert {a.strip() for a in m[1].split(',') if a.strip()}<=allowed,n
+                  else:
+                      assert "'"+n+"' does not depend on any axioms" in log,n
+              print(f,'PASS',len(names),'standard only')
+          PY
+      - name: Independent fresh kernel replay
+        run: lake env leanchecker --fresh EnergyLib
