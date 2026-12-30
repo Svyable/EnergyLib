@@ -8,6 +8,7 @@
 <meta name="description" content="Find the minimum unmet energy in a lossless grid. Inspect the matching regional cut and export a checkable certificate.">
 <link rel="stylesheet" href="desk.css">
 <script defer src="solve.js"></script>
+<script defer src="stress.js"></script>
 <script defer src="export.js"></script>
 <script defer src="desk.js"></script>
 </head>
@@ -24,6 +25,7 @@
 <button type="button" data-example="0" aria-pressed="true">01 · Storage</button>
 <button type="button" data-example="1" aria-pressed="false">02 · Transmission</button>
 <button type="button" data-example="2" aria-pressed="false">03 · Timing</button>
+<button type="button" data-example="3" aria-pressed="false">04 · Redundancy</button>
 </div>
 <section class="tune" aria-label="Experiment">
 <div><h2 id="title">Loading example…</h2><p id="story"></p></div>
@@ -58,6 +60,18 @@
 <details><summary>Inspect every route and residual</summary>
 <p>Residual equals net need plus exports minus imports. Positive means unmet energy. Negative means unused supply. Storage carries energy to the next hour.</p>
 <div id="nodes"></div><div id="routes"></div>
+</details>
+<details id="stress">
+<summary>Stress test simultaneous outages</summary>
+<p>Each failure disables a directed line or a regional store for every hour. The operator knows which assets failed before choosing a new schedule. Each cut loses its largest incoming capacities, grouped by asset. The worst cut determines the result.</p>
+<div class="buttons">
+<label for="budget">Maximum failed assets</label>
+<input type="number" id="budget" value="1" step="1" min="0" max="64" required>
+<button type="button" id="check-outages">Find worst case</button>
+</div>
+<p role="status" id="outcome"></p>
+<button type="button" id="save-outage" hidden>Export affected grid and schedule · JSON ↓</button>
+<p>Available for up to 12 region-hours and 64 assets. The export checks one affected grid. The comparison across failures is a separate browser calculation.</p>
 </details>
 </section>
 </div>

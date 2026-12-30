@@ -32,12 +32,53 @@
         grid.needs = [[-early, 8], [early - 8, 0]];
         grid.lines[0].limits = [line, line];
       }
+    },
+    {
+      title: 'Could either line serve Central alone?',
+      story: 'Each source has 8 kWh in hour 1. Central needs 8 in hour 2. Each line can send 3 now and 5 later. Try the outage test below, then reduce storage at both sources by 1.',
+      regions: ['West', 'East', 'Central'],
+      needs: [[-8, -8, 0], [0, 0, 8]], storage: [5, 5, 3],
+      lines: [{from: 0, to: 2, limits: [3, 5]}, {from: 1, to: 2, limits: [3, 5]}],
+      knobs: ['Storage at each source', 'Central storage'],
+      update(grid, [source, central]) { grid.storage = [source, source, central]; }
     }
   ];
   const pretty = v => JSON.stringify(v, null, 2);
   const fmt = v => v.toLocaleString('en-US');
   const signed = v => v > 0 ? '+' + fmt(v) : fmt(v);
-  let current;
+  let current, worst;
+  function clearOutage() {
+    worst = null;
+    byId('save-outage').hidden = true;
+    byId('outcome').textContent = '';
+  }
+  byId('budget').addEventListener('input', clearOutage);
+  byId('check-outages').addEventListener('click', () => {
+    clearOutage();
+    if (!current) return;
+    try {
+      const input = byId('budget');
+      if (!input.validity.valid) throw new Error('Choose a whole number from 0 to 64.');
+      const {regions, lines} = current.input;
+      const w = worstOutages(current.input, input.valueAsNumber);
+      const names = w.failed.map(i => {
+        if (i >= lines.length) return regions[i - lines.length] + ' storage';
+        const l = lines[i];
+        return 'line ' + (i + 1) + ' (' + regions[l.from] + ' → ' + regions[l.to] + ')';
+      });
+      byId('outcome').textContent = 'Worst unmet energy is ' + fmt(w.shortage) +
+        ' kWh, an increase of ' + fmt(w.shortage - current.shortage) + ' kWh. ' +
+        (names.length ? 'One worst case loses ' + names.join(', ') + '.' :
+          'No failure is needed to attain this value.');
+      worst = w.result;
+      byId('save-outage').hidden = false;
+    } catch (e) {
+      byId('outcome').textContent = e.message;
+    }
+  });
+  byId('save-outage').addEventListener('click', () => {
+    if (worst) download('affected-grid.json', pretty(worst), 'application/json');
+  });
   const choices = document.querySelectorAll('[data-example]');
   function describe(index) {
     choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
@@ -113,6 +154,7 @@
     byId('issue').hidden = true;
     byId('results').hidden = false;
     byId('lean').disabled = data.length > 12;
+    clearOutage();
     current = r;
   }
 
@@ -140,12 +182,17 @@
   function load(index) {
     describe(index);
     const e = examples[index];
-    const grid = {regions: ['West', 'East'], hours: 2, needs: e.needs, storage: e.storage,
-      lines: [{from: 0, to: 1, limits: e.limits}]};
-    const values = [[3, 2], [5, 4], [0, 8]][index];
+    const grid = {regions: e.regions ?? ['West', 'East'], hours: 2, needs: e.needs, storage: e.storage,
+      lines: e.lines ?? [{from: 0, to: 1, limits: e.limits}]};
+    const values = [[3, 2], [5, 4], [0, 8], [5, 3]][index];
+    byId('stress').open = index === 3;
+    byId('budget').value = '1';
     function refresh() {
       e.update(grid, values);
-      try { solve(grid); }
+      try {
+        solve(grid);
+        if (index === 3) byId('check-outages').click();
+      }
       catch (error) {
         byId('issue').textContent = error.message;
         byId('issue').hidden = false;

@@ -75,6 +75,9 @@ tr.hot{color:var(--hot);background:#ffeedb}
 label[for]{font-weight:650;display:block;margin:15px 0 6px}
 textarea{width:100%;resize:vertical;border-radius:8px;padding:12px;font:16px/1.4 monospace;color:var(--ink);background:#f6f8f4;border:1px solid var(--rule)}
 .buttons{margin-top:10px}
+#budget{width:5rem;min-height:44px;padding:7px;border:1px solid var(--rule);border-radius:8px}
+#outcome:not(:empty){font-weight:650;padding:14px;background:var(--mint);margin:12px 0;border-radius:10px}
+#save-outage{margin-bottom:10px}
 #issue,#error{font-weight:650;color:var(--hot)}
 .limits{margin:26px 0 36px;max-width:95ch}
 @media(max-width:780px){.tune,.workspace{grid-template-columns:1fr}.tune{padding-bottom:0}.choices button{flex:1 1 145px}.bar{padding:7px 0}}

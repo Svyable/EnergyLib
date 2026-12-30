@@ -45,6 +45,19 @@ $$
 
 It suffices to test $t=0$ and nonnegative exposures. The maximizing event set can differ across cuts. Every admissible event set permits a new dispatch within the shortage budget exactly when every adjusted cut gap fits that budget. This removes event-set enumeration for a fixed cut. The family of cuts can still be exponential. Effects add and all post-event capacities must remain nonnegative. Events are observed before dispatch, including the complete path in a multi-hour application.
 
+### A storage threshold that a normal day hides
+
+Open **04 · Redundancy**. Two sources each have 8 kWh in hour one. Central needs 8 kWh in hour two. Either line can carry 3 kWh now and 5 later. Central can store 3. Both sources have the same storage rating.
+
+| Storage per source | No outage | Worst single outage | Worst pair |
+| --- | ---: | ---: | ---: |
+| 5 kWh | 0 unmet | 0 unmet | 8 kWh unmet |
+| 4 kWh | 0 unmet | 1 kWh unmet | 8 kWh unmet |
+
+After losing either line, only Central’s store and the surviving source’s store can supply hour two. With 4 kWh at the source, the cut around that source and Central in hour two admits only 7 kWh. Sending 3 now and 4 later attains the bound. Losing both lines isolates Central completely.
+
+For up to 12 region-hours and 64 assets, the desk checks every cut and groups incoming edges by directed line or store across **all** hours. It removes up to the requested number of assets with highest total exposure on that cut. It then solves the most damaging case and checks the schedule and cut independently. The JSON export covers this one affected network. The comparison across failures and the input translation are JavaScript computations.
+
 ## Recheck an exported schedule
 
 The offline desk takes whole kWh. Vertex numbers start at zero and run through regions first, then hours. Parallel arcs are summed per ordered pair for the Lean representation. The browser export includes only numeric data and fixed Lean syntax. Check the exported matrices and node order against the intended inputs. The [integer soundness theorem](../../EnergyLib/Grid/IntegerWitness.lean) lifts the finite witness to an optimality claim against every **real-valued** feasible flow on that matrix.
@@ -58,7 +71,7 @@ lake build EnergyLib
 lake env lean -DwarningAsError=true tests/DirectedGridAudit.lean
 lake env lean -DwarningAsError=true tests/DispatchExample.lean
 lake env leanchecker --fresh EnergyLib.Grid
-node --test tests/dispatch.test.js
+node --test tests/dispatch.test.js tests/dispatch-stress.test.js
 ```
 
 For a custom example with up to 12 region-hours, select **Export Lean proof** and run `lake env lean -DwarningAsError=true DispatchExample.lean` on the downloaded file in the project root. A successful check is required for each instance. The 12-node limit controls file size and does not guarantee a runtime. Larger grids support JSON verification. The browser itself and its translation from input data to matrices are outside the Lean proof.

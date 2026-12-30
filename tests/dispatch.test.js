@@ -155,3 +155,24 @@ test('Lean export matches the kernel fixture and includes only checked integer d
   assert.match(leanWitness(parallel), /18014398509481982/);
   assert.throws(() => leanWitness(solveGrid(snapshot(Array(13).fill(0)))), /1–12/);
 });
+
+test('the named Lean audit and catalog cover the exported grid API', () => {
+  const {declarations, stripComments} = require('../scripts/generate-catalog');
+  const metadata = JSON.parse(fs.readFileSync('docs/theorem-metadata.json', 'utf8'));
+  const audit = fs.readFileSync('tests/DirectedGridAudit.lean', 'utf8');
+  const checked = Array.from(audit.matchAll(/^#print axioms (\S+)$/gm), m => m[1]);
+  const expected = [];
+  for (const file of fs.readdirSync('EnergyLib/Grid').filter(p => p.endsWith('.lean'))) {
+    const code = fs.readFileSync('EnergyLib/Grid/' + file, 'utf8');
+    const source = stripComments(code);
+    const scopes = Array.from(source.matchAll(/^namespace (\S+)$/gm), m => m[1]);
+    assert.equal(scopes.length, 1, 'Update grid audit discovery for multiple namespaces');
+    for (const {name} of declarations(code)) {
+      expected.push(name);
+      assert.ok(metadata[name]?.statement, name);
+    }
+    for (const [, name] of source.matchAll(/^(?:noncomputable )?(?:def|abbrev|structure) (\S+)/gm))
+      expected.push(scopes[0] + '.' + name);
+  }
+  assert.deepEqual(checked.sort(), expected.sort());
+});
