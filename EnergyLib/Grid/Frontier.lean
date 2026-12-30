@@ -77,7 +77,8 @@ theorem route_iff (d : ι → ℝ) (C : ι → ι → ℝ) (hC : 0 ≤ C) :
   calc
     _ ↔ (∃ f, Box C f ∧ excess d f 0 ≤ 0) := by
       refine exists_congr fun f => and_congr_right fun _ => ?_
-      rw [← excess_zero_iff, le_iff_eq_of_ge (excess_nonneg d f 0)]
+      rw [← excess_zero_iff]
+      exact ⟨fun he => he.le, fun hl => le_antisymm hl (excess_nonneg d f 0)⟩
     _ ↔ _ := by
       rw [budget_iff d C hC]
       simp only [gap, sub_zero, sub_nonpos]
