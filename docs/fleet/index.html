@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fleet Desk · EnergyLib</title>
+<style>
+:root{--ink:#102f34;--soft:#496363;--paper:#f6f6ef;--edge:#ccd6ce;--pine:#0a6255;--mint:#adf1cb;--sun:#ffc169;--red:#9e392a}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 4vw;max-width:1320px;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header,footer,nav,.line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer{padding:12px 0;border-bottom:1px solid var(--edge)}footer{margin:28px 0;border-top:1px solid var(--edge)}
+a{color:var(--pine);text-underline-offset:4px}header a,footer a{display:inline-flex;align-items:center;min-height:44px}
+small,header,.tag,th{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.055em;text-transform:uppercase}
+header a{text-decoration:none;font-size:14px}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(40px,6vw,76px)/1.08 Georgia,serif;letter-spacing:-.045em;max-width:17ch}
+h2{font:normal 28px/1.18 Georgia,serif;letter-spacing:-.025em}h3{font-size:17px}
+.intro{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin:34px 0 24px}.intro p{max-width:47ch;color:var(--soft)}
+nav{justify-content:flex-start;margin:14px 0 20px}
+button,input{background:white;min-width:0;border:1px solid #91a8a0;border-radius:7px;padding:9px 11px;font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;font-weight:600;font-size:14px}button:hover,button:active{background:var(--mint)}
+input{width:100%;font-size:16px;font-variant-numeric:tabular-nums}label{font-size:14px;color:var(--soft);font-weight:500}input{color:var(--ink);margin-top:4px}
+:focus-visible{outline:3px solid #c65d22;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(270px,360px) minmax(0,1fr);gap:24px;align-items:start}
+section,aside{border:1px solid var(--edge);border-radius:16px;background:white;padding:22px;min-width:0}
+article{min-width:0;display:grid;gap:16px}
+.panel{background:var(--ink);color:white;padding:26px;border:0}.panel small{color:var(--mint)}
+strong{font-size:clamp(34px,5vw,62px);letter-spacing:-.05em;display:block;line-height:1.18;font-weight:550}.panel .number{color:var(--sun)}
+.kpis{display:flex;justify-content:space-between;align-items:start;gap:20px;flex-wrap:wrap;margin-bottom:12px}
+.panel p{color:#e1eee7;font-size:15px}.tag{color:var(--pine)}
+.chart{padding:12px 0 0}svg{display:block;width:100%;height:auto}
+.steps{display:grid;gap:18px}.step{padding-top:14px;border-top:1px solid var(--edge)}
+.step p{color:var(--soft);font-size:15px;margin-top:5px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.unit{display:grid;gap:8px;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 44px;align-items:center;margin:5px 0}
+.unit input{margin:0;padding:9px 7px}.unit small{text-align:center}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px;margin:10px 0}
+th,td{text-align:right;padding:9px 4px;border-bottom:1px solid var(--edge)}th:first-child,td:first-child{text-align:left}
+td:nth-child(2){color:var(--pine);font-weight:600}
+summary{cursor:pointer;font-weight:650;min-height:44px;padding:10px 0}
+details p{margin:10px 0;max-width:70ch}.hint{font-size:14px;color:var(--soft);margin:10px 0}
+#error{color:var(--red);font-weight:bold;margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);gap:16px}aside{order:2}section,aside,.panel{padding:16px}.intro{margin:22px 0;gap:12px}.kpis{gap:12px}th{font-size:10px}nav{gap:7px}button{padding:8px}header{gap:0}table{font-size:14px}}
+</style></head>
+<body>
+<header><a href="../">EnergyLib / Fleet Desk</a><span>01 h · Firm reserve</span></header>
+<div class="intro"><h1>How much reserve should you buy?</h1>
+<p>Specify each unit’s outage probability. See the worst cost across all ways those outages can coincide, then apply the contingency and ramp requirements.</p></div>
+<nav aria-label="Worked examples"><button id="demo">Binding security floor</button><button id="tie">Price tie</button><button id="gap">No shared ramp</button><a href="#inputs">Edit inputs ↓</a></nav>
+<main>
+<aside id="inputs">
+<h2>Fleet inputs</h2>
+<p class="hint">Use whole kW and whole percentages. Each unit is either fully available or out for one hour.</p>
+<div class="unit"><span></span><small>kW</small><small>Outage %</small><span></span></div>
+<div id="units"></div>
+<button id="add">+ Add unit</button>
+<div class="fields"><label>Price (%)<input id="price" type="number" min="0" max="100"></label><label>Outages (k)<input id="k" type="number" min="0" max="100"></label></div>
+<p class="hint">Price is a percentage of the one-hour penalty per missing kW. One cost unit equals the penalty for one unserved kWh.</p>
+<label>Security test demand (kW)<input id="demand" type="number" min="0"></label>
+<hr style="border:0;border-top:1px solid var(--edge);margin:20px 0">
+<h3>Ramp test</h3><p class="hint">Start at the contracted reserve. The next output must reach either target once it is revealed, within the specified change limits.</p>
+<div class="fields"><label>Target A (kW)<input id="low" type="number" min="0"></label><label>Target B (kW)<input id="high" type="number" min="0"></label><label>Up (kW)<input id="up" type="number" min="0"></label><label>Down (kW)<input id="down" type="number" min="0"></label></div>
+<p id="error" role="alert"></p><button id="save">Export certificate</button>
+</aside>
+<article id="results">
+<section class="panel" aria-live="polite">
+<div class="kpis"><div><small>Contract</small><strong id="chosen"></strong></div><div><small>Worst cost · units</small><strong id="opt" class="number"></strong></div></div>
+<p id="reason"></p></section>
+<section><div class="line"><h2>Cost by reserve</h2><span class="tag" id="band"></span></div>
+<div class="chart" id="chart"></div><p class="hint" id="legend"></p>
+</section>
+<section class="steps"><h2>Check the decision</h2>
+<div class="step"><h3>1 · Largest simultaneous loss</h3><p id="security"></p></div>
+<div class="step"><h3>2 · Shared starting output</h3><p id="ramp"></p></div>
+<div class="step"><h3>3 · Economic optimum</h3><p id="economic"></p></div>
+</section>
+<section><h2>One worst-case distribution</h2>
+<p class="hint">Each rarer outage occurs inside every more frequent outage. These rows work at every reserve amount and price.</p>
+<table><thead><tr><th>Units out</th><th>Chance</th><th>Lost kW</th><th>Short kW</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="hint" id="sum"></p>
+<details><summary>What the proofs cover</summary>
+<p>The economic test charges for reserve and residual lost capacity. Only the marginal outage probabilities are fixed. The separate security test requires enough capacity to cover demand after any k failures. The economic distribution can contain more than k failures.</p>
+<p>The ramp test constrains the same scalar contract in a separate setpoint exercise. It does not simulate how units respond to the listed outages. All inputs are illustrative. This model omits transmission, energy duration beyond one hour and physical certification.</p>
+<p>The offline implementation uses integer arithmetic with costs in hundredths. Lean verifies the mathematical rules. The browser code is tested separately.</p>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/docs/research/reserve-frontier.md">Proof guide and worked example ↗</a></details>
+</section></article>
+</main>
+<footer><a href="../warnings/">Warning Desk</a><a href="https://github.com/Svyable/EnergyLib">Lean sources</a><a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
+<script src="solve.js"></script><script src="desk.js"></script></body></html>
