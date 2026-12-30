@@ -55,5 +55,11 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Reject a false two kWh witness
+        run: |
+          set -euo pipefail
+          sed 's/flow cut 3 :=/flow cut 2 :=/' tests/DispatchExample.lean > Invalid.lean
+          if lake env lean Invalid.lean > invalid.log 2>&1; then exit 1; fi
+          grep -E 'decide|false' invalid.log
       - name: Independent fresh kernel replay
         run: lake env leanchecker --fresh EnergyLib.Grid

@@ -55,6 +55,8 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.obstruction_iff
 #print axioms EnergyLib.Grid.worst_k
 #print axioms EnergyLib.Grid.simultaneous_worst_k
+#print axioms EnergyLib.Grid.IntegerWitness.Valid
+#print axioms EnergyLib.Grid.IntegerWitness.sound
 #print axioms EnergyLib.Grid.cut_identity
 #print axioms EnergyLib.Grid.gap_le_excess
 #print axioms EnergyLib.Grid.island_eq
