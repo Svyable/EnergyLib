@@ -29,7 +29,7 @@ open EnergyLib.Foundations.Dispatch
 inductive Tree where
   | window (lo hi : ℝ)
   | fork (left right : Tree)
-  | ramp (up down : ℝ) (next : Tree)
+  | ramp (up down : ℝ) (child : Tree)
 
 /-- Existence of a feasible causal dispatch, with one decision per ramp.
 A ramp outside a fork quantifies its decision before the branch is known. -/
