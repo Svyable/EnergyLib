@@ -999,5 +999,173 @@
   "EnergyLib.Storage.spill_example_no_spill_capacity": {
     "family": "Storage with curtailment",
     "statement": "Without curtailment, the same example requires capacity four."
+  },
+  "EnergyLib.Grid.residual_eq_netInjection": {
+    "family": "Directed grid",
+    "statement": "The residual at a numbered node is net need plus the native transmission model’s net export."
+  },
+  "EnergyLib.Grid.incoming_eq_cutCapacity": {
+    "family": "Directed grid",
+    "statement": "Import capacity equals the existing cut-capacity function with the edge orientation reversed."
+  },
+  "EnergyLib.Grid.cut_identity": {
+    "family": "Directed grid",
+    "statement": "A region’s residual above a threshold equals its cut gap plus exports and unused import capacity."
+  },
+  "EnergyLib.Grid.gap_le_excess": {
+    "family": "Directed grid",
+    "statement": "Every regional cut gives a lower bound on total positive residual above a threshold."
+  },
+  "EnergyLib.Grid.island_eq": {
+    "family": "Directed grid",
+    "statement": "The vertices strictly above a threshold give an attaining cut for a balanced flow."
+  },
+  "EnergyLib.Grid.excess_nonneg": {
+    "family": "Directed grid",
+    "statement": "Total unmet energy above a common allowance is nonnegative."
+  },
+  "EnergyLib.Grid.excess_zero_iff": {
+    "family": "Directed grid",
+    "statement": "Unmet energy vanishes exactly when every residual lies within the allowance."
+  },
+  "EnergyLib.Grid.island_nested": {
+    "family": "Directed grid",
+    "statement": "Raising the residual threshold can only shrink the associated set of vertices."
+  },
+  "EnergyLib.Grid.all_thresholds": {
+    "family": "Directed grid",
+    "statement": "One balanced flow minimizes shortage at every common allowance, with matching nested cuts."
+  },
+  "EnergyLib.Grid.certify": {
+    "family": "Directed grid",
+    "statement": "A feasible flow and a cut with equal values prove optimality of both."
+  },
+  "EnergyLib.Grid.budget_iff": {
+    "family": "Directed grid",
+    "statement": "A total shortage budget is achievable exactly when every cut gap fits that budget."
+  },
+  "EnergyLib.Grid.route_iff": {
+    "family": "Directed grid",
+    "statement": "Net needs can be met exactly when no region needs more than it can import."
+  },
+  "EnergyLib.Grid.obstruction_iff": {
+    "family": "Directed grid",
+    "statement": "Failure to meet demand is equivalent to a region whose net need exceeds its import limit."
+  },
+  "EnergyLib.Grid.worst_k": {
+    "family": "Directed grid",
+    "statement": "Against any competing flow, a balanced flow has no larger sum of its k largest positive shortages."
+  },
+  "EnergyLib.Grid.simultaneous_worst_k": {
+    "family": "Directed grid",
+    "statement": "One flow minimizes all worst-k positive shortage totals at once."
+  },
+  "EnergyLib.Grid.adjust_box": {
+    "family": "Balancing",
+    "statement": "Changing one arc within its rating preserves all flow bounds."
+  },
+  "EnergyLib.Grid.continuous_quadratic": {
+    "family": "Balancing",
+    "statement": "The sum of squared residuals depends continuously on the transfer matrix."
+  },
+  "EnergyLib.Grid.exists_quadratic_min": {
+    "family": "Balancing",
+    "statement": "On a finite grid with nonnegative ratings some flow minimizes squared residuals."
+  },
+  "EnergyLib.Grid.residual_adjust": {
+    "family": "Balancing",
+    "statement": "Changing a transfer changes the two endpoint residuals by opposite amounts."
+  },
+  "EnergyLib.Grid.quadratic_adjust": {
+    "family": "Balancing",
+    "statement": "The exact objective change on a non-loop arc is quadratic in the signed adjustment."
+  },
+  "EnergyLib.Grid.balanced_of_quadratic_min": {
+    "family": "Balancing",
+    "statement": "At a quadratic optimum every transfer toward a higher residual is saturated and reverse flow is zero."
+  },
+  "EnergyLib.Grid.exists_balanced": {
+    "family": "Balancing",
+    "statement": "Every finite grid with nonnegative capacities admits a balanced flow."
+  },
+  "EnergyLib.Grid.Chronology.capacity_nonneg": {
+    "family": "Hourly dispatch",
+    "statement": "Nonnegative line and storage limits induce nonnegative capacities on the region-hour graph."
+  },
+  "EnergyLib.Grid.Chronology.forbidden_zero": {
+    "family": "Hourly dispatch",
+    "statement": "All feasible flows vanish outside same-hour lines and forward, one-hour storage links."
+  },
+  "EnergyLib.Grid.Chronology.split_arc": {
+    "family": "Hourly dispatch",
+    "statement": "Each admissible transfer splits into a same-hour component and a same-region carry."
+  },
+  "EnergyLib.Grid.Chronology.carry_agrees": {
+    "family": "Hourly dispatch",
+    "statement": "The stock sent from one hour is precisely what arrives in the next."
+  },
+  "EnergyLib.Grid.Chronology.carry_rating": {
+    "family": "Hourly dispatch",
+    "statement": "Energy carried to the next hour lies between zero and the rated storage capacity."
+  },
+  "EnergyLib.Grid.Chronology.sum_outgoing": {
+    "family": "Hourly dispatch",
+    "statement": "Total outgoing energy splits into current-hour transfers and stock carried forward."
+  },
+  "EnergyLib.Grid.Chronology.sum_incoming": {
+    "family": "Hourly dispatch",
+    "statement": "Total incoming energy splits into current-hour transfers and stock brought forward."
+  },
+  "EnergyLib.Grid.Chronology.residual_eq": {
+    "family": "Hourly dispatch",
+    "statement": "The abstract residual equals hourly net need plus net export and the change in stock."
+  },
+  "EnergyLib.Grid.Chronology.schedule_iff": {
+    "family": "Hourly dispatch",
+    "statement": "A lossless hourly schedule exists exactly when every set of region-hours passes its import test."
+  },
+  "EnergyLib.Grid.Chronology.prefix_bound": {
+    "family": "Hourly dispatch",
+    "statement": "No schedule can use future production to pay for a net deficit over an initial block of hours."
+  },
+  "EnergyLib.Grid.Contingencies.incoming_post": {
+    "family": "Contingencies",
+    "statement": "After additive events the import limit falls by the sum of their individual import losses."
+  },
+  "EnergyLib.Grid.Contingencies.gap_post": {
+    "family": "Contingencies",
+    "statement": "A regional cut gap changes by the sum of exposures to the realized events."
+  },
+  "EnergyLib.Grid.Contingencies.worst_cut_events": {
+    "family": "Contingencies",
+    "statement": "Each cut has an attaining set of at most k events and a matching scalar upper bound."
+  },
+  "EnergyLib.Grid.Contingencies.adaptive_iff": {
+    "family": "Contingencies",
+    "statement": "A feasible response to every set of up to k known events exists exactly when each cut passes its exposure test."
+  },
+  "EnergyLib.Grid.residual_mono": {
+    "family": "Forecast stability",
+    "statement": "Increasing net demand cannot decrease a balanced residual at any node when capacities stay fixed."
+  },
+  "EnergyLib.Grid.residual_unique": {
+    "family": "Forecast stability",
+    "statement": "All balanced flows on the same grid produce identical signed residuals."
+  },
+  "EnergyLib.Grid.residual_shift": {
+    "family": "Forecast stability",
+    "statement": "A uniform change in net demand shifts every residual by the same amount."
+  },
+  "EnergyLib.Grid.balanced_shift": {
+    "family": "Forecast stability",
+    "statement": "A balanced flow stays balanced after a uniform shift in net demand."
+  },
+  "EnergyLib.Grid.forecast_bound": {
+    "family": "Forecast stability",
+    "statement": "At fixed ratings, rebalancing transmits at most the largest absolute forecast error to any residual."
+  },
+  "EnergyLib.Grid.IntegerWitness.sound": {
+    "family": "Dispatch certificates",
+    "statement": "An integer flow and a matching integer cut certify the optimum against every real-valued flow."
   }
 }
