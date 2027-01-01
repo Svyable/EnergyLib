@@ -45,6 +45,25 @@ def backward [DecidableEq J] (p : I → ℝ) : Entries I J → J → ℝ
   | [] => fun _ => 0
   | (i,j,a) :: es => deposit j (a * p i) (backward p es)
 
+/-- Collect primal and dual contributions together. The counter records two
+coefficient products per entry. The functional accumulators specify the
+values of the indexed arrays in the companion rational checker. -/
+def scan [DecidableEq I] [DecidableEq J] (p : I → ℝ) (x : J → ℝ) :
+    Entries I J → ℕ × (I → ℝ) × (J → ℝ)
+  | [] => (0,fun _ => 0,fun _ => 0)
+  | (i,j,a) :: es =>
+    let s := scan p x es
+    (s.1 + 2, deposit i (a * x j) s.2.1, deposit j (a * p i) s.2.2)
+
+theorem scan_spec [DecidableEq I] [DecidableEq J] (p : I → ℝ) (x : J → ℝ)
+    (es : Entries I J) :
+    scan p x es = (2 * es.length, forward x es, backward p es) := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    rcases e with ⟨i,j,a⟩
+    simp only [scan, ih, forward, backward, List.length_cons, Nat.mul_add, Nat.mul_one]
+
 theorem dot_deposit [Fintype I] [DecidableEq I] (p y : I → ℝ) (i : I) (a : ℝ) :
     dot p (deposit i a y) = p i * a + dot p y := by
   simp [dot, deposit, mul_add, Finset.sum_add_distrib, mul_ite]
@@ -131,6 +150,26 @@ theorem optimal {x : A → ℝ} {f : E → ℝ} {p : N → ℝ} {q : C → ℝ}
   refine ⟨⟨x,f,h,rfl⟩,?_⟩
   rintro _ ⟨y,g,hy,rfl⟩
   exact tight.trans_le (lower_bound m hy d)
+
+/-- End-to-end certificate using the three paired sparse traversals.
+No dimension-indexed dense coefficient matrix is needed. -/
+theorem scan_optimal (x : A → ℝ) (f : E → ℝ) (p : N → ℝ) (q : C → ℝ)
+    (hx : ∀ a, 0 ≤ x a) (hf : ∀ e, 0 ≤ f e)
+    (hp : ∀ n, 0 ≤ p n) (hq : ∀ c, 0 ≤ q c)
+    (tight : bill m x f = dot p m.demand) :
+    let b := scan p f m.net
+    let u := scan q f m.use
+    let r := scan q x m.rating
+    (∀ n, m.demand n ≤ b.2.1 n) →
+    (∀ c, u.2.1 c ≤ r.2.1 c) →
+    (∀ a, r.2.2 a ≤ m.capital a) →
+    (∀ e, b.2.2 e ≤ m.operating e + u.2.2 e) →
+    b.1 + u.1 + r.1 = visits m ∧
+      IsLeast {z | ∃ y g, feasible m y g ∧ bill m y g = z} (bill m x f) := by
+  simp only [scan_spec]
+  intro hn hc ha he
+  refine ⟨?_, optimal m ⟨hx,hf,hn,hc⟩ ⟨hp,hq,ha,he⟩ tight⟩
+  simp only [visits, Nat.mul_add]
 
 end EnergyLib.Planning.Network
 end
