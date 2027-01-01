@@ -2251,5 +2251,33 @@
   "EnergyLib.Grid.schedule_cost_iff": {
     "family": "Parallel corridor",
     "statement": "A signed transfer is affordable exactly when the budget covers its priced line gaps."
+  },
+  "EnergyLib.Grid.Fractional.peak_eq": {
+    "family": "Contingencies",
+    "statement": "Any certified threshold computes the same largest total exposure for an integer event budget."
+  },
+  "EnergyLib.Grid.Fractional.adjacent": {
+    "family": "Contingencies",
+    "statement": "Two consecutive integer budgets have optimal event sets that share a threshold and differ by at most one event."
+  },
+  "EnergyLib.Grid.Fractional.sharp_charge": {
+    "family": "Contingencies",
+    "statement": "The exact maximum exposure at k plus a fraction is the linear interpolation of adjacent integer maxima. At most one event needs partial activation."
+  },
+  "EnergyLib.Grid.Fractional.stress_gap": {
+    "family": "Contingencies",
+    "statement": "Under simultaneous changes in demand and line ratings, the cut deficit is the base deficit less local capacity plus intensity-weighted regional exposure."
+  },
+  "EnergyLib.Grid.Fractional.secureAt_iff": {
+    "family": "Contingencies",
+    "statement": "For nonnegative remaining line ratings and a nonnegative shortage limit, dispatch after every allowed stress is possible exactly at or above the regional capacity floor."
+  },
+  "EnergyLib.Grid.Fractional.least_capacity": {
+    "family": "Contingencies",
+    "statement": "The largest clipped regional requirement is the least uniform local capacity guaranteeing adaptive dispatch for every allowed event intensity vector."
+  },
+  "EnergyLib.Grid.Fractional.refute_bid": {
+    "family": "Contingencies",
+    "statement": "Below the capacity floor, a nonempty region and a stress with at most one fractional event defeat every feasible dispatch at the proposed nonnegative capacity."
   }
 }

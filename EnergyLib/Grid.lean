@@ -10,6 +10,7 @@ public import EnergyLib.Grid.DiffusionDissipation
 public import EnergyLib.Grid.EdgeUpdate
 public import EnergyLib.Grid.Equalize
 public import EnergyLib.Grid.ForecastSquares
+public import EnergyLib.Grid.Fractional
 public import EnergyLib.Grid.Frontier
 public import EnergyLib.Grid.GaugeSensor
 public import EnergyLib.Grid.IntegerWitness
