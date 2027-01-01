@@ -72,6 +72,8 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.Contingencies.Rows
 #print axioms EnergyLib.Grid.Contingencies.exists_rows
 #print axioms EnergyLib.Grid.Contingencies.Rows.budget_iff
+#print axioms EnergyLib.Grid.Contingencies.uniformReserve
+#print axioms EnergyLib.Grid.Contingencies.Rows.least_uniformReserve
 #print axioms EnergyLib.Grid.Contingencies.Rows.exactPanel
 #print axioms EnergyLib.Grid.Contingencies.exists_exactPanel
 #print axioms EnergyLib.Grid.Contingencies.Sharp.isolated_iff

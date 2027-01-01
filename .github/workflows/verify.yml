@@ -8,6 +8,7 @@ on:
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
       - 'scripts/check-outage-panel.py'
+      - 'docs/research/outage-panel.json'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -19,6 +20,7 @@ on:
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
       - 'scripts/check-outage-panel.py'
+      - 'docs/research/outage-panel.json'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -83,6 +85,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           git hash-object EnergyLib/Grid/OutagePanel{,Sharp}.lean
           python3 scripts/check-outage-panel.py
+          python3 scripts/check-outage-panel.py docs/research/outage-panel.json --reserve 2 --budget 3
+          lake env leanchecker -v --fresh EnergyLib.Grid.OutagePanel
           lake env leanchecker -v --fresh EnergyLib.Grid.OutagePanelSharp
       - name: Audit renewable sizing and replay its imports
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/storage-floor' }}

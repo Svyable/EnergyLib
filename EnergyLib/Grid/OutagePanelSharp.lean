@@ -62,7 +62,7 @@ theorem panel_lower_bound (n : ℕ) :
       ∀ P : Finset (Finset (Fin n)), ExactPanel 0 0 shock 0 1 P → n ≤ P.card := by
   have supports (j : Fin n) : ∃ S : Finset (Fin n), S.card = j.val + 1 := by
     obtain ⟨S, _, h⟩ := exists_subset_card_eq
-      (show j.val + 1 ≤ (univ : Finset (Fin n)).card by simpa using j.isLt)
+      (show j.val + 1 ≤ (univ : Finset (Fin n)).card by simp)
     exact ⟨S, h⟩
   let S (j : Fin n) := (supports j).choose
   have hS (j : Fin n) : (S j).card = j.val + 1 := (supports j).choose_spec

@@ -105,6 +105,34 @@ theorem Rows.budget_iff (h : Rows d C shock loss k A E)
     rw [gap_affine, hs, Nat.cast_add, Nat.cast_one]
     exact (sub_le_sub ((h r).2.2 S F hs hF) le_rfl).trans (lines r)
 
+/-- How much uniform, fully deliverable reserve is required at each vertex?
+Each retained cut asks for its remaining gap divided by its size. -/
+def uniformReserve (d : ι → ℝ) (C : ι → ι → ℝ) (shock : J → ι → ℝ)
+    (loss : J → ι → ι → ℝ) (A : Fin (Fintype.card ι) → Finset ι)
+    (E : Fin (Fintype.card ι) → Finset J) (L : ℝ) : ℝ :=
+  (insert 0 (univ.image fun r =>
+    (gap (postD d shock (E r)) (postC C loss (E r)) 0 (A r) - L) /
+      ((r.val : ℝ) + 1))).max' ⟨0, mem_insert_self _ _⟩
+
+/-- The reserve computed from the rows is attained and least. The budget
+must be nonnegative. No lower bound on the number of vertices is needed. -/
+theorem Rows.least_uniformReserve (h : Rows d C shock loss k A E)
+    (hC : ∀ F : Finset J, F.card ≤ k → 0 ≤ postC C loss F) {L : ℝ} (hL : 0 ≤ L) :
+    IsLeast {b : ℝ | 0 ≤ b ∧ ∀ F : Finset J, F.card ≤ k → Meets d C shock loss F b L}
+      (uniformReserve d C shock loss A E L) := by
+  have test (b : ℝ) : uniformReserve d C shock loss A E L ≤ b ↔
+      0 ≤ b ∧ ∀ F : Finset J, F.card ≤ k → Meets d C shock loss F b L := by
+    rw [h.budget_iff hC, and_iff_right hL]
+    rw [uniformReserve, max'_le_iff, forall_mem_insert]
+    refine and_congr_right fun _ => ?_
+    rw [Finset.forall_mem_image]
+    simp only [mem_univ, true_implies]
+    refine forall_congr' fun r => ?_
+    have hp : 0 < (r.val : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
+    rw [div_le_iff₀ hp, mul_comm b]
+    constructor <;> intro hb <;> linarith only [hb]
+  exact ⟨(test _).mp le_rfl, fun b hb => (test b).mpr hb⟩
+
 /-- Deduplicating the event sets preserves the whole redispatch test. -/
 theorem Rows.exactPanel [DecidableEq J] (h : Rows d C shock loss k A E)
     (hC : ∀ F : Finset J, F.card ≤ k → 0 ≤ postC C loss F) :

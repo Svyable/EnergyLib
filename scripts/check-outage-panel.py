@@ -7,6 +7,8 @@ throughout. Selection enumerates cuts, not all event sets. The regression
 oracle separately enumerates event sets and solves directed flow problems.
 """
 
+import argparse
+import json
 from collections import deque
 from fractions import Fraction as Q
 from itertools import combinations
@@ -21,7 +23,7 @@ class Row(NamedTuple):
 
 
 def _number(x):
-    if not isinstance(x, (int, Q)):
+    if isinstance(x, bool) or not isinstance(x, (int, Q)):
         raise TypeError("use integers or fractions.Fraction")
     return Q(x)
 
@@ -33,7 +35,7 @@ def _largest(values, k):
 
 def panel(d, C, events, k):
     """Return one witness per nonempty cut size, in order. Indices start at 0."""
-    if not isinstance(k, int) or k < 0:
+    if isinstance(k, bool) or not isinstance(k, int) or k < 0:
         raise ValueError("event budget must be a nonnegative integer")
     n = len(d)
     buses = range(n)
@@ -72,6 +74,14 @@ def shortage(rows, b):
     """Worst minimum total excess after common allowance b per bus."""
     b = _number(b)
     return max([Q(0)] + [w.intercept - len(w.cut) * b for w in rows])
+
+
+def uniform_reserve(rows, limit):
+    """Least common nonnegative allowance that keeps excess within limit."""
+    limit = _number(limit)
+    if limit < 0:
+        raise ValueError("negative aggregate shortage budget")
+    return max([Q(0)] + [(w.intercept - limit) / len(w.cut) for w in rows])
 
 
 def _dispatch(d, C, b):
@@ -130,7 +140,17 @@ def _check(d, C, events, k):
         selected = max([Q(0)] + [values[w.events] for w in rows])
         if max(values.values()) != selected or selected != shortage(rows, b):
             raise AssertionError((d, C, events, k, rows, b, values))
-    return len(cases) * len(tests)
+    solves = len(cases) * len(tests)
+    for limit in [0, 1, Q(5, 3), 3, 10]:
+        reserve = uniform_reserve(rows, limit)
+        if max(_dispatch(d, C, reserve) for d, C in cases.values()) > limit:
+            raise AssertionError(("infeasible reserve", limit, reserve))
+        solves += len(cases)
+        if reserve > 0:
+            if max(_dispatch(d, C, reserve / 2) for d, C in cases.values()) <= limit:
+                raise AssertionError(("smaller reserve passes", limit, reserve))
+            solves += len(cases)
+    return solves
 
 
 def _sharp(n):
@@ -145,7 +165,39 @@ def _sharp(n):
             raise AssertionError((n, r, values))
 
 
+def _evaluate():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("grid", nargs="?", help="JSON input, or omit to run the regression suite")
+    parser.add_argument("--reserve", action="append", default=[], type=Q, help="reserve per bus")
+    parser.add_argument("--budget", action="append", default=[], type=Q, help="total shortage limit")
+    args = parser.parse_args()
+    if args.grid is None:
+        if args.reserve or args.budget:
+            parser.error("a grid file is required for queries")
+        return False
+    try:
+        with open(args.grid, encoding="utf-8") as stream:
+            data = json.load(stream, parse_float=Q)
+        events = [(e["shock"], e["loss"]) for e in data["events"]]
+        rows = panel(data["d"], data["C"], events, data["k"])
+        for w in rows:
+            print(f"cut {w.cut}, events {w.events}: {w.intercept} - {len(w.cut)} b")
+        for b in args.reserve:
+            v = shortage(rows, b)
+            print(f"reserve per bus {b}: worst shortage {v}")
+            for w in rows:
+                if v > 0 and w.intercept - len(w.cut) * b == v:
+                    print(f"  binding cut {w.cut}, events {w.events}")
+        for limit in args.budget:
+            print(f"budget {limit}: least reserve per bus {uniform_reserve(rows, limit)}")
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        parser.error(str(error))
+    return True
+
+
 def main():
+    if _evaluate():
+        return
     # Three possible events, at most one realized. Synthetic kW.
     zero = [[0] * 3 for _ in range(3)]
     demand = [-6, 3, 3]
@@ -158,6 +210,9 @@ def main():
         print(f"cut {w.cut}, events {w.events}: {w.intercept} - {len(w.cut)} b")
     if [w.intercept for w in rows] != [4, 7, 8]:
         raise AssertionError(rows)
+    if uniform_reserve(rows, 3) != 2 or uniform_reserve(rows, 0) != 4:
+        raise AssertionError(rows)
+    print("Least uniform reserves at budgets 3 and 0 kW: 2 and 4 kW per bus")
     solves = _check(demand, capacity, events, 1) + _check([], [], [], 0)
     try:
         panel(demand, capacity, events, 2)
