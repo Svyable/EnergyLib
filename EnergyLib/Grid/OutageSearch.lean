@@ -95,7 +95,7 @@ theorem split_size {L R M : Finset ι} (hL : L = ∅ ∨ Supported d C L)
     exact hm.not_ge (shift_back d C h hxy (hy M))
   · by_contra! h
     rcases hR with rfl | ⟨y, hy⟩
-    · have hu : (univ : Finset ι) = M := eq_of_subset_of_card_le (subset_univ M) h
+    · have hu : (univ : Finset ι) = M := (eq_of_subset_of_card_le (subset_univ M) h).symm
       exact hm'.ne (congrArg (gap d C x) hu)
     have hyx : y ≤ x := by
       by_contra! hbad
@@ -136,7 +136,7 @@ theorem scan_spec {pick : ℝ → Finset ι} (hpick : Oracle d C pick)
       obtain ⟨a, ha⟩ := ih L M hL (Or.inr hs) hl (by omega)
       obtain ⟨b, hb⟩ := ih M R (Or.inr hs) hR hr (by omega)
       unfold M x at h
-      simp only [scan, if_pos h]
+      simp only [scan, ite_eq_left h]
       refine ⟨?_, fun T lt tr y => ?_⟩
       · change (scan d C pick n L M).2 + (scan d C pick n M R).2 + 1 + 1 ≤ _
         omega
@@ -146,7 +146,7 @@ theorem scan_spec {pick : ℝ → Finset ι} (hpick : Oracle d C pick)
         · obtain ⟨U, hu, he⟩ := hb T ht tr y
           exact ⟨U, mem_union.mpr (Or.inr hu), he⟩
     · unfold M x at h
-      simp only [scan, if_neg h]
+      simp only [scan, ite_eq_right h]
       refine ⟨?_, fun T lt tr y => ?_⟩
       · omega
       · have hu : gap d C x T ≤ gap d C x L := (hpick x T).trans (le_of_not_gt h)
