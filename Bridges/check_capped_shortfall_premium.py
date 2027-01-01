@@ -49,6 +49,9 @@ def check(work):
     if re.search(rb"\b(sorry|admit|sorryAx|native_decide|unsafe|implemented_by)\b|^\s*(axiom|constant)\s", client, re.M):
         raise RuntimeError("Unsupported declaration or proof escape")
 
+    # Pinned FinDist.Basic still uses the old stdSimplex API. MEL's
+    # prerequisites report their existing warnings. Keep the donor and
+    # new application warning-free and audit the whole proof below.
     def compile_module(module, source, missing=None):
         target = work / path(module)
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -56,8 +59,9 @@ def check(work):
         src.write_bytes(source)
         out = target.with_suffix(".olean")
         out.unlink(missing_ok=True)
+        strict = ["-DwarningAsError=true"] if module in (CLIENT, donor) else []
         result = subprocess.run(
-            ["lean", "-R", str(work), "-DautoImplicit=false", "-DwarningAsError=true",
+            ["lean", "-R", str(work), "-DautoImplicit=false", *strict,
              "-o", str(out), str(src)], env=env, text=True,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         print(module, "exit", result.returncode, flush=True)
@@ -100,6 +104,16 @@ def check(work):
             raise RuntimeError((n, axioms))
     replay(CLIENT)
 
+    # The last proof inside the donor also uses the attainment lemma.
+    # Change its name throughout that module only. The proofs there are
+    # unchanged, but common_knot must fail at the missing external name.
+    central = "shortfallSlack_attained"
+    print("Hiding", central, "from the unchanged client")
+    compile_module(donor, original.replace(central, "internalAttainment").encode())
+    replay(donor)
+    compile_module(CLIENT, client, central)
+
+    # Start again from the original bytes for the single-deletion test.
     marker = "theorem " + REMOVE + " "
     if original.count(marker) != 1:
         raise RuntimeError("Unexpected donor declaration")
