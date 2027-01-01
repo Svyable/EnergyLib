@@ -8,6 +8,15 @@ engineering claims.
 
 [Open the tools](https://svyable.github.io/EnergyLib/) · [Use the library](#start) · [Theorem catalog](https://svyable.github.io/EnergyLib/catalog.json) · [Pick a task](https://svyable.github.io/EnergyLib/tasks/) · [Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff)
 
+## When do more panels stop saving battery capacity?
+
+[Open the Storage Floor simulator](https://svyable.github.io/EnergyLib/storage-floor/) · [Worked example and exact calculator](docs/research/renewable-sizing.md) · [Lean proof](EnergyLib/Storage/RenewableSaturation.lean)
+
+One kWh of demand in each slot and day profiles (3, 1, 0) and (0, 1, 3) give a sharp tradeoff.
+Raising plant size from 3/4 to 1 reduces the required battery from 5/2 to 2 kWh.
+Two consecutive dark slots prevent any further reduction. The general proof sizes a
+lossless store and a scalable source for every order of a finite menu of day profiles.
+
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)
