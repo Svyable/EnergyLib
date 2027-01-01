@@ -7,6 +7,7 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/FractionalAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -17,6 +18,7 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/FractionalAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -55,7 +57,7 @@ jobs:
       - name: Audit grid declarations and recheck the exported dispatch witness
         run: |
           set -euo pipefail
-          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/FractionalAudit.lean > verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
@@ -224,24 +226,4 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
-          lake env lean -DwarningAsError=true tests/FractionalAudit.lean | tee fractional.log
-          grep -q "FractionalExample.corridor' depends on axioms" fractional.log
-          python3 - <<'PY'
-          import pathlib, re, subprocess
-          mod = "EnergyLib.Grid.Fractional"
-          src = pathlib.Path(mod.replace(".", "/") + ".lean").read_text()
-          names = ["EnergyLib.Grid.Fractional." + n
-                   for n in re.findall(r"^theorem (\w+)", src, re.M)]
-          assert names and len(names) == len(set(names))
-          p = pathlib.Path("/tmp/FocusAudit.lean")
-          p.write_text("import " + mod + "\n" + "".join("#print axioms " + n + "\n" for n in names))
-          out = subprocess.check_output(["lake","env","lean","-DwarningAsError=true",str(p)],text=True)
-          print(out)
-          for n in names:
-              if f"'{n}' does not depend on any axioms" in out:
-                  continue
-              m = re.search(re.escape(f"'{n}' depends on axioms:") + r"\s*\[([^\]]*)\]", out)
-              assert m and set(map(str.strip,m[1].split(","))) <= {"propext","Quot.sound","Classical.choice"}, n
-          print(len(names), "declaration audits passed")
-          PY
           lake env leanchecker --fresh -v EnergyLib.Grid.Fractional

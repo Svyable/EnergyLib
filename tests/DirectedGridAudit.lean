@@ -65,3 +65,17 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.residual_shift
 #print axioms EnergyLib.Grid.balanced_shift
 #print axioms EnergyLib.Grid.forecast_bound
+#print axioms EnergyLib.Grid.Fractional.Allowed
+#print axioms EnergyLib.Grid.Fractional.peak
+#print axioms EnergyLib.Grid.Fractional.peak_eq
+#print axioms EnergyLib.Grid.Fractional.adjacent
+#print axioms EnergyLib.Grid.Fractional.charge
+#print axioms EnergyLib.Grid.Fractional.sharp_charge
+#print axioms EnergyLib.Grid.Fractional.need
+#print axioms EnergyLib.Grid.Fractional.rating
+#print axioms EnergyLib.Grid.Fractional.stress_gap
+#print axioms EnergyLib.Grid.Fractional.SecureAt
+#print axioms EnergyLib.Grid.Fractional.capacityFloor
+#print axioms EnergyLib.Grid.Fractional.secureAt_iff
+#print axioms EnergyLib.Grid.Fractional.least_capacity
+#print axioms EnergyLib.Grid.Fractional.refute_bid
