@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: 0BSD
 module
 
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Tactic
 

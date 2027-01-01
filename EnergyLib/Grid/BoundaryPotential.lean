@@ -125,6 +125,7 @@ theorem disconnected_control :
   · rintro ⟨c, hc⟩
     have h0 := hc 0
     have h2 := hc 2
-    norm_num at h0 h2 <;> linarith
+    norm_num at h0 h2
+    linarith
 
 end EnergyLib.Grid.BoundaryPotential

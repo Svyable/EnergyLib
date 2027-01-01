@@ -57,8 +57,7 @@ theorem parallelDropLimit_attained (g F : ι → ℝ) :
     ∃ i, parallelDropLimit g F = F i / g i := by
   have h : Finset.univ.inf' Finset.univ_nonempty (fun i ↦ F i / g i) ≤
       parallelDropLimit g F := le_rfl
-  obtain ⟨i, _, hi⟩ := (Finset.inf'_le_iff Finset.univ_nonempty
-    (fun i ↦ F i / g i)).1 h
+  obtain ⟨i, _, hi⟩ := (Finset.inf'_le_iff Finset.univ_nonempty).1 h
   exact ⟨i, le_antisymm (parallelDropLimit_le g F i) hi⟩
 
 /-- One native signed rating becomes an absolute phase-difference bound. -/
@@ -78,6 +77,7 @@ theorem parallelFeasible_iff (g F : ι → ℝ) (d : ℝ) (hg : ∀ i, 0 < g i) 
   · intro h i
     exact (parallel_line_iff (g i) (F i) d (hg i)).2 (h i (Finset.mem_univ i))
 
+omit [Nonempty ι] in
 /-- Aggregate transfer is the sum of susceptances times the common drop. -/
 theorem parallelTransfer_eq (g : ι → ℝ) (d : ℝ) :
     parallelTransfer g d = (∑ i, g i) * d := by
@@ -110,6 +110,7 @@ theorem parallelRating_isGreatest (g F : ι → ℝ) (hg : ∀ i, 0 < g i)
   rw [he]
   exact (le_abs_self _).trans (parallelTransfer_bound g F d hg h)
 
+omit [Nonempty ι] in
 /-- If transfers are independent, the sum of ratings is attainable exactly. -/
 theorem independentRating_isGreatest (F : ι → ℝ) (hF : ∀ i, 0 ≤ F i) :
     IsGreatest {z : ℝ | ∃ f : ι → ℝ, (∀ i, edgeFeasible (f i) (F i)) ∧

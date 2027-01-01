@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: 0BSD
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
@@ -65,8 +65,8 @@ theorem total_sq_eq_iff (μ : I → ℝ) :
   · intro h i j
     let N : ℝ := Fintype.card I
     have hN : 0 < N := by
-      letI : Nonempty I := ⟨i⟩
-      exact_mod_cast Fintype.card_pos
+      change 0 < (Fintype.card I : ℝ)
+      exact (Nat.cast_pos' (α := ℝ)).mpr (Fintype.card_pos_iff.mpr ⟨i⟩)
     have hz : (∑ k, (N * μ k - total μ) ^ 2) = 0 := by
       rw [show (∑ k, (N * μ k - total μ) ^ 2) =
         N * (N * squareTotal μ - total μ ^ 2) from centered_sum μ]
@@ -74,7 +74,8 @@ theorem total_sq_eq_iff (μ : I → ℝ) :
       rw [hx, sub_self, mul_zero]
     have hall (k : I) : N * μ k = total μ := by
       have hle : (N * μ k - total μ) ^ 2 ≤ ∑ t, (N * μ t - total μ) ^ 2 :=
-        Finset.single_le_sum (fun t _ ↦ sq_nonneg _) (Finset.mem_univ k)
+        Finset.single_le_sum (f := fun t : I ↦ (N * μ t - total μ) ^ 2)
+          (fun t _ ↦ sq_nonneg (N * μ t - total μ)) (Finset.mem_univ k)
       rw [hz] at hle
       exact sub_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hle (sq_nonneg _)))
     exact mul_left_cancel₀ hN.ne' ((hall i).trans (hall j).symm)
@@ -85,8 +86,10 @@ theorem total_sq_eq_iff (μ : I → ℝ) :
       rw [hf]
       simp only [total, squareTotal, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       ring
-    · letI : IsEmpty I := not_nonempty_iff.mp hn
-      simp [total, squareTotal]
+    · have hc : Fintype.card I = 0 := Fintype.card_eq_zero_iff.mpr (not_nonempty_iff.mp hn)
+      have hu : (Finset.univ : Finset I) = ∅ :=
+        Finset.card_eq_zero.mp (by rw [Finset.card_univ, hc])
+      simp [total, squareTotal, hu]
 
 /-- A single coordinate obeys the sharp finite count/moment bound.
 It holds for every coordinate, not just a maximum or a nonnegative weight. -/
@@ -97,9 +100,7 @@ theorem coordinate_deviation_sq_le (μ : I → ℝ) (i : I) :
   classical
   let e := (Finset.univ : Finset I).erase i
   let N : ℝ := Fintype.card I
-  have hN : 1 ≤ Fintype.card I := by
-    letI : Nonempty I := ⟨i⟩
-    exact Fintype.card_pos
+  have hN : 1 ≤ Fintype.card I := Fintype.card_pos_iff.mpr ⟨i⟩
   have hc : (e.card : ℝ) = N - 1 := by
     dsimp [e, N]
     rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Nat.cast_sub hN]

@@ -39,7 +39,9 @@ theorem abs_error_le (ε e : ι → ℝ) (hb : ∑ j, e j = 0)
   have hl : (∑ j ∈ univ.erase i, -ε j) ≤ ∑ j ∈ univ.erase i, e j :=
     sum_le_sum fun j _ => (abs_le.mp (he j)).1
   rw [sum_neg_distrib] at hl
-  exact le_min (he i) (abs_le.mpr ⟨by linarith, by linarith⟩)
+  unfold otherTolerance at hu
+  unfold sharpTolerance otherTolerance
+  exact le_min (he i) (abs_le.mpr ⟨by linarith only [hsum, hu], by linarith only [hsum, hl]⟩)
 
 /-- The coordinate bound is attained by an admissible error vector with total zero. -/
 theorem abs_error_attained (ε : ι → ℝ) (hε : ∀ j, 0 ≤ ε j) (i : ι) :
@@ -65,7 +67,7 @@ theorem abs_error_attained (ε : ι → ℝ) (hε : ∀ j, 0 ≤ ε j) (i : ι) 
           apply sum_congr rfl
           intro j hj
           simp only [e, ite_eq_right (mem_erase.mp hj).1]
-        _ = _ := by rw [← mul_sum]
+        _ = _ := by rw [← mul_sum]; rfl
     refine ⟨e, ?_, ?_, hei⟩
     · rw [← sum_erase_add univ e (mem_univ i), hsum, hei]
       rw [neg_mul, div_mul_cancel₀ _ hzero, neg_add_cancel]
@@ -80,6 +82,7 @@ theorem abs_error_attained (ε : ι → ℝ) (hε : ∀ j, 0 ≤ ε j) (i : ι) 
         rw [abs_of_nonpos hnonpos, neg_mul, neg_neg]
         simpa using mul_le_mul_of_nonneg_right hq1 (hε j)
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- Without exact total knowledge the own-meter tolerance is always attainable. -/
 theorem unconstrained_attained (ε : ι → ℝ) (hε : ∀ j, 0 ≤ ε j) (i : ι) :
     ∃ e : ι → ℝ, (∀ j, |e j| ≤ ε j) ∧ e i = ε i :=

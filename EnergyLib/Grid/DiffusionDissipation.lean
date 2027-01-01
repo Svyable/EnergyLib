@@ -2,7 +2,7 @@
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -191,5 +191,7 @@ theorem nonstationary_control :
     let π : Fin 2 → ℝ := fun _ => 1
     (∀ i, ∑ j, P i j = 1) ∧ energy π x = 4 ∧ energy π (average P x) = 8 := by
   norm_num [energy, average, Fin.sum_univ_two]
+
+end
 
 end EnergyLib.Grid.Diffusion
