@@ -65,3 +65,16 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.residual_shift
 #print axioms EnergyLib.Grid.balanced_shift
 #print axioms EnergyLib.Grid.forecast_bound
+
+#print axioms EnergyLib.Grid.Contingencies.Meets
+#print axioms EnergyLib.Grid.Contingencies.ExactPanel
+#print axioms EnergyLib.Grid.Contingencies.gap_affine
+#print axioms EnergyLib.Grid.Contingencies.Rows
+#print axioms EnergyLib.Grid.Contingencies.exists_rows
+#print axioms EnergyLib.Grid.Contingencies.Rows.budget_iff
+#print axioms EnergyLib.Grid.Contingencies.Rows.exactPanel
+#print axioms EnergyLib.Grid.Contingencies.exists_exactPanel
+#print axioms EnergyLib.Grid.Contingencies.Sharp.isolated_iff
+#print axioms EnergyLib.Grid.Contingencies.Sharp.flat_excess
+#print axioms EnergyLib.Grid.Contingencies.Sharp.strict_peak
+#print axioms EnergyLib.Grid.Contingencies.Sharp.panel_lower_bound
