@@ -21,7 +21,7 @@ namespace EnergyLib.Planning
 
 open EnergyLib.Storage
 
-variable {V I : Type} [DecidableEq V] [Fintype I] [Nonempty I]
+variable {V I : Type} [Fintype I] [Nonempty I]
 
 structure Row (V : Type) where
   a : V → ℝ
@@ -91,6 +91,8 @@ theorem shrink_step (s : Finset V) (v : V) (r : I → Row V) (x : V → ℝ) (K 
       linarith only [e]
     linarith only [(le_div_iff₀ (neg_pos.mpr hn)).mp hu]
 
+variable [DecidableEq V]
+
 theorem shrink_iff (s : Finset V) (v : V) (hv : v ∉ s) (r : I → Row V) (K : ℝ) :
     Holds (insert v s) r K ↔ Holds s (shrink v r) K := by
   constructor
@@ -134,16 +136,21 @@ theorem quoteCost_iff (vs : List V) (hn : vs.Nodup) (r : I → Row V)
     simp only [List.toFinset_nil, Holds, Row.value, Finset.sum_empty, add_zero, sub_nonneg]
     split
     next he =>
-      simp only [Option.some.injEq, exists_eq_right, scaleFloor_le_iff]
+      let a := fun i => (r i).k
+      let b := fun i => (r i).d
       constructor
-      · rintro ⟨hK,h⟩
+      · rintro ⟨m,hm,hle⟩
+        have eq : scaleFloor a b = m := Option.some.inj hm
+        obtain ⟨hK,h⟩ := (scaleFloor_le_iff a b K).mp (eq.trans_le hle)
         refine ⟨hK,fun _ => 0,fun _ => le_rfl,fun i => ?_⟩
         rcases (hk i).eq_or_lt with hi | hi
         · simpa [← hi] using he i hi.symm
         · rw [mul_comm]
           exact (div_le_iff₀ hi).mp (h i hi)
       · rintro ⟨hK,x,_,h⟩
-        exact ⟨hK,fun i hi => (div_le_iff₀ hi).mpr (by rw [mul_comm]; exact h i)⟩
+        refine ⟨scaleFloor a b,rfl,(scaleFloor_le_iff a b K).mpr ⟨hK,fun i hi => ?_⟩⟩
+        rw [div_le_iff₀ hi, mul_comm]
+        exact h i
     next he =>
       constructor
       · rintro ⟨m,hm,_⟩
