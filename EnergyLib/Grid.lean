@@ -8,4 +8,5 @@ public import EnergyLib.Grid.Equalize
 public import EnergyLib.Grid.Frontier
 public import EnergyLib.Grid.IntegerWitness
 public import EnergyLib.Grid.Islands
+public import EnergyLib.Grid.ResidualMultiplicity
 public import EnergyLib.Grid.Stability
