@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'Bridges/CapacityCertificate.lean'
+      - 'Bridges/CapExpansion.lean'
       - 'Bridges/check_capped_shortfall_premium.py'
       - '.github/workflows/capped-shortfall-premium.yml'
       - 'EnergyLib/Reliability/ReserveQuantile.lean'
@@ -32,7 +33,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           test "$(git -C vendor/mel rev-parse HEAD)" = "830ae6b911fd687c33b2ab08622a62d09da98cd5"
           cmp lean-toolchain vendor/mel/lean-toolchain
-          git hash-object Bridges/CapacityCertificate.lean vendor/mel/MathEconLib/Probability/FinDist/ShortfallSlack.lean
+          git hash-object Bridges/CapacityCertificate.lean Bridges/CapExpansion.lean vendor/mel/MathEconLib/Probability/FinDist/ShortfallSlack.lean
           curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build dependencies
@@ -44,3 +45,5 @@ jobs:
           lake build +EnergyLib.Reliability.ReserveQuantile
       - name: Strict compilation, axiom audit, removal control and fresh replay
         run: lake env python3 -u Bridges/check_capped_shortfall_premium.py
+      - name: Check expansion, remove sharp_premium and replay restored consumer
+        run: lake env python3 -u Bridges/check_capped_shortfall_premium.py --expansion
