@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import sys
 
 
 MODULES = [
@@ -40,12 +41,20 @@ def path(module):
     return Path(*module.split("."))
 
 
-def check(work):
+def check(work, *, expansion=False):
+    modules = MODULES + [CLIENT] if expansion else MODULES
+    client_name = "Bridges.CapExpansion" if expansion else CLIENT
+    declarations = [
+        "shortageGap", "premium_as_peak", "premium_growth", "expansion_budget_iff",
+        "premium_growth_le", "full_growth_iff", "binding_growth"
+    ] if expansion else DECLARATIONS
+    remove = "sharp_premium" if expansion else REMOVE
     env = dict(os.environ)
     env["LEAN_PATH"] = str(work) + os.pathsep + env["LEAN_PATH"]
-    donor = MODULES[-1]
-    original = (MEL / path(donor).with_suffix(".lean")).read_text()
-    client = path(CLIENT).with_suffix(".lean").read_bytes()
+    donor = modules[-1]
+    source_root = Path(".") if expansion else MEL
+    original = (source_root / path(donor).with_suffix(".lean")).read_text()
+    client = path(client_name).with_suffix(".lean").read_bytes()
     if re.search(rb"\b(sorry|admit|sorryAx|native_decide|unsafe|implemented_by)\b|^\s*(axiom|constant)\s", client, re.M):
         raise RuntimeError("Unsupported declaration or proof escape")
 
@@ -59,7 +68,7 @@ def check(work):
         src.write_bytes(source)
         out = target.with_suffix(".olean")
         out.unlink(missing_ok=True)
-        strict = ["-DwarningAsError=true"] if module in (CLIENT, donor) else []
+        strict = ["-DwarningAsError=true"] if module in (client_name, donor, MODULES[-1]) else []
         result = subprocess.run(
             ["lean", "-R", str(work), "-DautoImplicit=false", *strict,
              "-o", str(out), str(src)], env=env, text=True,
@@ -85,13 +94,13 @@ def check(work):
             cmd.append("--verbose")
         subprocess.run(cmd + [module], env=env, check=True)
 
-    for module in MODULES[:-1]:
+    for module in modules[:-1]:
         compile_module(module, (MEL / path(module).with_suffix(".lean")).read_bytes())
     compile_module(donor, original.encode())
-    compile_module(CLIENT, client)
+    compile_module(client_name, client)
     audit = work / "Audit.lean"
-    names = [NAMESPACE + "." + n for n in DECLARATIONS]
-    audit.write_text(f"import {CLIENT}\n" + "".join(f"#print axioms {n}\n" for n in names))
+    names = [NAMESPACE + "." + n for n in declarations]
+    audit.write_text(f"import {client_name}\n" + "".join(f"#print axioms {n}\n" for n in names))
     result = subprocess.run(["lean", "-DwarningAsError=true", str(audit)], env=env,
                             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     print(result.stdout, flush=True)
@@ -102,19 +111,20 @@ def check(work):
     for n, axioms in rows:
         if set(axioms.replace(",", " ").split()) - {"propext", "Classical.choice", "Quot.sound"}:
             raise RuntimeError((n, axioms))
-    replay(CLIENT)
+    replay(client_name)
 
-    # The last proof inside the donor also uses the attainment lemma.
-    # Change its name throughout that module only. The proofs there are
-    # unchanged, but common_knot must fail at the missing external name.
-    central = "shortfallSlack_attained"
-    print("Hiding", central, "from the unchanged client")
-    compile_module(donor, original.replace(central, "internalAttainment").encode())
-    replay(donor)
-    compile_module(CLIENT, client, central)
+    if not expansion:
+        # The last proof inside the donor also uses the attainment lemma.
+        # Change its name throughout that module only. The proofs there are
+        # unchanged, but common_knot must fail at the missing external name.
+        central = "shortfallSlack_attained"
+        print("Hiding", central, "from the unchanged client")
+        compile_module(donor, original.replace(central, "internalAttainment").encode())
+        replay(donor)
+        compile_module(client_name, client, central)
 
     # Start again from the original bytes for the single-deletion test.
-    marker = "theorem " + REMOVE + " "
+    marker = "theorem " + remove + " "
     if original.count(marker) != 1:
         raise RuntimeError("Unexpected donor declaration")
     start = original.rindex("/--", 0, original.index(marker))
@@ -124,17 +134,17 @@ def check(work):
     end = start + 3 + stop.start()
     if original[start:end].count("theorem ") != 1:
         raise RuntimeError("Unexpected removal span")
-    print("Removing", REMOVE, flush=True)
+    print("Removing", remove, flush=True)
     compile_module(donor, (original[:start] + original[end:]).encode())
     replay(donor)
-    compile_module(CLIENT, client, REMOVE)
-    print("Restoring", REMOVE, flush=True)
+    compile_module(client_name, client, remove)
+    print("Restoring", remove, flush=True)
     compile_module(donor, original.encode())
-    compile_module(CLIENT, client)
-    replay(CLIENT, fresh=True)
-    print("PASS", REMOVE, "required by", CLIENT, "with", len(names), "named audits")
+    compile_module(client_name, client)
+    replay(client_name, fresh=True)
+    print("PASS", remove, "required by", client_name, "with", len(names), "named audits")
 
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
-        check(Path(tmp))
+        check(Path(tmp), expansion="--expansion" in sys.argv)
