@@ -53,6 +53,12 @@ Projects are done or not done and must fit several budgets at once. A price on e
 
 Phasor units report bus angles only up to whole turns. With frequency within Δ Hz of nominal, R reports per second and angle error ε, both records together follow the flow for ever exactly when Δ/R + ε/π < 1/2. Subtracting the raw readings first halves that limit. At one report per second, 0.3 Hz and 1.8 degrees, unwrapping each end works and no method based on the raw difference does.
 
+## Least capital for renewable service
+
+[Worked example and proof](docs/research/renewable-design.md) · [Lean theorem](EnergyLib/Grid/RenewableDesign.lean)
+
+Two projects can expand generation, storage or transmission. For a finite set of weather traces, the same investment must work in every trace. Each trace gets its own lossless dispatch. One or two grid cuts certify any positive feasible minimum, and a deficient cut with no return from either project proves impossibility. In the two-hour example, combining generation and storage reduces capital from 8 to 3.8 hypothetical units. All energy still comes from the generator.
+
 ## Reserve procurement under correlated outages
 
 [Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)

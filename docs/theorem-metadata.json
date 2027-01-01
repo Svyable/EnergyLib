@@ -1927,5 +1927,93 @@
   "EnergyLib.Storage.faintYield_storage_iff": {
     "family": "Renewable sizing",
     "statement": "In the infinite faint-yield menu, every finite plant size of at least one needs exactly one usable kWh at minimum."
+  },
+  "EnergyLib.TwoProjects.peak_le_iff": {
+    "family": "Renewable investment",
+    "statement": "The maximum including zero fits a budget exactly when the budget is nonnegative and covers every entry."
+  },
+  "EnergyLib.TwoProjects.peak_attained": {
+    "family": "Renewable investment",
+    "statement": "A positive maximum is attained by one of the indexed entries."
+  },
+  "EnergyLib.TwoProjects.det_pos": {
+    "family": "Renewable investment",
+    "statement": "Opposite strict preferences between two nonnegative returns give a positive determinant."
+  },
+  "EnergyLib.TwoProjects.joint_le": {
+    "family": "Renewable investment",
+    "statement": "Two requirements that favor different projects give a budget lower bound independent of the investment split."
+  },
+  "EnergyLib.TwoProjects.single_le": {
+    "family": "Renewable investment",
+    "statement": "One requirement bounds total spending using its better return."
+  },
+  "EnergyLib.TwoProjects.necessary": {
+    "family": "Renewable investment",
+    "statement": "Every feasible investment passes the zero-return test and all single and paired price tests."
+  },
+  "EnergyLib.TwoProjects.row_le": {
+    "family": "Renewable investment",
+    "statement": "The single-row price and zero-return tests bound the requirement by the best achievable output at this budget."
+  },
+  "EnergyLib.TwoProjects.compatible": {
+    "family": "Renewable investment",
+    "statement": "The paired price test makes the lower spending limit from one row compatible with the upper limit from the other."
+  },
+  "EnergyLib.TwoProjects.allocate": {
+    "family": "Renewable investment",
+    "statement": "Choosing the largest required first-project spend gives a feasible split of any passing budget."
+  },
+  "EnergyLib.TwoProjects.budget_iff": {
+    "family": "Renewable investment",
+    "statement": "The zero-return test and a finite maximum characterize feasible budgets exactly."
+  },
+  "EnergyLib.TwoProjects.witness": {
+    "family": "Renewable investment",
+    "statement": "Every strictly positive price floor is attained by one row or a pair with opposing preferences."
+  },
+  "EnergyLib.TwoProjects.two_rows": {
+    "family": "Renewable investment",
+    "statement": "At most two original requirements rule out every split below the positive price floor."
+  },
+  "EnergyLib.Grid.RenewableDesign.rating_nonneg": {
+    "family": "Renewable investment",
+    "statement": "Nonnegative capital expenditures preserve nonnegative directed ratings."
+  },
+  "EnergyLib.Grid.RenewableDesign.gain_nonneg": {
+    "family": "Renewable investment",
+    "statement": "Each project adds a nonnegative amount of supply and import capability to every cut."
+  },
+  "EnergyLib.Grid.RenewableDesign.serves_iff": {
+    "family": "Renewable investment",
+    "statement": "A dispatch exists in one scenario exactly when the investments cover every cut in that scenario."
+  },
+  "EnergyLib.Grid.RenewableDesign.plan_iff": {
+    "family": "Renewable investment",
+    "statement": "One common investment plan with scenario-specific dispatch is equivalent to covering all scenario cuts."
+  },
+  "EnergyLib.Grid.RenewableDesign.design_iff": {
+    "family": "Renewable investment",
+    "statement": "A capital budget permits service in every scenario exactly when no deficient cut has zero gains and the budget meets the cut price."
+  },
+  "EnergyLib.Grid.RenewableDesign.attain": {
+    "family": "Renewable investment",
+    "statement": "When every deficient cut has positive gain from some project, a shared investment plan attains the computed cost."
+  },
+  "EnergyLib.Grid.RenewableDesign.two_scenarios": {
+    "family": "Renewable investment",
+    "statement": "At most two scenarios suffice to rule out all spending below the positive cut price."
+  },
+  "EnergyLib.TwoProjects.priced_le": {
+    "family": "Renewable investment",
+    "statement": "Two weighted rows give a lower bound on spending whenever each project earns at most one unit of weighted relief per unit of spend."
+  },
+  "EnergyLib.TwoProjects.prices_exist": {
+    "family": "Renewable investment",
+    "statement": "Every positive price floor admits a certificate using nonnegative weights on at most two rows."
+  },
+  "EnergyLib.Grid.RenewableDesign.optimal_iff": {
+    "family": "Renewable investment",
+    "statement": "A feasible positive-cost plan is optimal exactly when two weighted scenario cuts certify its total spend."
   }
 }

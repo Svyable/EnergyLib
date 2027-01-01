@@ -18,6 +18,7 @@ public import EnergyLib.Grid.LaplacianForm
 public import EnergyLib.Grid.OutagePanel
 public import EnergyLib.Grid.OutagePanelSharp
 public import EnergyLib.Grid.ParallelRating
+public import EnergyLib.Grid.RenewableDesign
 public import EnergyLib.Grid.SeparableResponse
 public import EnergyLib.Grid.SpectralMoments
 public import EnergyLib.Grid.Stability
