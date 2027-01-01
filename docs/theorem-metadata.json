@@ -2051,5 +2051,21 @@
   "EnergyLib.Grid.quarter_step_collision": {
     "family": "Directed grid",
     "statement": "At a quarter step of error two isolated two-node grids with different tie counts admit identical reports."
+  },
+  "EnergyLib.Grid.arcCorrection_nonneg": {
+    "family": "Forecast stability",
+    "statement": "At fixed ratings, each directed arc contributes a nonnegative correction when comparing balanced dispatches."
+  },
+  "EnergyLib.Grid.forecast_square_identity": {
+    "family": "Forecast stability",
+    "statement": "Squared forecast change equals squared residual change plus squared net-import change plus twice the sum of arc corrections, even before balancing."
+  },
+  "EnergyLib.Grid.forecast_square_bound": {
+    "family": "Forecast stability",
+    "statement": "At fixed ratings, the sums of squared changes in balanced residuals and net imports together cannot exceed the sum of squared forecast changes."
+  },
+  "EnergyLib.Grid.forecast_square_eq_iff": {
+    "family": "Forecast stability",
+    "statement": "Balanced dispatches attain equality precisely when every arc with changed flow joins two nodes with equal residual changes."
   }
 }

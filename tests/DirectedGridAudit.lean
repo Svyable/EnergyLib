@@ -248,3 +248,9 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.drop_rounding
 #print axioms EnergyLib.Grid.noisy_island_count
 #print axioms EnergyLib.Grid.quarter_step_collision
+#print axioms EnergyLib.Grid.residualChange
+#print axioms EnergyLib.Grid.arcCorrection
+#print axioms EnergyLib.Grid.arcCorrection_nonneg
+#print axioms EnergyLib.Grid.forecast_square_identity
+#print axioms EnergyLib.Grid.forecast_square_bound
+#print axioms EnergyLib.Grid.forecast_square_eq_iff
