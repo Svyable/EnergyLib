@@ -119,13 +119,15 @@ theorem quarter_step_collision (t : ℝ) (ht : 0 < t) :
       · cases i
         · right
           apply le_trans _ (le_abs_self _)
-          simp [residual, p] <;> linarith
+          simp [residual, p]
+          linarith
         · left
           simp [residual, p]
       · right
         cases i
         · apply le_trans _ (le_abs_self _)
-          simp [residual, q] <;> linarith
+          simp [residual, q]
+          linarith
         · apply le_trans _ (neg_le_abs _)
           simp [residual, q]
     · have casesD : d = p ∨ d = q := hd
