@@ -9,4 +9,5 @@ public import EnergyLib.Grid.Frontier
 public import EnergyLib.Grid.IntegerWitness
 public import EnergyLib.Grid.Islands
 public import EnergyLib.Grid.ResidualMultiplicity
+public import EnergyLib.Grid.NoisyMultiplicity
 public import EnergyLib.Grid.Stability

@@ -78,6 +78,8 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Replay noisy multiplicity in a fresh kernel
+        run: lake env leanchecker -v --fresh EnergyLib.Grid.NoisyMultiplicity
       - name: Replay residual multiplicity in a fresh kernel
         run: lake env leanchecker -v --fresh EnergyLib.Grid.ResidualMultiplicity
       - name: Audit renewable sizing and replay its imports

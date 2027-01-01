@@ -71,3 +71,7 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.island_triangle
 #print axioms EnergyLib.Grid.island_multiplicity
 #print axioms EnergyLib.Grid.island_multiplicity_iff
+#print axioms EnergyLib.Grid.island_drop
+#print axioms EnergyLib.Grid.drop_rounding
+#print axioms EnergyLib.Grid.noisy_island_count
+#print axioms EnergyLib.Grid.quarter_step_collision

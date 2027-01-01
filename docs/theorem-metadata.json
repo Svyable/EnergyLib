@@ -1040,6 +1040,22 @@
     "family": "Directed grid",
     "statement": "The three-probe count is exact precisely when no distinct residual lies strictly inside the probe window."
   },
+  "EnergyLib.Grid.island_drop": {
+    "family": "Directed grid",
+    "statement": "Across a residual gap the optimal shortfall drop equals the probe step times the strict upper count."
+  },
+  "EnergyLib.Grid.drop_rounding": {
+    "family": "Directed grid",
+    "statement": "An adjacent drop rounds uniquely if the two absolute errors sum to less than half the step."
+  },
+  "EnergyLib.Grid.noisy_island_count": {
+    "family": "Directed grid",
+    "statement": "Rounding adjacent drops separately recovers the exact tie count at an isolated level under two error budgets."
+  },
+  "EnergyLib.Grid.quarter_step_collision": {
+    "family": "Directed grid",
+    "statement": "At a quarter step of error two isolated two-node grids with different tie counts admit identical reports."
+  },
   "EnergyLib.Grid.excess_nonneg": {
     "family": "Directed grid",
     "statement": "Total unmet energy above a common allowance is nonnegative."
