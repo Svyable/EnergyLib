@@ -42,6 +42,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 def islandValue (d : ι → ℝ) (C f : ι → ι → ℝ) (b : ℝ) : ℝ :=
   gap d C b (island d f b)
 
+/-- The probes may be computed by independent cut maximizations. -/
+theorem islandValue_greatest (hf : Balanced d C f) (b : ℝ) :
+    IsGreatest (Set.range (gap d C b)) (islandValue d C f b) := by
+  refine ⟨⟨island d f b, rfl⟩, ?_⟩
+  rintro _ ⟨S, rfl⟩
+  rw [islandValue, island_eq hf]
+  exact gap_le_excess d hf.1 b S
+
 /-- No node labels are needed in the three observed values. -/
 theorem island_triangle (hf : Balanced d C f) (b h : ℝ) (hh : 0 ≤ h) :
     islandValue d C f (b - h) - 2 * islandValue d C f b + islandValue d C f (b + h) =
@@ -66,5 +74,33 @@ theorem island_multiplicity (hf : Balanced d C f) (b h : ℝ) (hh : 0 < h)
       · simp [hi, max_eq_right hh.le]
       · rw [if_neg hi, max_eq_left (sub_nonpos.mpr ((sep i).resolve_left hi))]
     _ = _ := by simp
+
+/-- The spacing condition is also necessary. Every other interior level
+causes a strictly positive bias, so cancellation cannot restore the count. -/
+theorem island_multiplicity_iff (hf : Balanced d C f) (b h : ℝ) (hh : 0 < h) :
+    (islandValue d C f (b - h) - 2 * islandValue d C f b + islandValue d C f (b + h)) / h =
+      ((Finset.univ.filter fun i => residual d f i = b).card : ℝ) ↔
+      ∀ i, residual d f i = b ∨ h ≤ |residual d f i - b| := by
+  refine ⟨?_, island_multiplicity hf b h hh⟩
+  intro he i
+  rw [island_triangle hf b h hh.le, div_eq_iff hh.ne'] at he
+  by_cases hi : residual d f i = b
+  · exact Or.inl hi
+  right
+  by_contra! hlt
+  refine (ne_of_lt ?_) he.symm
+  calc
+    _ = ∑ j ∈ Finset.univ.filter (fun j => residual d f j = b), h := by simp
+    _ < _ := by
+      rw [Finset.sum_filter]
+      apply Finset.sum_lt_sum
+      · intro j _
+        by_cases hj : residual d f j = b
+        · simp [hj, max_eq_right hh.le]
+        · rw [if_neg hj]
+          exact le_max_left _ _
+      · refine ⟨i, Finset.mem_univ _, ?_⟩
+        rw [if_neg hi]
+        exact lt_of_lt_of_le (sub_pos.mpr hlt) (le_max_right _ _)
 
 end EnergyLib.Grid
