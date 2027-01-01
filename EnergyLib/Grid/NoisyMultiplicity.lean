@@ -109,7 +109,7 @@ theorem quarter_step_collision (t : ℝ) (ht : 0 < t) :
   have val (d : Bool → ℝ) (a : ℝ) :
       islandValue d 0 0 a = max 0 (d true - a) + max 0 (d false - a) := by
     rw [islandValue, island_eq (bal d)]
-    simp [excess, Fintype.sum_bool, residual]
+    simp [excess, residual]
   refine ⟨p, q, ?_, ?_⟩
   · intro d hd
     refine ⟨bal d, ?_, ?_⟩

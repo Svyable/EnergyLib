@@ -7,6 +7,7 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/check_residual_multiplicity.py'
+      - 'tests/check_noisy_multiplicity.py'
       - 'tests/DirectedGridAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
@@ -18,6 +19,7 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/check_residual_multiplicity.py'
+      - 'tests/check_noisy_multiplicity.py'
       - 'tests/DirectedGridAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
@@ -55,6 +57,7 @@ jobs:
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
           python3 tests/check_residual_multiplicity.py
+          python3 tests/check_noisy_multiplicity.py
       - name: Audit grid declarations and recheck the exported dispatch witness
         run: |
           set -euo pipefail
