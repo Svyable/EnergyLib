@@ -7,6 +7,7 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/JointPlanningAudit.lean'
       - 'tests/RenewableSitesAudit.lean'
       - 'tests/check_renewable_sites.py'
       - 'scripts/renewable_sites.py'
@@ -24,6 +25,7 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/JointPlanningAudit.lean'
       - 'tests/RenewableSitesAudit.lean'
       - 'tests/check_renewable_sites.py'
       - 'scripts/renewable_sites.py'
@@ -84,6 +86,7 @@ jobs:
           set -euo pipefail
           printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/PriceRegretAudit.lean > verify-list
           echo tests/RenewableSitesAudit.lean >> verify-list
+          echo tests/JointPlanningAudit.lean >> verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
@@ -103,6 +106,13 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Fresh kernel replay of joint planning
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/joint-lossy-planning' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git hash-object EnergyLib/Planning/{BudgetProjection,JointGrid,JointOutages}.lean
+          lake env leanchecker -v --fresh EnergyLib.Planning.JointOutages
       - name: Replay renewable price regret
         run: lake env leanchecker --fresh EnergyLib.Storage.PriceRegret
       - name: Check outage panel against independent flows
