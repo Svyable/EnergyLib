@@ -17,6 +17,19 @@ on:
       - 'docs/research/renewable-sites.json'
       - 'scripts/check-outage-panel.py'
       - 'docs/research/outage-panel.json'
+      - 'tests/FirmSurplusAudit.lean'
+      - 'tests/LossyFloorAudit.lean'
+      - 'tests/RenewableDesignAudit.lean'
+      - 'tests/KirchhoffAudit.lean'
+      - 'tests/FractionalAudit.lean'
+      - 'tests/IntegrationAudit.lean'
+      - 'tests/check_residual_multiplicity.py'
+      - 'tests/check_noisy_multiplicity.py'
+      - 'tests/check_forecast_squares.py'
+      - 'tests/check_line_outage.py'
+      - 'tests/check_lossy_floor.py'
+      - 'scripts/check-renewable-design.py'
+      - 'scripts/*firm_surplus.py'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -37,6 +50,19 @@ on:
       - 'docs/research/renewable-sites.json'
       - 'scripts/check-outage-panel.py'
       - 'docs/research/outage-panel.json'
+      - 'tests/FirmSurplusAudit.lean'
+      - 'tests/LossyFloorAudit.lean'
+      - 'tests/RenewableDesignAudit.lean'
+      - 'tests/KirchhoffAudit.lean'
+      - 'tests/FractionalAudit.lean'
+      - 'tests/IntegrationAudit.lean'
+      - 'tests/check_residual_multiplicity.py'
+      - 'tests/check_noisy_multiplicity.py'
+      - 'tests/check_forecast_squares.py'
+      - 'tests/check_line_outage.py'
+      - 'tests/check_lossy_floor.py'
+      - 'scripts/check-renewable-design.py'
+      - 'scripts/*firm_surplus.py'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -53,7 +79,7 @@ permissions:
 jobs:
   lean:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,6 +118,7 @@ jobs:
           echo tests/RenewableSitesAudit.lean >> verify-list
           echo tests/JointPlanningAudit.lean >> verify-list
           echo tests/NetworkAudit.lean >> verify-list
+          printf '%s\n' tests/FirmSurplusAudit.lean tests/LossyFloorAudit.lean tests/RenewableDesignAudit.lean tests/KirchhoffAudit.lean tests/FractionalAudit.lean tests/IntegrationAudit.lean >> verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
@@ -307,3 +334,28 @@ jobs:
           print('All 18 named heat-pump axiom audits passed')
           PY
           lake env leanchecker --fresh EnergyLib.Storage.HeatPump
+
+      - name: Recheck integrated exact calculators and synthetic comparisons
+        run: |
+          set -euo pipefail
+          python3 scripts/test_firm_surplus.py -v
+          python3 tests/check_lossy_floor.py
+          python3 scripts/check-renewable-design.py
+          python3 tests/check_residual_multiplicity.py
+          python3 tests/check_noisy_multiplicity.py
+          python3 tests/check_forecast_squares.py
+          python3 tests/check_line_outage.py
+          python3 scripts/check-outage-panel.py docs/research/outage-panel.json --search --reserve 2 --budget 3
+      - name: Strict source checks and fresh kernel replay of the integration closure
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          for source in EnergyLib/Storage/FirmSurplus.lean EnergyLib/Storage/SplitSurplus.lean EnergyLib/Storage/SurplusLP.lean EnergyLib/Storage/LossyFloor.lean EnergyLib/Grid/RenewableDesign.lean EnergyLib/Grid/TwoProjects.lean EnergyLib/Grid/ResidualMultiplicity.lean EnergyLib/Grid/NoisyMultiplicity.lean EnergyLib/Grid/ForecastSquares.lean EnergyLib/Grid/Kirchhoff/Examples.lean EnergyLib/Grid/Kirchhoff/Flow.lean EnergyLib/Grid/Kirchhoff/Outage.lean EnergyLib/Grid/Kirchhoff/Redundancy.lean EnergyLib/Reliability/MarginalOutage.lean EnergyLib/Reliability/ExpansionRate.lean EnergyLib/Grid/Fractional.lean EnergyLib/Grid/OutageSearch.lean EnergyLib/Storage/SharedStart.lean; do
+            git hash-object "$source"
+            lake env lean -DwarningAsError=true "$source"
+          done
+          # One fresh umbrella replay covers the imported modules together.
+          # Recheck the two previously incomplete native replay receipts explicitly.
+          lake env leanchecker -v --fresh EnergyLib
+          lake env leanchecker -v --fresh EnergyLib.Storage.SharedStart
+          lake env leanchecker -v --fresh EnergyLib.Reliability.MarginalOutage
