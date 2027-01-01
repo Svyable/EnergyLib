@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+header a{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit}
+footer a{color:#135c50;font-weight:600;display:inline-flex;min-height:44px;align-items:center;margin-right:16px}
+@media(max-width:360px){header span{max-width:115px;text-align:right}.metric{flex-wrap:wrap}table th{font-size:11px}table td,table th{padding:5px 3px}}
+</style>
+<title>EnergyLib · When do more panels stop helping?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ed;color:#143632;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:950px;margin:auto;padding:25px 26px 38px}header{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.4px}header span{margin-left:auto;color:#4a665d;font-size:12px;letter-spacing:1.4px;text-transform:uppercase}h1,h2,p{margin:0}h1{font:normal clamp(35px,5.1vw,53px)/1.04 Georgia,serif;letter-spacing:-1.6px;max-width:690px;margin:32px 0 12px}h2{font-size:20px;letter-spacing:-.5px}p{max-width:750px}.lede,footer{color:#466259}.top{margin:22px 0;background:#113f38;border-radius:14px;color:white;padding:22px 25px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:28px}.metric{display:flex;justify-content:space-between;align-items:baseline;gap:8px}label,.caption{color:#cfdbcd;font-size:15px}output{font-size:30px;font-weight:650;letter-spacing:-1px}.gold{color:#ffd16b}.hint{font-size:14px;line-height:1.4;color:#deebe5;margin-top:5px;min-height:40px}input{display:block;width:100%;margin:9px 0 12px;accent-color:#ffd16b;cursor:pointer}.presets{display:flex;gap:6px}button{background:transparent;color:inherit;font:inherit;font-weight:600;font-size:14px;border:1px solid #78a59b;border-radius:6px;padding:5px 11px;cursor:pointer;flex:1}button[aria-pressed=true]{color:#173e37;background:#ffd16b;border-color:#ffd16b}button:hover{border-color:white}:focus-visible{outline:3px solid #efae30;outline-offset:3px}.chart,.trace{min-width:0}article{display:grid;grid-template-columns:1fr 1fr;gap:25px}.chart svg{width:100%;height:auto;display:block;margin-top:4px}.chart text{fill:#425d55;font-size:13px}.chart .label{font-weight:600;fill:#145b50}.desc{font-size:14px;color:#50695f;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;margin-top:12px}td,th{padding:5px 6px;border-bottom:1px solid #d5dad0}th{font-size:12px;color:#38574f}td:first-child,th:first-child{text-align:left}tr.dark{background:#dfe9e0}td:last-child{font-weight:700}.cost{border-block:1px solid #b8c7bb;margin:19px 0 15px;padding:15px 0;font-size:16px}summary{font-weight:650;cursor:pointer}details p{font-size:14px;padding-top:8px}footer{margin-top:16px;font-size:13px}code{overflow-wrap:anywhere}@media(max-width:680px){main{padding:18px 16px 28px}.top,article{grid-template-columns:1fr;gap:17px}.top{padding:17px}.hint{min-height:0}header span{font-size:10px}h1{margin-top:22px}}
+</style>
+</head>
+<body><main>
+<header><a href="../"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#efb846"/><path fill="none" stroke="#123e37" stroke-width="3" d="M1 21H9L14 12L19 21H31"/></svg>EnergyLib</a><span>Storage · worked example</span></header>
+<h1>When do more panels stop saving battery capacity?</h1>
+<p class="lede">Each slot needs 1 kWh. One unit of plant yields either (3, 1, 0) or (0, 1, 3) kWh per day. Any order is possible. Change the plant size to find the smallest usable battery that covers them all.</p>
+<section class="top">
+<div><div class="metric"><label for="scale">Plant size</label><output id="x" for="scale">1.00×</output></div>
+<input type="range" min="75" max="200" value="100" id="scale" step="1">
+<div class="presets"><button data-x="75">0.75×</button><button data-x="100">1×</button><button data-x="200">2×</button></div></div>
+<div aria-live="polite"><div class="metric"><span class="caption">Minimum storage</span><output id="battery" class="gold">2.00 kWh</output></div><p id="meaning" class="hint"></p></div>
+</section>
+<article>
+<section class="chart"><h2>Storage required</h2>
+<p class="desc">Below 0.75×, no finite store can cover daily demand.</p>
+<svg viewBox="0 0 400 228" role="img" aria-label="Minimum storage falls from 2.50 kilowatt-hours at 0.75 times to two at one times. It then stays at two.">
+<path d="M51 42H375M51 102H375M51 162H375M51 22V184H375" stroke="#b1c4bb" stroke-width="1" fill="none"/>
+<path d="M51 42L115.8 162H375V184H51Z" fill="#a8caba" opacity=".42"/>
+<path d="M51 42L115.8 162H375" stroke="#146d60" stroke-width="3.5" fill="none"/>
+<g text-anchor="end"><text x="42" y="46">2.50</text><text x="42" y="106">2.25</text><text x="42" y="166">2.00</text></g>
+<g text-anchor="middle"><text x="51" y="205">0.75×</text><text x="115.8" y="205">1×</text><text x="245.4" y="205">1.5×</text><text x="375" y="205">2×</text></g>
+<text x="51" y="14">kWh</text><text x="171" y="146" class="label">Two dark slots set the floor</text>
+<path id="guide" stroke="#996014" stroke-dasharray="4 3" fill="none"/><circle id="dot" r="6.5" fill="#ffc555" stroke="#73500d" stroke-width="2"/>
+</svg></section>
+<section class="trace"><h2>The hardest transition</h2><p class="desc">Day A followed by B, starting full. All values are kWh.</p>
+<table><thead><tr><th>Slot</th><th>Available</th><th>Used for load</th><th>Store at end</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="desc">A3 and B1 need 2 kWh with no generation. Excess energy spills once the battery is full.</p></section>
+</article>
+<p class="cost" id="cost"></p>
+<details><summary>What the Lean proofs establish</summary>
+<p>The complete feasible region in this synthetic example is 4x ≥ 3, B ≥ 2 and 2x + B ≥ 4. Here x is plant size and B is usable storage in kWh. The least battery is max(2, 4 − 2x) when x ≥ 0.75. Under equal normalized prices, the unique minimum of x + B is 3 at x = 1, B = 2.</p>
+<p>For any finite menu, if every zero-yield day has zero demand, the greatest demand in a zero-yield interval gives the minimum storage obtainable with any plant size. Intervals can cross midnight. An infinite menu can behave differently when yield approaches zero.</p>
+<p>Lean declarations include <code>EnergyLib.Storage.renewableSizing_iff</code>, <code>morePlant_saves_storage_iff</code>, <code>twilight_iff</code>, <code>twilight_unique</code> and <code>faintYield_storage_iff</code>. The display applies the formula with integer hundredths. The proof covers the mathematical model.</p></details>
+<footer>Ideal lossless storage, free curtailment, no power limits or imports. The illustrative cost uses one cost unit per unit of plant and one per usable kWh. It excludes real equipment and operating costs. The plant needs renewable energy input.<br>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/docs/research/renewable-sizing.md">Proof guide</a>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/EnergyLib/Storage/RenewableExample.lean">Lean example</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const fixed = n => (n / 100).toFixed(2);
+const scale = get('scale');
+const choices = document.querySelectorAll('button[data-x]');
+function render(){
+  const x = Number(scale.value), B = Math.max(200,400-2*x);
+  get('x').value = fixed(x)+'×';
+  scale.setAttribute('aria-valuetext',fixed(x)+' times');
+  get('battery').value = fixed(B)+' kWh';
+  get('meaning').textContent = x<100 ? 'The two dim slots around midnight add '+fixed(B-200)+' kWh of storage above the dark-slot minimum.' :
+    x===100 ? 'The two dim slots now cover their own loads. A larger plant cannot shorten the two dark slots.' :
+    'The plant produces more in daylight. The same two dark slots still require 2 kWh from storage.';
+  const px=51+(x-75)*324/125, py=162-(B-200)*2.4;
+  get('guide').setAttribute('d','M51 '+py+' H'+px+' V184');
+  get('dot').setAttribute('cx',px);get('dot').setAttribute('cy',py);
+  let level=B;
+  get('rows').innerHTML=[3,1,0,0,1,3].map((g,i)=>{
+    level=Math.min(B,level+g*x-100);
+    return '<tr class="'+(g?'':'dark')+'"><td>'+(i<3?'A':'B')+(i%3+1)+'</td><td>'+fixed(g*x)+'</td><td>1.00</td><td>'+fixed(level)+'</td></tr>';
+  }).join('');
+  get('cost').innerHTML='<strong>Illustrative cost &nbsp; '+fixed(x+B)+' units.</strong> '+(x===100?'This is the unique minimum at equal normalized prices.':'That is '+fixed(x+B-300)+' above the minimum at 1×, assuming equal normalized prices.');
+  for(const b of choices)b.setAttribute('aria-pressed',String(+b.dataset.x===x));
+}
+scale.addEventListener('input',render);
+for(const b of choices)b.onclick=()=>{scale.value=b.dataset.x;render()};
+render();
+</script></body></html>

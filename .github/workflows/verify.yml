@@ -75,6 +75,30 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Audit renewable sizing and replay its imports
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/storage-floor' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git hash-object EnergyLib/Storage/Renewable{Sizing,Saturation,Example}.lean
+          python3 tests/check_renewable_sizing.py --all-scales
+          lake env lean -DwarningAsError=true tests/RenewableSizingAudit.lean | tee sizing.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          names = [l.split()[2] for l in Path('tests/RenewableSizingAudit.lean').read_text().splitlines()
+                   if l.startswith('#print axioms ')]
+          assert len(names) == len(set(names)) == 23
+          log = Path('sizing.log').read_text()
+          for n in names:
+              m = re.search("'" + re.escape(n) + r"' depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  assert {a.strip() for a in m[1].split(',')} <= {'propext','Classical.choice','Quot.sound'}, n
+              else:
+                  assert f"'{n}' does not depend on any axioms" in log, n
+          print('PASS', len(names), 'renewable sizing declarations, standard axioms only')
+          PY
+          lake env leanchecker -v --fresh EnergyLib.Storage.RenewableExample
       - name: Reject a false two kWh witness
         run: |
           set -euo pipefail

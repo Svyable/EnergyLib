@@ -80,6 +80,18 @@ const server=http.createServer((req,res)=>{
      assert.equal(await page.locator('#total').innerText(),'$502.52')
      await page.locator('#bad').click();assert.equal(await page.locator('#total').innerText(),'$1,040')
     }
+    if(!wave&&name==='storage-floor/'){
+     const battery=page.locator('#battery')
+     assert.equal(await battery.textContent(),'2.00 kWh')
+     await page.locator('[data-x="75"]').click()
+     assert.equal(await battery.textContent(),'2.50 kWh')
+     await page.locator('#scale').press('End')
+     assert.equal(await battery.textContent(),'2.00 kWh')
+     assert.equal(await page.locator('#rows tr').count(),6)
+     assert.equal(await page.locator('#rows tr').nth(3).locator('td').last().textContent(),'0.00')
+     await page.locator('summary').click()
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    }
     if(!wave&&name==='fleet/'){
      const resultText=()=>page.locator('#chosen').innerText()
      assert.equal(await resultText(),'55 kW')
