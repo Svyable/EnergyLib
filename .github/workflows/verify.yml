@@ -218,3 +218,30 @@ jobs:
           print('All 18 named heat-pump axiom audits passed')
           PY
           lake env leanchecker --fresh EnergyLib.Storage.HeatPump
+
+      - name: Verify fractional event capacity and the two-node corridor
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/fractional-event-capacity' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          lake env lean -DwarningAsError=true tests/FractionalAudit.lean | tee fractional.log
+          grep -q "FractionalExample.corridor' depends on axioms" fractional.log
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          mod = "EnergyLib.Grid.Fractional"
+          src = pathlib.Path(mod.replace(".", "/") + ".lean").read_text()
+          names = ["EnergyLib.Grid.Fractional." + n
+                   for n in re.findall(r"^theorem (\w+)", src, re.M)]
+          assert names and len(names) == len(set(names))
+          p = pathlib.Path("/tmp/FocusAudit.lean")
+          p.write_text("import " + mod + "\n" + "".join("#print axioms " + n + "\n" for n in names))
+          out = subprocess.check_output(["lake","env","lean","-DwarningAsError=true",str(p)],text=True)
+          print(out)
+          for n in names:
+              if f"'{n}' does not depend on any axioms" in out:
+                  continue
+              m = re.search(re.escape(f"'{n}' depends on axioms:") + r"\s*\[([^\]]*)\]", out)
+              assert m and set(map(str.strip,m[1].split(","))) <= {"propext","Quot.sound","Classical.choice"}, n
+          print(len(names), "declaration audits passed")
+          PY
+          lake env leanchecker --fresh -v EnergyLib.Grid.Fractional
