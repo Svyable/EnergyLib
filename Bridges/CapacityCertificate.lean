@@ -76,7 +76,10 @@ private theorem supporting_price (law : FinDist (Fin m)) (loss : Fin m → ℝ)
     {r cap : ℝ} (hr : 0 ≤ r) (hl : r ≤ cap) :
     ∃ p : ℝ, 0 ≤ p ∧ p ≤ 1 ∧ Optimal law.pmf loss cap p r := by
   refine ⟨strictMass law.pmf loss r, ?_, ?_, ?_⟩
-  · exact Finset.sum_nonneg fun i _ => by split <;> exacts [law.nonneg i, le_rfl]
+  · refine Finset.sum_nonneg fun i _ => ?_
+    split
+    · exact law.nonneg i
+    · exact le_rfl
   · refine le_trans ?_ law.sum_one.le
     apply Finset.sum_le_sum
     intro i _
