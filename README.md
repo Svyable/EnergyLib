@@ -25,7 +25,7 @@ West has 8 kWh in the first hour and East needs 8 kWh in the second. With storag
 
 The native library treats arbitrary finite directed transport networks. It covers all shortage thresholds with one balanced flow, bounds the effect of forecast errors at each node, and gives an exact cut test for redispatch after up to *k* known events. This is a lossless planning model with independent line ratings and full knowledge of the horizon.
 
-[Which outages determine the reserve requirement?](docs/research/outage-panel.md) On a fixed grid with n vertices, at most n realized contingencies decide the full shortage curve. The exact [calculator](scripts/check-outage-panel.py) also returns the least uniform reserve for a specified shortage budget. Finding the list still enumerates regions.
+[Open the Outage Panel simulator](https://svyable.github.io/EnergyLib/outage-panel/) · [Which outages determine the reserve requirement?](docs/research/outage-panel.md) On a fixed grid with n vertices, at most n realized contingencies decide the full shortage curve. The exact [calculator](scripts/check-outage-panel.py) also returns the least uniform reserve for a specified shortage budget. Finding the list still enumerates regions.
 
 ## Reserve procurement under correlated outages
 
