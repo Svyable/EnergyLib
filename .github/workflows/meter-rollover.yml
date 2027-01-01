@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: 0BSD
+name: Meter rollover bridge
+on:
+  push:
+    branches: [main]
+    paths: &paths ['Bridges/MeterRollover*', 'Bridges/check-meter.sh', 'EnergyLib/Foundations/Units.lean', 'tests/meter_rollover.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/meter-rollover.yml']
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [controls, fresh-replay]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Svyable/WaveLib
+          ref: 4f76547419ddbeccc868c52bebcdf4c5e1f53b04
+          path: .wave
+          persist-credentials: false
+      - name: Exact-fraction control
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python3 -I tests/meter_rollover.py
+      - name: Build the units module
+        shell: bash
+        run: |
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          lake exe cache get
+          lake build EnergyLib.Foundations.Units
+      - name: Build, audit, withdraw the donor and replay
+        run: lake env bash Bridges/check-meter.sh .wave ${{ matrix.part }}
