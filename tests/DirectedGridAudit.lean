@@ -238,3 +238,9 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.RenewableDesign.attain
 #print axioms EnergyLib.Grid.RenewableDesign.two_scenarios
 #print axioms EnergyLib.Grid.RenewableDesign.optimal_iff
+#print axioms EnergyLib.Grid.islandValue
+#print axioms EnergyLib.Grid.shortfall_triangle
+#print axioms EnergyLib.Grid.islandValue_greatest
+#print axioms EnergyLib.Grid.island_triangle
+#print axioms EnergyLib.Grid.island_multiplicity
+#print axioms EnergyLib.Grid.island_multiplicity_iff
