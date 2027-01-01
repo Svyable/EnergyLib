@@ -7,6 +7,11 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/RenewableSitesAudit.lean'
+      - 'tests/check_renewable_sites.py'
+      - 'scripts/renewable_sites.py'
+      - 'scripts/renewable_sizing.py'
+      - 'docs/research/renewable-sites.json'
       - 'scripts/check-outage-panel.py'
       - 'docs/research/outage-panel.json'
       - 'EnergyLib/**'
@@ -19,6 +24,11 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/RenewableSitesAudit.lean'
+      - 'tests/check_renewable_sites.py'
+      - 'scripts/renewable_sites.py'
+      - 'scripts/renewable_sizing.py'
+      - 'docs/research/renewable-sites.json'
       - 'scripts/check-outage-panel.py'
       - 'docs/research/outage-panel.json'
       - 'EnergyLib/**'
@@ -56,10 +66,10 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
-      - name: Audit grid declarations and recheck the exported dispatch witness
+      - name: Audit grid and renewable declarations and recheck the dispatch witness
         run: |
           set -euo pipefail
-          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/RenewableSitesAudit.lean > verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
@@ -79,6 +89,10 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Compare renewable designs with exact enumeration
+        run: |
+          python3 tests/check_renewable_sites.py
+          python3 scripts/renewable_sites.py < docs/research/renewable-sites.json
       - name: Check outage panel against independent flows
         run: |
           set -euo pipefail

@@ -1719,5 +1719,61 @@
   "EnergyLib.Grid.SeparableResponse.sequential_response": {
     "family": "Grid separable response",
     "statement": "Lean statement: sequential_response {γ δ : Type*} [Fintype γ] [Fintype δ] (A : Matrix ι α ℝ) (B : Matrix κ β ℝ) (C : Matrix α γ ℝ) (D : Matrix β δ ℝ) (x : γ → ℝ) (y : δ → ℝ) (i : ι) (j : κ) : (((A ⊗ₖ B) * (C ⊗ₖ D)).mulVec (productSignal x y)) (i,j) = ((A * C).mulVec x) i * ((B * D).mulVec y) j"
+  },
+  "EnergyLib.Storage.siteCost_decomposition": {
+    "family": "Renewable site planning",
+    "statement": "Unequal site sizes cost exactly the local quadratic coefficient times the sum of squared deviations above equal splitting."
+  },
+  "EnergyLib.Storage.siteCost_eq_iff": {
+    "family": "Renewable site planning",
+    "statement": "When the local coefficient is positive, only an equal split attains the minimum cost at fixed total plant and site count."
+  },
+  "EnergyLib.Storage.equalSites_attain": {
+    "family": "Renewable site planning",
+    "statement": "An equal split across any positive number of sites attains the balanced bill with nonnegative capacities."
+  },
+  "EnergyLib.Storage.balancedCost_count_iff": {
+    "family": "Renewable site planning",
+    "statement": "Two marginal inequalities determine the cheapest integer site count at fixed plant and storage."
+  },
+  "EnergyLib.Storage.floor_optimal_iff": {
+    "family": "Renewable site planning",
+    "statement": "For a finite day menu, a feasible minimum-battery design is cheapest at fixed count exactly at zero plant or with a qualifying tight window."
+  },
+  "EnergyLib.Storage.siteCost_global_iff_neighbors": {
+    "family": "Renewable site planning",
+    "statement": "Reoptimizing plant and battery at the current and adjacent positive site counts suffices to exclude every cheaper site allocation."
+  },
+  "EnergyLib.Storage.floor_global_iff": {
+    "family": "Renewable site planning",
+    "statement": "At the battery floor, a single window test or zero plant replaces current-count optimization in the joint certificate."
+  },
+  "EnergyLib.Storage.twilightPlant_feasible": {
+    "family": "Renewable site planning",
+    "statement": "The clipped quadratic vertex and its battery serve every order of the two twilight profiles."
+  },
+  "EnergyLib.Storage.twilight_balanced_gap": {
+    "family": "Renewable site planning",
+    "statement": "Moving plant away from the twilight optimum costs at least a quadratic penalty at fixed count."
+  },
+  "EnergyLib.Storage.twilight_balanced_iff": {
+    "family": "Renewable site planning",
+    "statement": "A positive quadratic charge makes the optimum unique for each positive twilight site count."
+  },
+  "EnergyLib.Storage.twilight_separate_optima_fail": {
+    "family": "Renewable site planning",
+    "statement": "Strictly optimal separate decisions can cost 21 while a simultaneous change costs 20.75."
+  },
+  "EnergyLib.Storage.twilight_joint_budget_iff": {
+    "family": "Renewable site planning",
+    "statement": "A synthetic twilight design is affordable under some positive site count exactly when the budget reaches 20.75."
+  },
+  "EnergyLib.Storage.siteCost_lower_bound": {
+    "family": "Renewable site planning",
+    "statement": "Daily balance, dark demand and the first connection fee bound the cost of every feasible site allocation from below."
+  },
+  "EnergyLib.Storage.arbitrarily_low_unitCost_iff": {
+    "family": "Renewable site planning",
+    "statement": "With nonzero load, arbitrarily cheap plant and unlimited sites can approach zero unit cost exactly when dark storage, shared curvature and site fees vanish."
   }
 }
