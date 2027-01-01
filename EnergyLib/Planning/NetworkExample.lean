@@ -13,7 +13,7 @@ east and a later eastern load. Nonnegative activities in kWh are generated,
 sent, charged and withdrawn from the cell before discharge losses.
 A one-hour build buys plant kW, line kW and battery kWh. The battery must
 fit the charged energy plus permanent capacity lost to charging throughput.
-The illustrative fade coefficient is a stress assumption, not field data.
+The illustrative fade coefficient is a synthetic input, not field data.
 -/
 
 @[expose] public section
@@ -26,13 +26,13 @@ def grid : Model (Fin 4) (Fin 3) (Fin 3) (Fin 4) where
   net := [(0,0,1), (0,1,-1), (1,1,deliveredTransfer 1 (19/20)), (1,2,-1),
     (2,2,storageStep (storedIncrement 1 0 (9/10) (9/10)) (99/100) 0),
     (2,3,-1), (3,3,deliveredTransfer 1 (9/10))]
-  use := [(0,0,1), (1,1,1), (2,2,9/10), (2,2,9/1000)]
+  use := [(0,0,1), (1,1,1), (2,2,9/10), (2,2,9/100000)]
   rating := [(0,0,1), (1,1,1), (2,2,1)]
   demand := ![0,0,0,152361/2000]
   capital := ![3,3/2,2]
-  operating := ![1,1/5,201/1000,9/10]
+  operating := ![1,1/5,21882/100000,9/10]
 
-def build : Fin 3 → ℝ := ![100,100,17271/200]
+def build : Fin 3 → ℝ := ![100,100,1710171/20000]
 def dispatch : Fin 4 → ℝ := ![100,100,95,16929/200]
 def energyPrice : Fin 4 → ℝ := ![4,6,9,11]
 def capacityPrice : Fin 3 → ℝ := ![3,3/2,2]
