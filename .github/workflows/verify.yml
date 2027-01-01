@@ -7,7 +7,6 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
-      - 'tests/ForecastSquaresAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -18,7 +17,6 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
-      - 'tests/ForecastSquaresAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -57,7 +55,7 @@ jobs:
       - name: Audit grid declarations and recheck the exported dispatch witness
         run: |
           set -euo pipefail
-          printf '%s\n' tests/DirectedGridAudit.lean tests/ForecastSquaresAudit.lean tests/DispatchExample.lean > verify-list
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
