@@ -1419,5 +1419,17 @@
   "EnergyLib.Grid.Contingencies.Search.clique_iff_violation": {
     "family": "Grid outage screening",
     "statement": "A graph contains a clique of the requested size exactly when the constructed outage budget fails."
+  },
+  "EnergyLib.Grid.Contingencies.Search.graphCap_nonneg": {
+    "family": "Grid outage screening",
+    "statement": "The graph instance has nonnegative zero-one ratings."
+  },
+  "EnergyLib.Grid.Contingencies.Search.internal_count": {
+    "family": "Grid outage screening",
+    "statement": "With needs equal to inward ratings, the cut gap counts all selected ordered edges including the diagonal."
+  },
+  "EnergyLib.Grid.Contingencies.Search.prescribed_iff": {
+    "family": "Grid outage screening",
+    "statement": "A clique exists exactly when a cut of prescribed cardinality attains the square of that size, even with no events."
   }
 }

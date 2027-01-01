@@ -103,3 +103,7 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.Contingencies.Search.active
 #print axioms EnergyLib.Grid.Contingencies.Search.pair_count
 #print axioms EnergyLib.Grid.Contingencies.Search.clique_iff_violation
+#print axioms EnergyLib.Grid.Contingencies.Search.graphCap
+#print axioms EnergyLib.Grid.Contingencies.Search.graphCap_nonneg
+#print axioms EnergyLib.Grid.Contingencies.Search.internal_count
+#print axioms EnergyLib.Grid.Contingencies.Search.prescribed_iff

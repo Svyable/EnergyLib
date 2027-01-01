@@ -320,5 +320,52 @@ theorem clique_iff_violation [Fintype J] (k : ℕ) :
     have hp : (u, v) ∈ active R F := ha.symm ▸ mem_product.mpr ⟨hu, hv⟩
     exact (mem_filter.mp hp).2.resolve_left huv
 
+/-- A second encoding uses no outage at all. A directed rating from j
+to i is one precisely on the diagonal and the ordered edges (i,j). -/
+def graphCap (j i : J) : ℝ := if i = j ∨ R i j then 1 else 0
+
+theorem graphCap_nonneg : 0 ≤ graphCap R := by
+  intro j i
+  change (0 : ℝ) ≤ graphCap R j i
+  unfold graphCap
+  split <;> norm_num
+
+/-- Taking each need equal to its total inward rating makes the cut
+intercept exactly the number of ordered edges inside it, including loops. -/
+theorem internal_count [Fintype J] (S : Finset J) :
+    gap (fun i => ∑ j, graphCap R j i) (graphCap R) 0 S =
+      ((active R S).card : ℝ) := by
+  calc
+    _ = ∑ i ∈ S, ∑ j ∈ S, graphCap R j i := by
+      simp only [gap, incoming, sub_zero]
+      rw [← sum_sub_distrib]
+      refine sum_congr rfl fun i _ => ?_
+      have h := sum_sdiff (f := fun j => graphCap R j i) (subset_univ S)
+      linarith only [h]
+    _ = ∑ _p ∈ active R S, (1 : ℝ) := by
+      simp only [active, sum_filter, sum_product, graphCap]
+    _ = _ := by rw [sum_const, nsmul_eq_mul, mul_one]
+
+/-- Even with no events the optimum for one prescribed size detects
+cliques. Searching the envelope need not compute this stronger output. -/
+theorem prescribed_iff [Fintype J] (k : ℕ) :
+    (∃ S : Finset J, S.card = k ∧ ∀ u ∈ S, ∀ v ∈ S, u ≠ v → R u v) ↔
+    ∃ S : Finset J, S.card = k ∧
+      gap (fun i => ∑ j, graphCap R j i) (graphCap R) 0 S = (k : ℝ) ^ 2 := by
+  refine exists_congr fun S => and_congr_right fun hk => ?_
+  rw [internal_count, ← hk, sq, ← Nat.cast_mul, Nat.cast_inj, ← card_product]
+  have hs : active R S ⊆ S ×ˢ S := filter_subset _ _
+  constructor
+  · intro hc
+    have he : S ×ˢ S ⊆ active R S := by
+      intro p hp
+      obtain ⟨hu, hv⟩ := mem_product.mp hp
+      exact mem_filter.mpr ⟨hp, or_iff_not_imp_left.mpr (hc _ hu _ hv)⟩
+    exact congrArg Finset.card (eq_of_subset_of_card_le hs (card_le_card he))
+  · intro hc u hu v hv huv
+    have he := eq_of_subset_of_card_le hs hc.ge
+    have hp : (u, v) ∈ active R S := by rw [he]; exact mem_product.mpr ⟨hu, hv⟩
+    exact (mem_filter.mp hp).2.resolve_left huv
+
 end PairEvents
 end EnergyLib.Grid.Contingencies.Search
