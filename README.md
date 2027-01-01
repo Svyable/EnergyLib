@@ -17,6 +17,14 @@ Raising plant size from 3/4 to 1 reduces the required battery from 5/2 to 2 kWh.
 Two consecutive dark slots prevent any further reduction. The general proof sizes a
 lossless store and a scalable source for every order of a finite menu of day profiles.
 
+## Which line can you least afford to lose?
+
+[Open Line Trip Desk](https://svyable.github.io/EnergyLib/linetrip/) · [Worked examples and proof guide](docs/research/line-outages.md) · [Lean proof](EnergyLib/Grid/Kirchhoff/Redundancy.lean)
+
+Power follows bus angles, so a dispatcher cannot pick each line's flow. Add a direct 4 MW line beside a 10 MW path, all with equal reactance, and deliverable power falls from 10 to 6 MW. A transport model reports 14.
+
+Give each line a redundancy between 0 (a bridge) and 1. On a connected grid with *n* buses and *m* lines, redundancies total *m* − *n* + 1 whatever the reactances. Losing a line raises reactance-weighted energy by that line's own energy divided by its redundancy. These are linear DC power-flow results with fixed injections.
+
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)
