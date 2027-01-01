@@ -26,3 +26,6 @@ import EnergyLib.Planning.NetworkExample
 #print axioms EnergyLib.Planning.Network.Example.schedule
 #print axioms EnergyLib.Planning.Network.Example.prices
 #print axioms EnergyLib.Planning.Network.Example.minimum
+#print axioms EnergyLib.Planning.Network.scan
+#print axioms EnergyLib.Planning.Network.scan_spec
+#print axioms EnergyLib.Planning.Network.scan_optimal
