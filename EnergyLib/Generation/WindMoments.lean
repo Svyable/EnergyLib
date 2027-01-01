@@ -125,15 +125,15 @@ theorem raw_range (y : ℝ) :
     refine ⟨4,w,x,⟨⟨?_,?_,?_⟩,?_,?_,?_,3,?_,rfl⟩,?_⟩
     · intro i
       fin_cases i <;> norm_num [w] <;> linarith
-    · norm_num [w, Fin.sum_univ_succ] <;> ring
+    · norm_num [w, Fin.sum_univ_succ]; ring
     · intro i
       fin_cases i <;> norm_num [x]
-    · norm_num [avg,w,x,Fin.sum_univ_succ] <;> ring
-    · norm_num [second,avg,w,x,Fin.sum_univ_succ] <;> ring
+    · norm_num [avg,w,x,Fin.sum_univ_succ]; ring
+    · norm_num [second,avg,w,x,Fin.sum_univ_succ]; ring
     · intro i
       fin_cases i <;> norm_num [x]
-    · norm_num [w] <;> linarith
-    · norm_num [power,avg,w,x,output,Fin.sum_univ_succ,min_def,a] <;> ring
+    · norm_num [w]; linarith
+    · norm_num [power,avg,w,x,output,Fin.sum_univ_succ,min_def,a]; ring
 
 def clip (x : Fin n → ℝ) (i : Fin n) : ℝ := min 1 (x i)
 
