@@ -93,6 +93,15 @@ jobs:
         run: |
           python3 tests/check_renewable_sites.py
           python3 scripts/renewable_sites.py < docs/research/renewable-sites.json
+      - name: Replay each renewable planning module against its imports
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/renewable-site-costs' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          for m in Sites Price Joint Twilight UnitCost; do
+            git hash-object "EnergyLib/Storage/Renewable$m.lean"
+            lake env leanchecker -v "EnergyLib.Storage.Renewable$m"
+          done
       - name: Check outage panel against independent flows
         run: |
           set -euo pipefail
@@ -106,6 +115,29 @@ jobs:
           set -euo pipefail
           lake env leanchecker -v --fresh EnergyLib.Grid.OutagePanel
           lake env leanchecker -v --fresh EnergyLib.Grid.OutagePanelSharp
+      - name: Audit complementary generation and replay the module
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/complementary-renewables' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git hash-object EnergyLib/Storage/Complementary.lean
+          lake env lean -DwarningAsError=true tests/ComplementaryAudit.lean | tee sizing.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          names = [l.split()[2] for l in Path('tests/ComplementaryAudit.lean').read_text().splitlines()
+                   if l.startswith('#print axioms ')]
+          assert len(names) == len(set(names)) == 6
+          log = Path('sizing.log').read_text()
+          for n in names:
+              m = re.search("'" + re.escape(n) + r"' depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  assert {a.strip() for a in m[1].split(',')} <= {'propext','Classical.choice','Quot.sound'}, n
+              else:
+                  assert f"'{n}' does not depend on any axioms" in log, n
+          print('PASS', len(names), 'complementary generation declarations, standard axioms only')
+          PY
+          lake env leanchecker -v --fresh EnergyLib.Storage.Complementary
       - name: Audit renewable sizing and replay its imports
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/storage-floor' }}
         run: |
