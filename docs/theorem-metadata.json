@@ -1020,6 +1020,26 @@
     "family": "Directed grid",
     "statement": "The vertices strictly above a threshold give an attaining cut for a balanced flow."
   },
+  "EnergyLib.Grid.shortfall_triangle": {
+    "family": "Directed grid",
+    "statement": "One node contributes a triangular weight to the second difference of shortfall."
+  },
+  "EnergyLib.Grid.islandValue_greatest": {
+    "family": "Directed grid",
+    "statement": "At a balanced flow the canonical island realizes the maximum regional gap."
+  },
+  "EnergyLib.Grid.island_triangle": {
+    "family": "Directed grid",
+    "statement": "Three equally spaced maximum regional gaps measure the triangularly weighted population of nearby residuals."
+  },
+  "EnergyLib.Grid.island_multiplicity": {
+    "family": "Directed grid",
+    "statement": "At an isolated residual level the second difference of maximum gaps divided by the spacing equals the number of tied nodes."
+  },
+  "EnergyLib.Grid.island_multiplicity_iff": {
+    "family": "Directed grid",
+    "statement": "The three-probe count is exact precisely when no distinct residual lies strictly inside the probe window."
+  },
   "EnergyLib.Grid.excess_nonneg": {
     "family": "Directed grid",
     "statement": "Total unmet energy above a common allowance is nonnegative."

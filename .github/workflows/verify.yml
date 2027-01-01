@@ -8,7 +8,6 @@ on:
       - 'tests/DispatchExample.lean'
       - 'tests/check_residual_multiplicity.py'
       - 'tests/DirectedGridAudit.lean'
-      - 'tests/MultiplicityAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -20,7 +19,6 @@ on:
       - 'tests/DispatchExample.lean'
       - 'tests/check_residual_multiplicity.py'
       - 'tests/DirectedGridAudit.lean'
-      - 'tests/MultiplicityAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -60,7 +58,7 @@ jobs:
       - name: Audit grid declarations and recheck the exported dispatch witness
         run: |
           set -euo pipefail
-          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/MultiplicityAudit.lean > verify-list
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"

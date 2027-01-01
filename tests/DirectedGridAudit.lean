@@ -65,3 +65,9 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.residual_shift
 #print axioms EnergyLib.Grid.balanced_shift
 #print axioms EnergyLib.Grid.forecast_bound
+#print axioms EnergyLib.Grid.islandValue
+#print axioms EnergyLib.Grid.shortfall_triangle
+#print axioms EnergyLib.Grid.islandValue_greatest
+#print axioms EnergyLib.Grid.island_triangle
+#print axioms EnergyLib.Grid.island_multiplicity
+#print axioms EnergyLib.Grid.island_multiplicity_iff
