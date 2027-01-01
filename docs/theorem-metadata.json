@@ -1359,5 +1359,61 @@
   "EnergyLib.Grid.Contingencies.Sharp.panel_lower_bound": {
     "family": "Grid outage screening",
     "statement": "For every n there is a grid of n isolated vertices where any exact scenario list needs all n single-event scenarios."
+  },
+  "EnergyLib.Grid.parallelDropLimit_le": {
+    "family": "Parallel corridor",
+    "statement": "Every rating-to-susceptance ratio bounds the common phase drop limit."
+  },
+  "EnergyLib.Grid.parallelDropLimit_nonneg": {
+    "family": "Parallel corridor",
+    "statement": "Nonnegative ratings and positive susceptances give a nonnegative phase drop limit."
+  },
+  "EnergyLib.Grid.parallelDropLimit_attained": {
+    "family": "Parallel corridor",
+    "statement": "A line realizes the minimum ratio."
+  },
+  "EnergyLib.Grid.parallel_line_iff": {
+    "family": "Parallel corridor",
+    "statement": "An individual line rating gives a two-sided phase bound."
+  },
+  "EnergyLib.Grid.parallelFeasible_iff": {
+    "family": "Parallel corridor",
+    "statement": "Shared-angle feasibility is exactly the smallest line interval."
+  },
+  "EnergyLib.Grid.parallelTransfer_eq": {
+    "family": "Parallel corridor",
+    "statement": "Total flow is total susceptance times the common phase drop."
+  },
+  "EnergyLib.Grid.parallelTransfer_bound": {
+    "family": "Parallel corridor",
+    "statement": "Feasible transfer magnitude cannot exceed the corridor rating."
+  },
+  "EnergyLib.Grid.parallelRating_attains": {
+    "family": "Parallel corridor",
+    "statement": "The positive limiting angle attains the corridor rating."
+  },
+  "EnergyLib.Grid.parallelRating_isGreatest": {
+    "family": "Parallel corridor",
+    "statement": "The corridor rating is the largest signed transfer."
+  },
+  "EnergyLib.Grid.independentRating_isGreatest": {
+    "family": "Parallel corridor",
+    "statement": "Independent transfers can use the entire sum of ratings."
+  },
+  "EnergyLib.Grid.parallelRating_le_independent": {
+    "family": "Parallel corridor",
+    "statement": "Shared-angle capacity cannot exceed the sum of ratings."
+  },
+  "EnergyLib.Grid.parallel_two_line_control": {
+    "family": "Parallel corridor",
+    "statement": "Two equal ratings of 2 with susceptances 1 and 3 give capacity 8/3 instead of 4."
+  },
+  "EnergyLib.Grid.topUp_iff": {
+    "family": "Parallel corridor",
+    "statement": "The positive line gaps are the least upgrades for a common phase drop."
+  },
+  "EnergyLib.Grid.schedule_cost_iff": {
+    "family": "Parallel corridor",
+    "statement": "A signed transfer is affordable exactly when the budget covers its priced line gaps."
   }
 }
