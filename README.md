@@ -33,6 +33,12 @@ The native library treats arbitrary finite directed transport networks. It cover
 
 [Open the Outage Panel simulator](https://svyable.github.io/EnergyLib/outage-panel/) · [Which outages determine the reserve requirement?](docs/research/outage-panel.md) On a fixed grid with n vertices, at most n realized contingencies decide the full shortage curve. The exact [calculator](scripts/check-outage-panel.py) also returns the least uniform reserve for a specified shortage budget. Finding the list still enumerates regions.
 
+## Is this project list close to the best one?
+
+[Statement, example and limits](docs/research/price-certificate.md) · [Lean proof](EnergyLib/Planning/PriceCertificate.lean) · [Exact calculator](scripts/price_certificate.py)
+
+Projects are done or not done and must fit several budgets at once. A price on each budget gives a bound that anyone can check by adding up. Some affordable list always comes within (number of budgets) × (largest project value) of every other, however many projects there are, and no smaller multiple works. In the example, prices of 1/2 and 1 prove that a list of four retrofits is the best of all.
+
 ## Can line flow be followed from two bus angles?
 
 [Statement, example and limits](Bridges/PhasorAngle.md) · [Lean bridge to WaveLib](Bridges/PhasorAngle.lean) · [Exact check](tests/phasor_angle.py)
