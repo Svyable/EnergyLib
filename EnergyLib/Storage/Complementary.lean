@@ -101,7 +101,10 @@ theorem mixed_budget_iff (hday : 0 < day)
         ∀ i, need i ≤ x * u i + y * v i := by
     have hm : ∀ a k, k < day → 0 ≤ mixedYield g f x y a k :=
       fun a k h => add_nonneg (mul_nonneg hx (hg a k h)) (mul_nonneg hy (hf a k h))
-    simpa only [plantOutput, one_mul, windowEnergy_mixedYield] using
+    have unitScale : plantOutput (mixedYield g f x y) 1 = mixedYield g f x y := by
+      funext a k
+      exact one_mul _
+    simpa only [unitScale, one_mul, windowEnergy_mixedYield] using
       (allOrders_plant_iff (reserve := reserve) (capacity := capacity) hday hd hm
         (show (0 : ℝ) ≤ 1 from zero_le_one))
   constructor
