@@ -9,6 +9,7 @@ on:
       - 'tests/DirectedGridAudit.lean'
       - 'tests/JointPlanningAudit.lean'
       - 'tests/NetworkAudit.lean'
+      - 'tests/WindMomentsAudit.lean'
       - 'scripts/network_certificate.py'
       - 'tests/RenewableSitesAudit.lean'
       - 'tests/check_renewable_sites.py'
@@ -29,6 +30,7 @@ on:
       - 'tests/DirectedGridAudit.lean'
       - 'tests/JointPlanningAudit.lean'
       - 'tests/NetworkAudit.lean'
+      - 'tests/WindMomentsAudit.lean'
       - 'scripts/network_certificate.py'
       - 'tests/RenewableSitesAudit.lean'
       - 'tests/check_renewable_sites.py'
@@ -92,6 +94,7 @@ jobs:
           echo tests/RenewableSitesAudit.lean >> verify-list
           echo tests/JointPlanningAudit.lean >> verify-list
           echo tests/NetworkAudit.lean >> verify-list
+          echo tests/WindMomentsAudit.lean >> verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
@@ -111,6 +114,13 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Fresh kernel replay of wind moment bounds
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/wind-moment-meter' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git hash-object EnergyLib/Generation/WindMoments.lean
+          lake env leanchecker -v --fresh EnergyLib.Generation.WindMoments
       - name: Replay the sparse network certificate and check the exact benchmark
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/sparse-network-optimum' }}
         run: |
