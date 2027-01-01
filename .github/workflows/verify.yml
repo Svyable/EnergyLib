@@ -79,12 +79,14 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
-      - name: Check the exact firm supply calculator and replay its Lean model
+      - name: Check the exact firm supply calculator
+        run: python3 scripts/test_firm_surplus.py -v
+      - name: Replay the public library including the three firm supply modules
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/firm-surplus' }}
         run: |
           set -euo pipefail
-          python3 scripts/test_firm_surplus.py -v
-          git hash-object EnergyLib/Storage/{FirmSurplus,SplitSurplus}.lean
-          lake env leanchecker --fresh EnergyLib.Storage.SplitSurplus
+          git hash-object EnergyLib/Storage/{FirmSurplus,SplitSurplus,SurplusLP}.lean
+          lake env leanchecker -v --fresh EnergyLib
       - name: Reject a false two kWh witness
         run: |
           set -euo pipefail

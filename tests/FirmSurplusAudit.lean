@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: 0BSD
 import EnergyLib.Storage.SplitSurplus
+import EnergyLib.Storage.SurplusLP
 
 #print axioms EnergyLib.Storage.FirmSurplus.Battery
 #print axioms EnergyLib.Storage.FirmSurplus.Valid
@@ -32,3 +33,9 @@ import EnergyLib.Storage.SplitSurplus
 #print axioms EnergyLib.Storage.FirmSurplus.least_upgrade
 #print axioms EnergyLib.Storage.FirmSurplus.least_upgrade_cost
 #print axioms EnergyLib.Storage.FirmSurplus.split_example
+#print axioms EnergyLib.Storage.FirmSurplus.Boundary
+#print axioms EnergyLib.Storage.FirmSurplus.Boundary.interval
+#print axioms EnergyLib.Storage.FirmSurplus.common_boundary_iff
+#print axioms EnergyLib.Storage.FirmSurplus.step_iff
+#print axioms EnergyLib.Storage.FirmSurplus.LinearTest
+#print axioms EnergyLib.Storage.FirmSurplus.firm_linear_iff

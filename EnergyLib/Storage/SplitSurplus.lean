@@ -113,8 +113,8 @@ theorem split_firm_iff (v : Valid b) (hG : 0 ≤ G) :
       have hn : 0 ≤ splitProfile G a i := by
         unfold splitProfile
         by_cases ht : i = (if a then 0 else 1)
-        · rwa [if_pos ht]
-        · rw [if_neg ht]
+        · rwa [ite_eq_left ht]
+        · rw [ite_eq_right ht]
       exact h.trans (le_add_of_nonneg_left hn)
   have dark : fill b L 0 - draw b L 0 = -(L / b.discharge) := by
     rw [fill, draw, max_eq_left (sub_nonpos.mpr hL), min_eq_right v.input,

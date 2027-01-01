@@ -62,6 +62,28 @@ bounds output over a day by that profile's available energy. The optional
 choice to start full cannot finance an enduring deficit. `nonpassive_control`
 shows why the upper bounds on conversion efficiency matter.
 
+## A linear program for joint planning
+
+[SurplusLP](../../EnergyLib/Storage/SurplusLP.lean) gives a second option when generation
+or equipment ratings are themselves decisions. Fix the efficiencies. Maximize L
+subject to the power test above and one common starting level z. For each profile
+use boundary variables x between 0 and C, with x(0) = z and x(end) ≥ z. In each
+hour write Δ = x(next) − x(now) and impose just three inequalities.
+
+```text
+Δ ≤ ηc I
+Δ ≤ ηc (g − L)
+ηd Δ ≤ g − L
+```
+
+The number of inequalities grows linearly with the number of input slots.
+There are no binary charging modes or pairs of days. These x values are stock
+lower bounds. Run the direct-first rule to obtain a physical dispatch.
+`common_boundary_iff` shows why one z suffices. Choose the largest prefix
+deficit of any profile. Every profile can start there, survive and restore
+at least that level. Conversely, two such plans can be joined at any switch
+without a shortage. `firm_linear_iff` proves both directions.
+
 ## Choosing upgrades for an early or late pulse
 
 For pulse G and round-trip fraction ρ = ηc ηd, `split_firm_iff` gives
@@ -86,7 +108,7 @@ From the repository root, with the pinned Lean and Mathlib dependencies installe
 ```sh
 lake build EnergyLib
 lake env lean -DwarningAsError=true tests/FirmSurplusAudit.lean
-lake env leanchecker --fresh EnergyLib.Storage.SplitSurplus
+lake env leanchecker --fresh EnergyLib
 python3 scripts/test_firm_surplus.py -v
 python3 scripts/firm_surplus.py --day 6 0 --day 0 6 --capacity 3 --input 4 \
   --output 3 --charge 1/2 --discharge 1
