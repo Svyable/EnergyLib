@@ -1347,5 +1347,45 @@
   "EnergyLib.Storage.switching_sharp": {
     "family": "Storage under switching",
     "statement": "With two equal unit draws, either early or late pumping repeated alone needs one unit. Arbitrary switching needs exactly two."
+  },
+  "EnergyLib.Grid.Contingencies.gap_affine": {
+    "family": "Grid outage screening",
+    "statement": "An additional unit of uniform reserve reduces a regional gap by the number of vertices in the region."
+  },
+  "EnergyLib.Grid.Contingencies.exists_rows": {
+    "family": "Grid outage screening",
+    "statement": "One region and one admissible outage per nonzero region size attain the largest gap at zero reserve."
+  },
+  "EnergyLib.Grid.Contingencies.Rows.budget_iff": {
+    "family": "Grid outage screening",
+    "statement": "The retained affine gaps and zero determine all feasible combinations of common allowance and aggregate shortage limit."
+  },
+  "EnergyLib.Grid.Contingencies.Rows.least_uniformReserve": {
+    "family": "Grid outage screening",
+    "statement": "For any nonnegative shortage limit, the largest remaining gap per vertex, floored at zero, is the least feasible common reserve."
+  },
+  "EnergyLib.Grid.Contingencies.Rows.exactPanel": {
+    "family": "Grid outage screening",
+    "statement": "Passing redispatch tests for the retained event sets and the zero lower bound is equivalent to passing all event sets."
+  },
+  "EnergyLib.Grid.Contingencies.exists_exactPanel": {
+    "family": "Grid outage screening",
+    "statement": "At most n actual contingencies decide every common allowance and aggregate shortage limit on the same n-vertex grid."
+  },
+  "EnergyLib.Grid.Contingencies.Sharp.isolated_iff": {
+    "family": "Grid outage screening",
+    "statement": "With zero transmission and zero damage, the budget test reduces to the excess before routing."
+  },
+  "EnergyLib.Grid.Contingencies.Sharp.flat_excess": {
+    "family": "Grid outage screening",
+    "statement": "A common shock on a region of isolated vertices contributes its positive residual times the size of the region at nonnegative allowances."
+  },
+  "EnergyLib.Grid.Contingencies.Sharp.strict_peak": {
+    "family": "Grid outage screening",
+    "statement": "For a positive target size, each competing size gives strictly smaller excess at the separating allowance."
+  },
+  "EnergyLib.Grid.Contingencies.Sharp.panel_lower_bound": {
+    "family": "Grid outage screening",
+    "statement": "For every n there is a grid of n isolated vertices where any exact scenario list needs all n single-event scenarios."
   }
 }

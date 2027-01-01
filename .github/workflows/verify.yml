@@ -7,6 +7,8 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'scripts/check-outage-panel.py'
+      - 'docs/research/outage-panel.json'
       - 'tests/FractionalAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
@@ -18,6 +20,8 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'scripts/check-outage-panel.py'
+      - 'docs/research/outage-panel.json'
       - 'tests/FractionalAudit.lean'
       - 'EnergyLib/**'
       - 'lean-toolchain'
@@ -77,6 +81,19 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Check outage panel against independent flows
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git hash-object EnergyLib/Grid/OutagePanel{,Sharp}.lean
+          python3 scripts/check-outage-panel.py
+          python3 scripts/check-outage-panel.py docs/research/outage-panel.json --reserve 2 --budget 3
+      - name: Replay both outage modules on the research branch
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/sharp-outage-panel' }}
+        run: |
+          set -euo pipefail
+          lake env leanchecker -v --fresh EnergyLib.Grid.OutagePanel
+          lake env leanchecker -v --fresh EnergyLib.Grid.OutagePanelSharp
       - name: Audit renewable sizing and replay its imports
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/storage-floor' }}
         run: |
