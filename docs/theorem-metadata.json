@@ -1319,5 +1319,101 @@
   "EnergyLib.Storage.switching_sharp": {
     "family": "Storage under switching",
     "statement": "With two equal unit draws, either early or late pumping repeated alone needs one unit. Arbitrary switching needs exactly two."
+  },
+  "EnergyLib.Storage.FirmSurplus.draw_nonneg": {
+    "family": "Firm renewable supply",
+    "statement": "A positive discharge efficiency makes the required withdrawal nonnegative."
+  },
+  "EnergyLib.Storage.FirmSurplus.fill_nonneg": {
+    "family": "Firm renewable supply",
+    "statement": "A nonnegative input rating and positive charging efficiency give nonnegative refill capacity."
+  },
+  "EnergyLib.Storage.FirmSurplus.increment_le": {
+    "family": "Firm renewable supply",
+    "statement": "No passive bus dispatch can increase stored energy more than serving demand directly and charging the remaining surplus up to the input rating. Simultaneous charging and discharging are allowed in the comparison."
+  },
+  "EnergyLib.Storage.FirmSurplus.Operates.window": {
+    "family": "Firm renewable supply",
+    "statement": "Every interval's deficit under the best unconstrained stock increments must fit in usable storage, even for a dispatch with perfect foresight."
+  },
+  "EnergyLib.Storage.FirmSurplus.operate_of_supplies": {
+    "family": "Firm renewable supply",
+    "statement": "Convert any feasible stored-side refill plan into a bus dispatch obeying both power ratings when each shortfall fits the output rating."
+  },
+  "EnergyLib.Storage.FirmSurplus.direct_first": {
+    "family": "Firm renewable supply",
+    "statement": "For any serviceable trace, a full initial stock and direct service followed by charging as much as fits achieve the same load without future observations."
+  },
+  "EnergyLib.Storage.FirmSurplus.firm_iff": {
+    "family": "Firm renewable supply",
+    "statement": "A nonnegative constant load is firm exactly when each shortfall respects discharge power and an arbitrary-order refill plan exists for the converted profiles."
+  },
+  "EnergyLib.Storage.FirmSurplus.firm_capacity_iff": {
+    "family": "Firm renewable supply",
+    "statement": "For a nonempty finite menu, firm service is equivalent to the slot power test, daily energy balance and the exact switching drawdown test after conversion losses."
+  },
+  "EnergyLib.Storage.FirmSurplus.Firm.lower": {
+    "family": "Firm renewable supply",
+    "statement": "Spilling the difference serves any smaller nonnegative constant load on the same equipment."
+  },
+  "EnergyLib.Storage.FirmSurplus.Firm.energy_le": {
+    "family": "Firm renewable supply",
+    "statement": "Each allowed profile must supply at least the total load energy for one day. A finite initial stock cannot finance a permanent deficit."
+  },
+  "EnergyLib.Storage.FirmSurplus.firm_windows_iff": {
+    "family": "Firm renewable supply",
+    "statement": "For any menu, output limits and all interval deficit bounds characterize firm supply for a nonnegative load."
+  },
+  "EnergyLib.Storage.FirmSurplus.optimal": {
+    "family": "Firm renewable supply",
+    "statement": "For any nonempty menu of nonnegative generation profiles, even an infinite one, the feasible loads form a closed interval from zero to an attained maximum."
+  },
+  "EnergyLib.Storage.FirmSurplus.nonpassive_control": {
+    "family": "Firm renewable supply",
+    "statement": "An impossible charging efficiency of two permits a false 1 kW steady output with no generation. This exhibits the need for passivity."
+  },
+  "EnergyLib.Storage.FirmSurplus.split_orders_iff": {
+    "family": "Sizing renewable upgrades",
+    "statement": "For one pulse in either of two slots, a pulse must cover a dark slot and the store must cover two consecutive dark slots."
+  },
+  "EnergyLib.Storage.FirmSurplus.pulse_balance_iff": {
+    "family": "Sizing renewable upgrades",
+    "statement": "Net pulse gain covers one dark slot exactly when both the charge rating and the pulse energy meet their efficiency-adjusted bounds."
+  },
+  "EnergyLib.Storage.FirmSurplus.split_firm_iff": {
+    "family": "Sizing renewable upgrades",
+    "statement": "The firm power from an early or late pulse is bounded sharply by discharge power, stored energy for two dark hours, charge power and net available pulse energy."
+  },
+  "EnergyLib.Storage.FirmSurplus.split_design_iff": {
+    "family": "Sizing renewable upgrades",
+    "statement": "Invert the four firm-power ceilings to obtain necessary and sufficient component ratings for a target load."
+  },
+  "EnergyLib.Storage.FirmSurplus.least_upgrade": {
+    "family": "Sizing renewable upgrades",
+    "statement": "For fixed conversion efficiencies, keeping the larger of the installed and required value of each rating is the least feasible upgrade for an early or late pulse."
+  },
+  "EnergyLib.Storage.FirmSurplus.least_upgrade_cost": {
+    "family": "Sizing renewable upgrades",
+    "statement": "The least feasible pulse retrofit minimizes every cost nondecreasing in the four ratings, including nonlinear costs."
+  },
+  "EnergyLib.Storage.FirmSurplus.split_example": {
+    "family": "Sizing renewable upgrades",
+    "statement": "With 6 kW pulses, 3 usable kWh, 4 kW input, 3 kW output and 50% round-trip efficiency, the firm interval is exactly zero through 1.5 kW."
+  },
+  "EnergyLib.Storage.FirmSurplus.Boundary.interval": {
+    "family": "Linear planning for firm supply",
+    "statement": "The increase in a profile's certified stock between any two boundaries cannot exceed the sum of the allowed increments."
+  },
+  "EnergyLib.Storage.FirmSurplus.common_boundary_iff": {
+    "family": "Linear planning for firm supply",
+    "statement": "Separate profile plans sharing one starting stock and restoring at least that stock characterize all within-day and cross-day deficit tests. The largest prefix deficit works."
+  },
+  "EnergyLib.Storage.FirmSurplus.step_iff": {
+    "family": "Linear planning for firm supply",
+    "statement": "Three linear inequalities exactly describe the stock increases no larger than the best passive increment, with fixed conversion efficiencies."
+  },
+  "EnergyLib.Storage.FirmSurplus.firm_linear_iff": {
+    "family": "Linear planning for firm supply",
+    "statement": "A linear program with one shared starting level and one stock variable per profile boundary characterizes firm service for every ordering of a finite nonempty menu."
   }
 }

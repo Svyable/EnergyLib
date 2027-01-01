@@ -1729,5 +1729,127 @@
         "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
       }
     }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/FirmSurplus.lean",
+    "blobSha": "38468b25d3ee44415fbf5ea9119a1863e36aaa60",
+    "proofCommit": "c07eb4ca16c98584c2885a39e56d9bcad497c28d",
+    "workflowRun": 53087148068,
+    "leanJob": 164390058650,
+    "demoJob": 164390058650,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6480,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.FirmSurplus.draw_nonneg",
+      "EnergyLib.Storage.FirmSurplus.fill_nonneg",
+      "EnergyLib.Storage.FirmSurplus.increment_le",
+      "EnergyLib.Storage.FirmSurplus.Operates.window",
+      "EnergyLib.Storage.FirmSurplus.operate_of_supplies",
+      "EnergyLib.Storage.FirmSurplus.direct_first",
+      "EnergyLib.Storage.FirmSurplus.firm_iff",
+      "EnergyLib.Storage.FirmSurplus.firm_capacity_iff",
+      "EnergyLib.Storage.FirmSurplus.Firm.lower",
+      "EnergyLib.Storage.FirmSurplus.Firm.energy_le",
+      "EnergyLib.Storage.FirmSurplus.firm_windows_iff",
+      "EnergyLib.Storage.FirmSurplus.optimal",
+      "EnergyLib.Storage.FirmSurplus.nonpassive_control"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Storage/FirmSurplus.lean": "38468b25d3ee44415fbf5ea9119a1863e36aaa60",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Storage/SwitchingDays.lean": "271e847de71e5c14a0030d0741e9833b72c5d74a",
+        "EnergyLib/Storage/DailyRefill.lean": "e6af018069fd3ef9200fec945b21885afc842c73",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/SplitSurplus.lean",
+    "blobSha": "4ae77b74955b9e0a24487359a73671d37ca89fc2",
+    "proofCommit": "c07eb4ca16c98584c2885a39e56d9bcad497c28d",
+    "workflowRun": 53087148068,
+    "leanJob": 164390058650,
+    "demoJob": 164390058650,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6480,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.FirmSurplus.split_orders_iff",
+      "EnergyLib.Storage.FirmSurplus.pulse_balance_iff",
+      "EnergyLib.Storage.FirmSurplus.split_firm_iff",
+      "EnergyLib.Storage.FirmSurplus.split_design_iff",
+      "EnergyLib.Storage.FirmSurplus.least_upgrade",
+      "EnergyLib.Storage.FirmSurplus.least_upgrade_cost",
+      "EnergyLib.Storage.FirmSurplus.split_example"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Storage/SplitSurplus.lean": "4ae77b74955b9e0a24487359a73671d37ca89fc2",
+        "EnergyLib/Storage/FirmSurplus.lean": "38468b25d3ee44415fbf5ea9119a1863e36aaa60",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Storage/SwitchingDays.lean": "271e847de71e5c14a0030d0741e9833b72c5d74a",
+        "EnergyLib/Storage/DailyRefill.lean": "e6af018069fd3ef9200fec945b21885afc842c73",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/SurplusLP.lean",
+    "blobSha": "d2604f70f79a58bdec1b155634d16ebfaccf6b5f",
+    "proofCommit": "c07eb4ca16c98584c2885a39e56d9bcad497c28d",
+    "workflowRun": 53087148068,
+    "leanJob": 164390058650,
+    "demoJob": 164390058650,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6480,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.FirmSurplus.Boundary.interval",
+      "EnergyLib.Storage.FirmSurplus.common_boundary_iff",
+      "EnergyLib.Storage.FirmSurplus.step_iff",
+      "EnergyLib.Storage.FirmSurplus.firm_linear_iff"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Storage/SurplusLP.lean": "d2604f70f79a58bdec1b155634d16ebfaccf6b5f",
+        "EnergyLib/Storage/FirmSurplus.lean": "38468b25d3ee44415fbf5ea9119a1863e36aaa60",
+        "EnergyLib/Foundations/StorageOperations.lean": "dbec2a328f69cdd69b84c726f889e4583165e354",
+        "EnergyLib/Storage/SwitchingDays.lean": "271e847de71e5c14a0030d0741e9833b72c5d74a",
+        "EnergyLib/Storage/DailyRefill.lean": "e6af018069fd3ef9200fec945b21885afc842c73",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
   }
 ]
