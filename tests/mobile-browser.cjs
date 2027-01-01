@@ -219,6 +219,17 @@ async function checkMarkMotion(browser,origin){
      assert.equal(await shortage(),'3')
      assert.deepEqual(errors,[])
     }
+    if(name==='wind-lab/'){
+     for(const [button,value] of [['low','50.0%'],['high','80.0%'],['a','28.125%'],['b','34.375%']]){
+      await page.locator('#'+button).click()
+      assert.equal(await page.locator(button.length>1?'#power':'#actual').textContent(),value)
+      if(button.length===1)assert.equal(await page.locator('#error').textContent(),'3.125 points')
+     }
+     await page.locator('#mix').fill('50')
+     assert.equal(await page.locator('#power').textContent(),'65.0%')
+     assert.equal(await page.locator('#actual').textContent(),'65.000%')
+     assert.deepEqual(errors,[])
+    }
     // Footer is actually reachable and its visible target retains the exact URL.
     await page.getByRole('link',{name:name===''?'Explore the Svyable galaxy':'Explore LibLib',exact:true}).scrollIntoViewIfNeeded()
     assert.ok(await page.getByRole('link',{name:name===''?'Explore the Svyable galaxy':'Explore LibLib',exact:true}).isVisible())
