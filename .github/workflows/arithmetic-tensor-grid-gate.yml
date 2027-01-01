@@ -1,0 +1,218 @@
+# SPDX-License-Identifier: 0BSD
+name: Ten finite grid transfer mechanisms exact gate
+on:
+  push:
+    branches: [research/arithmetic-tensor-grid-gate]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Exact source pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "998dcf8f3b86bcf5a0d22de118da9ec3981a71e9"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/arithmetic-tensor-grid-gate.yml"
+          test "$(git hash-object EnergyLib/Foundations/Transmission.lean)" = "eda003a4039cb62910398a6cd656e4eec2c2d0"
+          test "$(git hash-object lakefile.toml)" = "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+          test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git hash-object EnergyLib/Grid/KronStar.lean)" = "dcf157509088954e5519429a04b881e3de9032f3"
+          test "$(git hash-object EnergyLib/Grid/LaplacianForm.lean)" = "9b179b53b24174c42ef2907794ae54ba72c3c6ed"
+          test "$(git hash-object EnergyLib/Grid/SpectralMoments.lean)" = "169d1fbf47629c125fb7b9c92c7675ad82bc4163"
+          test "$(git hash-object EnergyLib/Grid/GaugeSensor.lean)" = "c23d937df32bf15345008c03fc1e7ac2b613bda9"
+          test "$(git hash-object EnergyLib/Grid/BoundaryPotential.lean)" = "55c44e9bd863f52777e2283f966a9b541efbcd7b"
+          test "$(git hash-object EnergyLib/Grid/ParallelRating.lean)" = "3f99dc1ca6677921fd36b8a2ddb6b4dfff961961"
+          test "$(git hash-object EnergyLib/Grid/EdgeUpdate.lean)" = "85e769c9690be1813170b4445efeae5d1abdfc27"
+          test "$(git hash-object EnergyLib/Grid/ConservedMeter.lean)" = "d477212b1c54d1d1792db3db589419af36f4e09f"
+          test "$(git hash-object EnergyLib/Grid/DiffusionDissipation.lean)" = "1ab6574883f3dcd6f0d4b5bb77873520ff86f187"
+          test "$(git hash-object EnergyLib/Grid/SeparableResponse.lean)" = "1240f022c34e29add90ac5e27a1a19348adc04cf"
+          test "$(git hash-object tests/KronStarAudit.lean)" = "c31329ebf1688948b2b66e07a559ccc401834bb6"
+          test "$(git hash-object tests/ConservedMeterAudit.lean)" = "c7f12f47bb4c4f75163c16c37bc12cdd85975844"
+          test "$(git hash-object tests/SeparableResponseAudit.lean)" = "4f55de9b57c551a197fcbb6e2442d01aa6518833"
+          echo "EXACT_HEAD=$(git rev-parse HEAD)"
+          ! grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib/Grid/KronStar.lean EnergyLib/Grid/LaplacianForm.lean EnergyLib/Grid/SpectralMoments.lean EnergyLib/Grid/GaugeSensor.lean EnergyLib/Grid/BoundaryPotential.lean EnergyLib/Grid/ParallelRating.lean EnergyLib/Grid/EdgeUpdate.lean EnergyLib/Grid/ConservedMeter.lean EnergyLib/Grid/DiffusionDissipation.lean EnergyLib/Grid/SeparableResponse.lean tests/KronStarAudit.lean tests/ConservedMeterAudit.lean tests/SeparableResponseAudit.lean
+      - name: Install original Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pinned Mathlib dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          lean --version
+          lake exe cache get Mathlib.Tactic Mathlib.LinearAlgebra.Matrix.Kronecker Mathlib.Algebra.Order.BigOperators.Ring.Finset Mathlib.Algebra.BigOperators.Fin Mathlib.Data.Finset.Lattice.Fold Mathlib.Data.Fin.VecNotation
+          mkdir -p .lake/build/lib/lean/tests tests
+          cat > /tmp/atc-axioms.py <<'PY'
+          import re, sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          names = [line.split()[2] for line in Path(sys.argv[2]).read_text().splitlines() if line.startswith('#print axioms ')]
+          assert names and len(names) == len(set(names))
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in names:
+              m = re.search(r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  assert {x.strip() for x in m[1].split(',') if x.strip()} <= allowed, name
+              else:
+                  assert f"'{name}' does not depend on any axioms" in log, name
+          print(f"PASS {len(names)} named standard-only declarations")
+          PY
+      - name: ATC-E001 KronStar strict and fresh
+        id: e01
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.KronStar
+          lake env lean -DwarningAsError=true EnergyLib/Grid/KronStar.lean
+          printf '%s\n' 'import EnergyLib.Grid.KronStar' '#print axioms EnergyLib.Grid.KronStar.total' '#print axioms EnergyLib.Grid.KronStar.center' '#print axioms EnergyLib.Grid.KronStar.form' '#print axioms EnergyLib.Grid.KronStar.pairWeight' '#print axioms EnergyLib.Grid.KronStar.terminalFlow' '#print axioms EnergyLib.Grid.KronStar.meshFlow' '#print axioms EnergyLib.Grid.KronStar.dcLineFlow_swap' '#print axioms EnergyLib.Grid.KronStar.dcLineFlow_shift' '#print axioms EnergyLib.Grid.KronStar.sum_centered' '#print axioms EnergyLib.Grid.KronStar.center_balance' '#print axioms EnergyLib.Grid.KronStar.form_decomposition' '#print axioms EnergyLib.Grid.KronStar.form_min' '#print axioms EnergyLib.Grid.KronStar.form_eq_min_iff' '#print axioms EnergyLib.Grid.KronStar.pairWeight_nonneg' '#print axioms EnergyLib.Grid.KronStar.pairWeight_symm' '#print axioms EnergyLib.Grid.KronStar.mesh_antisymm' '#print axioms EnergyLib.Grid.KronStar.sum_meshFlow' '#print axioms EnergyLib.Grid.KronStar.form_pair' '#print axioms EnergyLib.Grid.KronStar.terminal_capacity_iff' > tests/ArithmeticTransferAudit01.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit01.olean tests/ArithmeticTransferAudit01.lean | tee /tmp/ArithmeticTransferAudit01.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit01.log tests/ArithmeticTransferAudit01.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/KronStarAudit.olean tests/KronStarAudit.lean
+          lake env leanchecker -v --fresh tests.KronStarAudit
+          lake env leanchecker -v --fresh EnergyLib.Grid.KronStar
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit01
+          echo "ATC-E001 VERIFIED 19 NAMED"
+      - name: ATC-E002 LaplacianForm strict and fresh
+        id: e02
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.LaplacianForm
+          lake env lean -DwarningAsError=true EnergyLib/Grid/LaplacianForm.lean
+          printf '%s\n' 'import EnergyLib.Grid.LaplacianForm' '#print axioms EnergyLib.Grid.LaplacianForm.laplacian' '#print axioms EnergyLib.Grid.LaplacianForm.pairing' '#print axioms EnergyLib.Grid.LaplacianForm.gauge_shift' '#print axioms EnergyLib.Grid.LaplacianForm.two_pairing_eq' '#print axioms EnergyLib.Grid.LaplacianForm.reciprocity' '#print axioms EnergyLib.Grid.LaplacianForm.dirichlet' '#print axioms EnergyLib.Grid.LaplacianForm.pairing_nonneg' '#print axioms EnergyLib.Grid.LaplacianForm.pairing_eq_zero_iff' '#print axioms EnergyLib.Grid.LaplacianForm.two_terminal_energy' '#print axioms EnergyLib.Grid.LaplacianForm.isolated_zero_energy' > tests/ArithmeticTransferAudit02.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit02.olean tests/ArithmeticTransferAudit02.lean | tee /tmp/ArithmeticTransferAudit02.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit02.log tests/ArithmeticTransferAudit02.lean
+          lake env leanchecker -v --fresh EnergyLib.Grid.LaplacianForm
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit02
+          echo "ATC-E002 VERIFIED 10 NAMED"
+      - name: ATC-E003 SpectralMoments strict and fresh
+        id: e03
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.SpectralMoments
+          lake env lean -DwarningAsError=true EnergyLib/Grid/SpectralMoments.lean
+          printf '%s\n' 'import EnergyLib.Grid.SpectralMoments' '#print axioms EnergyLib.Grid.SpectralMoments.total' '#print axioms EnergyLib.Grid.SpectralMoments.squareTotal' '#print axioms EnergyLib.Grid.SpectralMoments.total_sq_le' '#print axioms EnergyLib.Grid.SpectralMoments.centered_sum' '#print axioms EnergyLib.Grid.SpectralMoments.total_sq_eq_iff' '#print axioms EnergyLib.Grid.SpectralMoments.coordinate_deviation_sq_le' '#print axioms EnergyLib.Grid.SpectralMoments.effective_rank_le' '#print axioms EnergyLib.Grid.SpectralMoments.sharp_three_mode' '#print axioms EnergyLib.Grid.SpectralMoments.uniform_effective_rank' > tests/ArithmeticTransferAudit03.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit03.olean tests/ArithmeticTransferAudit03.lean | tee /tmp/ArithmeticTransferAudit03.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit03.log tests/ArithmeticTransferAudit03.lean
+          lake env leanchecker -v --fresh EnergyLib.Grid.SpectralMoments
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit03
+          echo "ATC-E003 VERIFIED 9 NAMED"
+      - name: ATC-E004 GaugeSensor strict and fresh
+        id: e04
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.GaugeSensor
+          lake env lean -DwarningAsError=true EnergyLib/Grid/GaugeSensor.lean
+          printf '%s\n' 'import EnergyLib.Grid.GaugeSensor' '#print axioms EnergyLib.Grid.GaugeSensor.common_bias' '#print axioms EnergyLib.Grid.GaugeSensor.signed_error' '#print axioms EnergyLib.Grid.GaugeSensor.error_bound' '#print axioms EnergyLib.Grid.GaugeSensor.upper_corner' '#print axioms EnergyLib.Grid.GaugeSensor.lower_corner' '#print axioms EnergyLib.Grid.GaugeSensor.error_attains' '#print axioms EnergyLib.Grid.GaugeSensor.robust_edge_iff' '#print axioms EnergyLib.Grid.GaugeSensor.separate_bias_control' '#print axioms EnergyLib.Grid.GaugeSensor.exact_capacity_control' > tests/ArithmeticTransferAudit04.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit04.olean tests/ArithmeticTransferAudit04.lean | tee /tmp/ArithmeticTransferAudit04.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit04.log tests/ArithmeticTransferAudit04.lean
+          lake env leanchecker -v --fresh EnergyLib.Grid.GaugeSensor
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit04
+          echo "ATC-E004 VERIFIED 9 NAMED"
+      - name: ATC-E005 BoundaryPotential strict and fresh
+        id: e05
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.BoundaryPotential
+          lake env lean -DwarningAsError=true EnergyLib/Grid/BoundaryPotential.lean
+          printf '%s\n' 'import EnergyLib.Grid.BoundaryPotential' '#print axioms EnergyLib.Grid.BoundaryPotential.TriangleLaw' '#print axioms EnergyLib.Grid.BoundaryPotential.Represents' '#print axioms EnergyLib.Grid.BoundaryPotential.anchored' '#print axioms EnergyLib.Grid.BoundaryPotential.represents_triangle' '#print axioms EnergyLib.Grid.BoundaryPotential.triangle_diagonal' '#print axioms EnergyLib.Grid.BoundaryPotential.triangle_antisymm' '#print axioms EnergyLib.Grid.BoundaryPotential.anchored_represents' '#print axioms EnergyLib.Grid.BoundaryPotential.triangle_iff_exists' '#print axioms EnergyLib.Grid.BoundaryPotential.anchored_unique' '#print axioms EnergyLib.Grid.BoundaryPotential.represents_iff_shift' '#print axioms EnergyLib.Grid.BoundaryPotential.dc_of_representation' '#print axioms EnergyLib.Grid.BoundaryPotential.nonzero_triangle' '#print axioms EnergyLib.Grid.BoundaryPotential.cycleDiff' '#print axioms EnergyLib.Grid.BoundaryPotential.cycle_control' '#print axioms EnergyLib.Grid.BoundaryPotential.disconnected_control' > tests/ArithmeticTransferAudit05.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit05.olean tests/ArithmeticTransferAudit05.lean | tee /tmp/ArithmeticTransferAudit05.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit05.log tests/ArithmeticTransferAudit05.lean
+          lake env leanchecker -v --fresh EnergyLib.Grid.BoundaryPotential
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit05
+          echo "ATC-E005 VERIFIED 15 NAMED"
+      - name: ATC-E006 ParallelRating strict and fresh
+        id: e06
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.ParallelRating
+          lake env lean -DwarningAsError=true EnergyLib/Grid/ParallelRating.lean
+          printf '%s\n' 'import EnergyLib.Grid.ParallelRating' '#print axioms EnergyLib.Grid.parallelDropLimit' '#print axioms EnergyLib.Grid.ParallelFeasible' '#print axioms EnergyLib.Grid.parallelTransfer' '#print axioms EnergyLib.Grid.parallelRating' '#print axioms EnergyLib.Grid.parallelDropLimit_le' '#print axioms EnergyLib.Grid.parallelDropLimit_nonneg' '#print axioms EnergyLib.Grid.parallelDropLimit_attained' '#print axioms EnergyLib.Grid.parallel_line_iff' '#print axioms EnergyLib.Grid.parallelFeasible_iff' '#print axioms EnergyLib.Grid.parallelTransfer_eq' '#print axioms EnergyLib.Grid.parallelTransfer_bound' '#print axioms EnergyLib.Grid.parallelRating_attains' '#print axioms EnergyLib.Grid.parallelRating_isGreatest' '#print axioms EnergyLib.Grid.independentRating_isGreatest' '#print axioms EnergyLib.Grid.parallelRating_le_independent' '#print axioms EnergyLib.Grid.parallel_two_line_control' > tests/ArithmeticTransferAudit06.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit06.olean tests/ArithmeticTransferAudit06.lean | tee /tmp/ArithmeticTransferAudit06.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit06.log tests/ArithmeticTransferAudit06.lean
+          lake env leanchecker -v --fresh EnergyLib.Grid.ParallelRating
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit06
+          echo "ATC-E006 VERIFIED 16 NAMED"
+      - name: ATC-E007 EdgeUpdate strict and fresh
+        id: e07
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.EdgeUpdate
+          lake env lean -DwarningAsError=true EnergyLib/Grid/EdgeUpdate.lean
+          printf '%s\n' 'import EnergyLib.Grid.EdgeUpdate' '#print axioms EnergyLib.Grid.edgeFlowIncrement' '#print axioms EnergyLib.Grid.edgeArcIncrement' '#print axioms EnergyLib.Grid.edgeUpdatedFlow' '#print axioms EnergyLib.Grid.edgeQuadratic' '#print axioms EnergyLib.Grid.dcLineFlow_update' '#print axioms EnergyLib.Grid.edgeUpdatedFlow_at' '#print axioms EnergyLib.Grid.edgeUpdatedFlow_other' '#print axioms EnergyLib.Grid.edgeArc_outgoing_sum' '#print axioms EnergyLib.Grid.edgeArc_incoming_sum' '#print axioms EnergyLib.Grid.netInjection_edge_update' '#print axioms EnergyLib.Grid.netInjection_edge_from' '#print axioms EnergyLib.Grid.netInjection_edge_to' '#print axioms EnergyLib.Grid.netInjection_edge_other' '#print axioms EnergyLib.Grid.edge_update_conserves' '#print axioms EnergyLib.Grid.edgeQuadratic_update' '#print axioms EnergyLib.Grid.networkQuadratic_update' '#print axioms EnergyLib.Grid.edgeQuadratic_update_zero_iff' '#print axioms EnergyLib.Grid.edge_update_invisible_iff' '#print axioms EnergyLib.Grid.edge_update_control' > tests/ArithmeticTransferAudit07.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit07.olean tests/ArithmeticTransferAudit07.lean | tee /tmp/ArithmeticTransferAudit07.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit07.log tests/ArithmeticTransferAudit07.lean
+          lake env leanchecker -v --fresh EnergyLib.Grid.EdgeUpdate
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit07
+          echo "ATC-E007 VERIFIED 19 NAMED"
+      - name: ATC-E008 ConservedMeter strict and fresh
+        id: e08
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.ConservedMeter
+          lake env lean -DwarningAsError=true EnergyLib/Grid/ConservedMeter.lean
+          printf '%s\n' 'import EnergyLib.Grid.ConservedMeter' '#print axioms EnergyLib.Grid.ConservedMeter.otherTolerance' '#print axioms EnergyLib.Grid.ConservedMeter.sharpTolerance' '#print axioms EnergyLib.Grid.ConservedMeter.abs_error_le' '#print axioms EnergyLib.Grid.ConservedMeter.abs_error_attained' '#print axioms EnergyLib.Grid.ConservedMeter.unconstrained_attained' > tests/ArithmeticTransferAudit08.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit08.olean tests/ArithmeticTransferAudit08.lean | tee /tmp/ArithmeticTransferAudit08.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit08.log tests/ArithmeticTransferAudit08.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ConservedMeterAudit.olean tests/ConservedMeterAudit.lean
+          lake env leanchecker -v --fresh tests.ConservedMeterAudit
+          lake env leanchecker -v --fresh EnergyLib.Grid.ConservedMeter
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit08
+          echo "ATC-E008 VERIFIED 5 NAMED"
+      - name: ATC-E009 DiffusionDissipation strict and fresh
+        id: e09
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.DiffusionDissipation
+          lake env lean -DwarningAsError=true EnergyLib/Grid/DiffusionDissipation.lean
+          printf '%s\n' 'import EnergyLib.Grid.DiffusionDissipation' '#print axioms EnergyLib.Grid.Diffusion.average' '#print axioms EnergyLib.Grid.Diffusion.weightedTotal' '#print axioms EnergyLib.Grid.Diffusion.energy' '#print axioms EnergyLib.Grid.Diffusion.rowSpread' '#print axioms EnergyLib.Grid.Diffusion.weighted_conservation' '#print axioms EnergyLib.Grid.Diffusion.row_identity' '#print axioms EnergyLib.Grid.Diffusion.rowSpread_nonneg' '#print axioms EnergyLib.Grid.Diffusion.rowSpread_zero_iff' '#print axioms EnergyLib.Grid.Diffusion.energy_dissipation' '#print axioms EnergyLib.Grid.Diffusion.energy_nonincrease' '#print axioms EnergyLib.Grid.Diffusion.energy_eq_iff' '#print axioms EnergyLib.Grid.Diffusion.two_state_control' '#print axioms EnergyLib.Grid.Diffusion.nonstationary_control' > tests/ArithmeticTransferAudit09.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit09.olean tests/ArithmeticTransferAudit09.lean | tee /tmp/ArithmeticTransferAudit09.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit09.log tests/ArithmeticTransferAudit09.lean
+          lake env leanchecker -v --fresh EnergyLib.Grid.DiffusionDissipation
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit09
+          echo "ATC-E009 VERIFIED 13 NAMED"
+      - name: ATC-E010 SeparableResponse strict and fresh
+        id: e10
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.SeparableResponse
+          lake env lean -DwarningAsError=true EnergyLib/Grid/SeparableResponse.lean
+          printf '%s\n' 'import EnergyLib.Grid.SeparableResponse' '#print axioms EnergyLib.Grid.SeparableResponse.productSignal' '#print axioms EnergyLib.Grid.SeparableResponse.product_response' '#print axioms EnergyLib.Grid.SeparableResponse.product_row_sum' '#print axioms EnergyLib.Grid.SeparableResponse.sequential_response' > tests/ArithmeticTransferAudit10.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/ArithmeticTransferAudit10.olean tests/ArithmeticTransferAudit10.lean | tee /tmp/ArithmeticTransferAudit10.log
+          python3 /tmp/atc-axioms.py /tmp/ArithmeticTransferAudit10.log tests/ArithmeticTransferAudit10.lean
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/SeparableResponseAudit.olean tests/SeparableResponseAudit.lean
+          lake env leanchecker -v --fresh tests.SeparableResponseAudit
+          lake env leanchecker -v --fresh EnergyLib.Grid.SeparableResponse
+          lake env leanchecker -v --fresh tests.ArithmeticTransferAudit10
+          echo "ATC-E010 VERIFIED 4 NAMED"
+      - name: All ten gates and native grid umbrella
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "ATC-E001: ${{ steps.e01.outcome }}"
+          echo "ATC-E002: ${{ steps.e02.outcome }}"
+          echo "ATC-E003: ${{ steps.e03.outcome }}"
+          echo "ATC-E004: ${{ steps.e04.outcome }}"
+          echo "ATC-E005: ${{ steps.e05.outcome }}"
+          echo "ATC-E006: ${{ steps.e06.outcome }}"
+          echo "ATC-E007: ${{ steps.e07.outcome }}"
+          echo "ATC-E008: ${{ steps.e08.outcome }}"
+          echo "ATC-E009: ${{ steps.e09.outcome }}"
+          echo "ATC-E010: ${{ steps.e10.outcome }}"
+          test "${{ steps.e01.outcome }} ${{ steps.e02.outcome }} ${{ steps.e03.outcome }} ${{ steps.e04.outcome }} ${{ steps.e05.outcome }} ${{ steps.e06.outcome }} ${{ steps.e07.outcome }} ${{ steps.e08.outcome }} ${{ steps.e09.outcome }} ${{ steps.e10.outcome }}" = "success success success success success success success success success success"
+          lake build EnergyLib.Grid
+          lake env lean -DwarningAsError=true EnergyLib/Grid.lean
