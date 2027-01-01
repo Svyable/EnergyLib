@@ -1,4 +1,60 @@
 {
+  "EnergyLib.Storage.scaleFloor_le_iff": {
+    "family": "Renewable sizing",
+    "statement": "A nonnegative size clears all positive-denominator ratio constraints exactly when it reaches their maximum with zero."
+  },
+  "EnergyLib.Storage.windowEnergy_nonneg": {
+    "family": "Renewable sizing",
+    "statement": "Nonnegative hourly values have nonnegative total in every sizing window."
+  },
+  "EnergyLib.Storage.dayTest_iff_windows": {
+    "family": "Renewable sizing",
+    "statement": "One family of inequalities tests recurring balance, within-day deficits and transitions between day types."
+  },
+  "EnergyLib.Storage.windowEnergy_surplus": {
+    "family": "Renewable sizing",
+    "statement": "The net energy in each window is scaled generation less demand."
+  },
+  "EnergyLib.Storage.allOrders_plant_iff": {
+    "family": "Renewable sizing",
+    "statement": "With lossless storage, service in every order is equivalent to covering each window with generation and its allowed storage credit."
+  },
+  "EnergyLib.Storage.allOrders_minimumPlant_iff": {
+    "family": "Renewable sizing",
+    "statement": "Given usable storage, check zero-yield windows separately. The maximum remaining size ratio gives the least plant size."
+  },
+  "EnergyLib.Storage.zeroYield_iff": {
+    "family": "Renewable sizing",
+    "statement": "Zero-yield days must have no demand. The other zero-yield windows fix the usable storage floor."
+  },
+  "EnergyLib.Storage.renewableSizing_iff": {
+    "family": "Renewable sizing",
+    "statement": "The exact design region combines the zero-yield day test, the dark storage floor and the plant size bound at the chosen capacity."
+  },
+  "EnergyLib.Storage.morePlant_saves_storage_iff": {
+    "family": "Renewable sizing",
+    "statement": "From a feasible design with a finite menu, every larger plant permits a smaller battery exactly when usable capacity exceeds the dark floor."
+  },
+  "EnergyLib.Storage.twilight_iff": {
+    "family": "Renewable sizing",
+    "statement": "The two three-hour profiles require plant size x and storage B satisfying 4x ≥ 3, B ≥ 2 and 2x + B ≥ 4."
+  },
+  "EnergyLib.Storage.twilight_budget_iff": {
+    "family": "Renewable sizing",
+    "statement": "With unit prices, the two twilight profiles admit a design exactly at budgets of three or more."
+  },
+  "EnergyLib.Storage.twilight_unique": {
+    "family": "Renewable sizing",
+    "statement": "The sole feasible twilight design costing at most three has one unit of plant and two usable kWh."
+  },
+  "EnergyLib.Storage.faintYield_pos": {
+    "family": "Renewable sizing",
+    "statement": "Every slot has positive yield in the infinite menu with arbitrarily faint first slots."
+  },
+  "EnergyLib.Storage.faintYield_storage_iff": {
+    "family": "Renewable sizing",
+    "statement": "In the infinite faint-yield menu, every finite plant size of at least one needs exactly one usable kWh at minimum."
+  },
   "__license": "CC0-1.0",
   "EnergyLib.Storage.prefix_zero": {
     "family": "Balance",

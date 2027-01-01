@@ -1,6 +1,116 @@
 [
   {
     "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/RenewableSizing.lean",
+    "blobSha": "c42727711c2d7793d7c9b52f26a56391f7234115",
+    "proofCommit": "a090fc4bdfe80c07c962977564d36e0e77ba2da2",
+    "workflowRun": 53089570486,
+    "leanJob": 164397723325,
+    "demoJob": 164397723475,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6480,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.scaleFloor_le_iff",
+      "EnergyLib.Storage.windowEnergy_nonneg",
+      "EnergyLib.Storage.dayTest_iff_windows",
+      "EnergyLib.Storage.windowEnergy_surplus",
+      "EnergyLib.Storage.allOrders_plant_iff",
+      "EnergyLib.Storage.allOrders_minimumPlant_iff"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Storage/RenewableSizing.lean": "c42727711c2d7793d7c9b52f26a56391f7234115",
+        "EnergyLib/Storage/SwitchingDays.lean": "271e847de71e5c14a0030d0741e9833b72c5d74a",
+        "EnergyLib/Storage/DailyRefill.lean": "e6af018069fd3ef9200fec945b21885afc842c73",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/RenewableSaturation.lean",
+    "blobSha": "191e019cdb8f92bbaba2861c9e114c7b4bde8fa6",
+    "proofCommit": "a090fc4bdfe80c07c962977564d36e0e77ba2da2",
+    "workflowRun": 53089570486,
+    "leanJob": 164397723325,
+    "demoJob": 164397723475,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6480,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.zeroYield_iff",
+      "EnergyLib.Storage.renewableSizing_iff",
+      "EnergyLib.Storage.morePlant_saves_storage_iff"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Storage/RenewableSaturation.lean": "191e019cdb8f92bbaba2861c9e114c7b4bde8fa6",
+        "EnergyLib/Storage/RenewableSizing.lean": "c42727711c2d7793d7c9b52f26a56391f7234115",
+        "EnergyLib/Storage/SwitchingDays.lean": "271e847de71e5c14a0030d0741e9833b72c5d74a",
+        "EnergyLib/Storage/DailyRefill.lean": "e6af018069fd3ef9200fec945b21885afc842c73",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Storage/RenewableExample.lean",
+    "blobSha": "d6badb8456596bc83bfa9dc00f1cca2256fbca8a",
+    "proofCommit": "a090fc4bdfe80c07c962977564d36e0e77ba2da2",
+    "workflowRun": 53089570486,
+    "leanJob": 164397723325,
+    "demoJob": 164397723475,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6480,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Storage.twilight_iff",
+      "EnergyLib.Storage.twilight_budget_iff",
+      "EnergyLib.Storage.twilight_unique",
+      "EnergyLib.Storage.faintYield_pos",
+      "EnergyLib.Storage.faintYield_storage_iff"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Storage/RenewableExample.lean": "d6badb8456596bc83bfa9dc00f1cca2256fbca8a",
+        "EnergyLib/Storage/RenewableSaturation.lean": "191e019cdb8f92bbaba2861c9e114c7b4bde8fa6",
+        "EnergyLib/Storage/RenewableSizing.lean": "c42727711c2d7793d7c9b52f26a56391f7234115",
+        "EnergyLib/Storage/SwitchingDays.lean": "271e847de71e5c14a0030d0741e9833b72c5d74a",
+        "EnergyLib/Storage/DailyRefill.lean": "e6af018069fd3ef9200fec945b21885afc842c73",
+        "EnergyLib/Storage/SpillCapacity.lean": "302ecbcad2a6d445f8c76313676886bc2bf82e8a",
+        "EnergyLib/Storage/PrefixCapacity.lean": "85f1f3403c54d3a76807c43746d6f7726e7593bf"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
     "source": "EnergyLib/Storage/PrefixCapacity.lean",
     "blobSha": "07fd0404429680b599b43431daa85dbb53168347",
     "proofCommit": "df93aabdfa07bdbbb346987239cc51aa82636a59",
