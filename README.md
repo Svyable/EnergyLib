@@ -67,6 +67,12 @@ Phasor units report bus angles only up to whole turns. With frequency within Δ 
 
 Two projects can expand generation, storage or transmission. For a finite set of weather traces, the same investment must work in every trace. Each trace gets its own lossless dispatch. One or two grid cuts certify any positive feasible minimum, and a deficient cut with no return from either project proves impossibility. In the two-hour example, combining generation and storage reduces capital from 8 to 3.8 hypothetical units. All energy still comes from the generator.
 
+## How often must a meter that rolls over be read?
+
+[Statement, example and limits](Bridges/MeterRollover.md) · [Lean bridge to WaveLib](Bridges/MeterRollover.lean) · [Exact check](tests/meter_rollover.py)
+
+A register that starts again after P kWh, read every h hours within ε kWh, gives the energy for ever exactly when (B − A)h + 4ε < P, where the power lies between A and B kW. Beyond that, a closed formula gives the energy per reading that no method can recover. A 16-bit watt-hour register on a load of up to 100 kW works every half hour. Every hour, any method can be wrong by 32.768 kWh per hour.
+
 ## Reserve procurement under correlated outages
 
 [Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)
