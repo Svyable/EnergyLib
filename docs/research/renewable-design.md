@@ -53,6 +53,7 @@ there is a dispatch exactly when every row satisfies $a_i x+b_i y ≥ r_i$.
 1. **Test reachability.** If both returns vanish on a positive requirement,
    every budget fails. Always run this test before interpreting the price.
 2. **Price each row.** Take $r_i/\max(a_i,b_i)$ for each positive denominator.
+   This is a signed lower bound. Step 4 clips the final price at zero.
 3. **Price opposing pairs.** For $a_i>b_i$ and $b_j>a_j$ include
 
    $$\frac{(b_j-a_j)r_i+(a_i-b_i)r_j}{a_i b_j-b_i a_j}.$$
@@ -87,6 +88,30 @@ The two-hour example uses the whole horizon with weight 3/5 and the
 second hour with weight 1. The weighted returns are 1 for each project.
 The weighted shortfall is 19/5. Checking these two cuts avoids searching
 through the other cuts. The dispatch checks still cover every scenario.
+
+## A full year with two prices
+
+The [rational checker](../../scripts/check-renewable-design.py) includes a
+synthetic 8,760-hour stress test. Every day has twelve high-yield hours
+and twelve low-yield hours. Demand is 1 kWh each hour. The first project
+provides 1 or ¼ kWh per unit spent depending on the hour. The second adds
+12 kWh of storage capacity per unit spent. Storage starts and ends empty.
+
+Spending 8/5 on generation and 3/5 on storage charges the store by
+0.6 kWh per high-yield hour and draws the same amount in each low-yield
+hour. Peak stock is 7.2 kWh. The checker verifies every hourly balance
+and every carry limit. Two prices then certify a minimum cost of 11/5.
+
+| Cut | Requirement | Generation return | Storage return | Weight |
+| --- | ---: | ---: | ---: | ---: |
+| All hours | 8,760 | 5,475 | 0 | 1/7,300 |
+| All low-yield hours | 4,380 | 1,095 | 4,380 | 1/4,380 |
+
+The second cut counts exactly one incoming carry arc each day. The two
+weights give each project a weighted return of 1. Changing one flow by
+1 Wh or replacing the second price with the first fails the check.
+This is an exact arithmetic regression on a constructed trace. It is
+separate from the Lean proof and provides no evidence about weather.
 
 ## Using the model
 

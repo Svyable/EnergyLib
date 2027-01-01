@@ -76,7 +76,79 @@ def check(nodes, arcs):
     return opt
 
 
+def certify(scenarios, x, y, prices):
+    """Check one shared build, one flow per scenario and two cut prices.
+
+    Each scenario is (nodes, arcs, flows) in the format above. A price is
+    (scenario index, set of node indices, weight). Use exact arithmetic.
+    Returns True on valid certificates. No cut or vertex enumeration.
+    """
+    def exact(*values):
+        return all(type(t) in (int, Q) for t in values)
+
+    if not exact(x, y) or min(x, y) < 0 or len(prices) != 2:
+        return False
+    for nodes, arcs, flows in scenarios:
+        if len(arcs) != len(flows):
+            return False
+        spare = []
+        for d, a, b in nodes:
+            if not exact(d, a, b) or min(a, b) < 0:
+                return False
+            spare.append(a*x + b*y - d)
+        for (i, j, c, a, b), flow in zip(arcs, flows):
+            if not (type(i) is int and type(j) is int and 0 <= i < len(nodes)
+                    and 0 <= j < len(nodes) and exact(c, a, b, flow)
+                    and min(c, a, b) >= 0 and 0 <= flow <= c + a*x + b*y):
+                return False
+            spare[i] -= flow
+            spare[j] += flow
+        if any(t < 0 for t in spare):
+            return False
+
+    value = left = right = 0
+    for w, inside, weight in prices:
+        if not (type(w) is int and 0 <= w < len(scenarios) and exact(weight)
+                and weight >= 0 and isinstance(inside, (frozenset, set))):
+            return False
+        nodes, arcs, _ = scenarios[w]
+        if any(type(i) is not int or not 0 <= i < len(nodes) for i in inside):
+            return False
+        r, a, b = (sum(nodes[i][k] for i in inside) for k in range(3))
+        for i, j, c, da, db in arcs:
+            if j in inside and i not in inside:
+                r, a, b = r - c, a + da, b + db
+        value += weight*r
+        left += weight*a
+        right += weight*b
+    return left <= 1 and right <= 1 and value == x + y
+
+
+def synthetic_year():
+    """A periodic stress test with a finite, empty-start, empty-end store."""
+    hours = range(365*24)
+    nodes = [(1, 1 if t % 24 < 12 else Q(1, 4), 0) for t in hours]
+    arcs = [(t, t + 1, 0, 0, 12) for t in range(len(hours) - 1)]
+    x, y = Q(8, 5), Q(3, 5)
+    flows = [y*min(1 + t % 24, 23 - t % 24) for t, *_ in arcs]
+    whole = (0, set(hours), Q(1, 7300))
+    dim = (0, {t for t in hours if t % 24 >= 12}, Q(1, 4380))
+    scenarios = [(nodes, arcs, flows)]
+    assert certify(scenarios, x, y, [whole, dim])
+    assert not certify(scenarios, x, y, [whole, whole])
+    flows[0] += Q(1, 1000)
+    assert not certify(scenarios, x, y, [whole, dim])
+    print("PASS synthetic year: 8,760 hourly balances, 2 prices, cost 11/5, "
+          "bad price and 1 Wh flow error rejected")
+
+
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run with assertions enabled to execute all checks.")
+    synthetic_year()
+    # One cut from each of two scenarios, each needing a different project.
+    assert certify([([(1, 1, 0)], [], []), ([(1, 0, 1)], [], [])], 1, 1,
+                   [(0, {0}, 1), (1, {0}, 1)])
     day = [(1, 1, 0), (2, Q(1, 4), 0)]
     store = [(0, 1, 0, 0, 1)]
     assert check(day, store) == (Q(19, 5), (Q(12, 5), Q(7, 5), Q(7, 5)))

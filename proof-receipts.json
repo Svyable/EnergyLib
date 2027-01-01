@@ -1729,5 +1729,92 @@
         "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
       }
     }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Grid/TwoProjects.lean",
+    "blobSha": "09320d6c4a921b3e2bf934d425a8bf4d1d660217",
+    "proofCommit": "ebbaec8255d21bc885778bbe5eff59ad7a69211f",
+    "workflowRun": 53087193001,
+    "leanJob": 164390195265,
+    "demoJob": 164390195468,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6478,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.TwoProjects.peak_le_iff",
+      "EnergyLib.TwoProjects.peak_attained",
+      "EnergyLib.TwoProjects.det_pos",
+      "EnergyLib.TwoProjects.joint_le",
+      "EnergyLib.TwoProjects.single_le",
+      "EnergyLib.TwoProjects.necessary",
+      "EnergyLib.TwoProjects.row_le",
+      "EnergyLib.TwoProjects.compatible",
+      "EnergyLib.TwoProjects.allocate",
+      "EnergyLib.TwoProjects.budget_iff",
+      "EnergyLib.TwoProjects.witness",
+      "EnergyLib.TwoProjects.two_rows",
+      "EnergyLib.TwoProjects.priced_le",
+      "EnergyLib.TwoProjects.prices_exist"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Grid/TwoProjects.lean": "09320d6c4a921b3e2bf934d425a8bf4d1d660217"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
+  },
+  {
+    "license": "CC0-1.0",
+    "source": "EnergyLib/Grid/RenewableDesign.lean",
+    "blobSha": "37d857e2325325ec0663f10ff7801a3a306f988b",
+    "proofCommit": "ebbaec8255d21bc885778bbe5eff59ad7a69211f",
+    "workflowRun": 53087193001,
+    "leanJob": 164390195265,
+    "demoJob": 164390195468,
+    "status": "kernel-replay-passed",
+    "buildJobs": 6478,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "theoremNames": [
+      "EnergyLib.Grid.RenewableDesign.rating_nonneg",
+      "EnergyLib.Grid.RenewableDesign.gain_nonneg",
+      "EnergyLib.Grid.RenewableDesign.serves_iff",
+      "EnergyLib.Grid.RenewableDesign.plan_iff",
+      "EnergyLib.Grid.RenewableDesign.design_iff",
+      "EnergyLib.Grid.RenewableDesign.attain",
+      "EnergyLib.Grid.RenewableDesign.two_scenarios",
+      "EnergyLib.Grid.RenewableDesign.optimal_iff"
+    ],
+    "replayInputs": {
+      "sourceBlobs": {
+        "EnergyLib/Grid/RenewableDesign.lean": "37d857e2325325ec0663f10ff7801a3a306f988b",
+        "EnergyLib/Grid/TwoProjects.lean": "09320d6c4a921b3e2bf934d425a8bf4d1d660217",
+        "EnergyLib/Grid/Frontier.lean": "b7b56e897118f8b601cfd54d50c6bbb9b696e82b",
+        "EnergyLib/Reliability/FleetSecurity.lean": "55a38c69c4704c596917a97bb90ca9f1988121ce",
+        "EnergyLib/Reliability/Contingency.lean": "6227663d821ea312a43e9ee1f86f8af13defe84a",
+        "EnergyLib/Foundations/DemandSupply.lean": "7130519aab4bd8613e49a11746b605483486ed3d",
+        "EnergyLib/Foundations/Units.lean": "3a8d0b371a2379c6630da0bd4c2f8faa8c745a7e",
+        "EnergyLib/Foundations/Reliability.lean": "27f04975b4b9ad6cd0d33d22c8d7d51f418c9d58",
+        "EnergyLib/Grid/Islands.lean": "350a60ca50e5f28f2d2984e31fb5f603818378ab",
+        "EnergyLib/Grid/Balance.lean": "ee86a2b0c092ee0db478396cd3d8f3a69df0081d",
+        "EnergyLib/Foundations/Transmission.lean": "eda003a4039cb62910398a6cd656e4eec2c2d2d0",
+        "EnergyLib/Grid/Equalize.lean": "ddc34642920a240b9df6498b9ad35eb5ed3e1283"
+      },
+      "pinBlobs": {
+        "lean-toolchain": "00f848359b1cdaf7c12cd6b7acc5b4364752e154",
+        "lakefile.toml": "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+      }
+    }
   }
 ]
