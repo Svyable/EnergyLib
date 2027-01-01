@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: CC0-1.0
+cff-version: 1.2.0
+message: If you use EnergyLib, please cite it with the commit you used.
+type: software
+title: "EnergyLib: Lean foundations for energy systems and energy economics"
+abstract: >-
+  A Lean 4 library of reusable models and exact certificates for energy systems,
+  with browser tools that show worked examples. Proved mathematics is kept
+  separate from empirical engineering claims.
+authors:
+  - family-names: Benson
+    given-names: Sven Hardy
+    alias: Svyable
+version: 0.1.0
+license: 0BSD
+repository-code: https://github.com/Svyable/EnergyLib
+url: https://svyable.github.io/EnergyLib/
+keywords:
+  - Lean 4
+  - formal verification
+  - energy systems
+  - energy storage
+  - power system reliability

@@ -6,6 +6,8 @@ energy systems and energy economics. The goal is to connect ideal models, exact 
 and existing verification libraries, while clearly separating proved mathematics from empirical
 engineering claims.
 
+[Open the tools](https://svyable.github.io/EnergyLib/) · [Use the library](#start) · [Theorem catalog](https://svyable.github.io/EnergyLib/catalog.json) · [Pick a task](https://svyable.github.io/EnergyLib/tasks/) · [Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff)
+
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)
@@ -77,6 +79,10 @@ The example has 100 kW firm and spare powers 42, 12, 21 kW. Retiring 12 kW leave
 Proof revision `636eba4c4523443edde914213dd326f157a43c26` builds on `585f02340fe1698cf24f9a85205bc6ff47aa418a` with Lean 4.36.0 and Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Reproduce with `lake build EnergyLib` and `lake env leanchecker --fresh EnergyLib.Reliability.Retirement`. The receipt names all eight declarations for `#print axioms`. Chromium passed mobile and desktop controls and 2,880 exhaustive small integer comparisons. Reproduce with Python Playwright and Chromium using `python scripts/check-retirement.py` at the repository root. Browser implementation and mathematical proof are separate.
 
 OpenAI Codex assisted with proofs, examples, testing and documentation. No independent human review is claimed.
+
+## Cite
+
+Use [CITATION.cff](CITATION.cff) with the commit you used. Name the Lean theorem when you rely on a specific result.
 
 ## Contributing
 
