@@ -2067,5 +2067,181 @@
   "EnergyLib.Grid.forecast_square_eq_iff": {
     "family": "Forecast stability",
     "statement": "Balanced dispatches attain equality precisely when every arc with changed flow joins two nodes with equal residual changes."
+  },
+  "EnergyLib.Grid.Kirchhoff.physical_iff_dcLineFlow": {
+    "family": "Line outages",
+    "statement": "A flow is physical exactly when every line follows the DC angle formula with susceptance one over reactance."
+  },
+  "EnergyLib.Grid.Kirchhoff.injection_add": {
+    "family": "Line outages",
+    "statement": "Bus injections of a sum of flows add."
+  },
+  "EnergyLib.Grid.Kirchhoff.injection_smul": {
+    "family": "Line outages",
+    "statement": "Bus injections scale with the flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.injection_sub": {
+    "family": "Line outages",
+    "statement": "Bus injections of a difference of flows subtract."
+  },
+  "EnergyLib.Grid.Kirchhoff.sum_mul_drop": {
+    "family": "Line outages",
+    "statement": "Total line flow times angle drop equals total bus injection times angle."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_nonneg": {
+    "family": "Line outages",
+    "statement": "Reactance-weighted energy is nonnegative."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_eq_zero": {
+    "family": "Line outages",
+    "statement": "Reactance-weighted energy is zero exactly for the zero flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_add": {
+    "family": "Line outages",
+    "statement": "Energy of a sum is both energies plus twice their pairing."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_smul": {
+    "family": "Line outages",
+    "statement": "Energy scales with the square of the flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.pairing_loop": {
+    "family": "Line outages",
+    "statement": "A loop flow on lines that obey the angle law has zero pairing with the physical flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_split": {
+    "family": "Line outages",
+    "statement": "Any schedule has the energy of the physical flow with the same injections plus the energy of their difference."
+  },
+  "EnergyLib.Grid.Kirchhoff.physical_least": {
+    "family": "Line outages",
+    "statement": "The physical flow has the least energy among flows with its injections."
+  },
+  "EnergyLib.Grid.Kirchhoff.angleLaw_unique": {
+    "family": "Line outages",
+    "statement": "Two flows with equal injections that obey the angle law on the same lines and vanish elsewhere are equal."
+  },
+  "EnergyLib.Grid.Kirchhoff.physical_unique": {
+    "family": "Line outages",
+    "statement": "Bus injections determine the physical flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.reciprocity": {
+    "family": "Line outages",
+    "statement": "The angles of either physical flow price the injections of the other equally."
+  },
+  "EnergyLib.Grid.Kirchhoff.settle_physical": {
+    "family": "Line outages",
+    "statement": "The projected flow obeys the angle law on every line."
+  },
+  "EnergyLib.Grid.Kirchhoff.settle_injection": {
+    "family": "Line outages",
+    "statement": "The projected flow keeps the bus injections of the original schedule."
+  },
+  "EnergyLib.Grid.Kirchhoff.existsUnique_physical": {
+    "family": "Line outages",
+    "statement": "Every schedule has exactly one physical flow with the same bus injections."
+  },
+  "EnergyLib.Grid.Kirchhoff.pairing_unit": {
+    "family": "Line outages",
+    "statement": "Pairing with one unit on a line reads its reactance times flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.pairing_sub_right": {
+    "family": "Line outages",
+    "statement": "The pairing is linear under subtraction."
+  },
+  "EnergyLib.Grid.Kirchhoff.detour_injection": {
+    "family": "Line outages",
+    "statement": "Moving one unit from a line to the physical routes changes no bus injection."
+  },
+  "EnergyLib.Grid.Kirchhoff.detour_self": {
+    "family": "Line outages",
+    "statement": "The detour changes the flow on its own line by the share minus one."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_settle_unit": {
+    "family": "Line outages",
+    "statement": "The physical unit transfer across a line has energy equal to reactance times share."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_detour": {
+    "family": "Line outages",
+    "statement": "The detour has energy equal to reactance times redundancy."
+  },
+  "EnergyLib.Grid.Kirchhoff.share_nonneg": {
+    "family": "Line outages",
+    "statement": "A line carries a nonnegative share of its own end-to-end transfer."
+  },
+  "EnergyLib.Grid.Kirchhoff.share_le_one": {
+    "family": "Line outages",
+    "statement": "A line carries at most all of its own end-to-end transfer."
+  },
+  "EnergyLib.Grid.Kirchhoff.share_eq_one_iff": {
+    "family": "Line outages",
+    "statement": "A line carries all of its end-to-end transfer exactly when no loop flow can use it."
+  },
+  "EnergyLib.Grid.Kirchhoff.afterTrip_injection": {
+    "family": "Line outages",
+    "statement": "The outage formula keeps every bus injection."
+  },
+  "EnergyLib.Grid.Kirchhoff.afterTrip_self": {
+    "family": "Line outages",
+    "statement": "The outage formula puts zero flow on a tripped non-bridge line."
+  },
+  "EnergyLib.Grid.Kirchhoff.afterTrip_angleLaw": {
+    "family": "Line outages",
+    "statement": "The outage formula obeys the angle law on every surviving line."
+  },
+  "EnergyLib.Grid.Kirchhoff.outage_iff": {
+    "family": "Line outages",
+    "statement": "For a non-bridge line the outage formula is the only flow with the same injections and the angle law on all surviving lines."
+  },
+  "EnergyLib.Grid.Kirchhoff.outage_energy": {
+    "family": "Line outages",
+    "statement": "A line outage raises reactance-weighted energy by exactly the energy of that line divided by its redundancy."
+  },
+  "EnergyLib.Grid.Kirchhoff.servable_after_trip_iff": {
+    "family": "Line outages",
+    "statement": "Before line limits, the same injections can be served after a trip exactly when the line was idle or is not a bridge."
+  },
+  "EnergyLib.Grid.Kirchhoff.share_eq_inner": {
+    "family": "Line outages",
+    "statement": "A line share is a diagonal entry of an orthogonal projection."
+  },
+  "EnergyLib.Grid.Kirchhoff.sum_share_eq_finrank": {
+    "family": "Line outages",
+    "statement": "Line shares sum to the dimension of the physical flow space."
+  },
+  "EnergyLib.Grid.Kirchhoff.finrank_physicalSpace": {
+    "family": "Line outages",
+    "statement": "A connected grid has one fewer independent physical flow than buses."
+  },
+  "EnergyLib.Grid.Kirchhoff.redundancy_budget": {
+    "family": "Line outages",
+    "statement": "On a connected grid, redundancies sum to lines minus buses plus one for every choice of positive reactances."
+  },
+  "EnergyLib.Grid.Kirchhoff.exists_redundancy_le": {
+    "family": "Line outages",
+    "statement": "Some line has at most the average redundancy."
+  },
+  "EnergyLib.Grid.Kirchhoff.exists_outage_stress": {
+    "family": "Line outages",
+    "statement": "In a connected grid without bridges, some line has outage multiplier at least m / (m - n + 1) for every physical flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.parallel_redundancy": {
+    "family": "Line outages",
+    "statement": "Equal parallel circuits all have redundancy (m - 1) / m and attain the bound."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.triangle_flow": {
+    "family": "Line outages",
+    "statement": "On the equal triangle, two thirds of a transfer takes the direct line."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.triangle_physical_iff": {
+    "family": "Line outages",
+    "statement": "With the new line closed, physical delivery is possible exactly up to 6."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.triangle_open_iff": {
+    "family": "Line outages",
+    "statement": "With the new line open, delivery is possible exactly up to 10."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.triangle_transport_iff": {
+    "family": "Line outages",
+    "statement": "Without the angle law, the same lines appear to deliver up to 14."
   }
 }
