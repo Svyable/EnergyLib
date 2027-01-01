@@ -28,7 +28,8 @@ private theorem safe (x : Unit → ℝ) (hx : Allowed 0 (1/2) x) :
   · intro i j
     change arc 3 i j ≤ rating (arc 4) loss x i j
     cases i <;> cases j <;>
-      norm_num [rating, Contingencies.postC, loss, arc] <;> linarith
+      norm_num [rating, Contingencies.postC, loss, arc]
+    linarith only [hx']
 
 theorem corridor : capacityFloor 0 (1/2) d (arc 4) shock loss 0 = 3 := by
   have hc : ∀ x, Allowed 0 (1/2) x → 0 ≤ rating (arc 4) loss x :=
@@ -41,15 +42,17 @@ theorem corridor : capacityFloor 0 (1/2) d (arc 4) shock loss 0 = 3 := by
     have hx' : x () ≤ 1/2 := by simpa using hx.2
     rw [excess_zero_iff]
     intro i
-    cases i <;> norm_num [residual, need, Contingencies.postD, shock, d, arc,
-      Fintype.sum_bool] <;> linarith
+    cases i <;> norm_num [EnergyLib.Grid.residual, need, Contingencies.postD, shock, d, arc,
+      Fintype.sum_bool]
+    linarith only [hx']
   · let x : Unit → ℝ := fun _ => 1/2
     have hx : Allowed 0 (1/2) x := by norm_num [Allowed, x]
     obtain ⟨f, hf, hu⟩ := h.1.2 x hx
     have hn := (excess_zero_iff _ _ _).mp (le_antisymm hu (excess_nonneg _ _ _)) true
     have hf1 : 0 ≤ f true false := hf.1 true false
     have hf2 : f false true ≤ rating (arc 4) loss x false true := hf.2 false true
-    norm_num [residual, need, Contingencies.postD, shock, d, x, Fintype.sum_bool] at hn
+    norm_num [EnergyLib.Grid.residual, need, Contingencies.postD, shock, d, x,
+      Fintype.sum_bool] at hn
     norm_num [rating, Contingencies.postC, loss, arc, x] at hf2
     linarith only [hn, hf1, hf2]
 
