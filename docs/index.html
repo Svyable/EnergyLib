@@ -18,6 +18,11 @@ button,a,input,textarea,select{transition:background .14s,color .14s,border-colo
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr;gap:1.2rem}.hero{padding:2.3rem 0}.catalog-grid,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.wrap{padding:0 1rem}.nav{padding:.6rem 0}.navlinks{gap:.8rem}.layout,.catalog-grid,.grid3,.catalog-tools{grid-template-columns:1fr}.hero h1{font-size:2.75rem}.section-head{align-items:start;flex-direction:column}.card{padding:1rem}main{padding:1rem 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Compact project navigation; keep links readable and touch-friendly. */
+footer .project-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 1rem;max-width:100%;min-width:0}
+footer .project-links a{display:inline-flex;align-items:center;min-height:44px;padding:.2rem 0;color:inherit;text-decoration:underline;text-underline-offset:.18em}
+footer .project-links a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style><link rel="stylesheet" href="mobile.css">
 <link rel="canonical" href="https://svyable.github.io/EnergyLib/">
 <meta property="og:type" content="website">
@@ -72,6 +77,6 @@ button,a,input,textarea,select{transition:background .14s,color .14s,border-colo
 <article class="resource-card"><span class="family">Mathematical physics</span><h3>Physlib</h3><p><a href="https://github.com/leanprover-community/physlib">Physlib</a> supplies native mathematical physics definitions and theorems.</p><small>External reference; no current import.</small></article></div>
 <div class="note"><strong>Scope and safety.</strong> The calculator sizes an ideal prescribed mathematical energy schedule, not an engineered device. Use appropriate validated forecasts and actual per-step limits for operational decisions; this site does not certify real-world safety or performance.</div>
 <footer class="footer"><strong>EnergyLib</strong> · Code 0BSD; original documentation/data CC0-1.0. <a href="https://github.com/Svyable/EnergyLib/blob/main/LIBLICENSE.md">LibLicense covenant</a>. Sibling research repositories: <a href="https://github.com/Svyable/AgriLib">AgriLib</a> · <a href="https://github.com/Svyable/WaveLib">WaveLib</a>.
-<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a>
+<nav class="project-links" aria-label="Project links"><a href="https://github.com/Svyable/EnergyLib">Source</a><a href="https://github.com/Svyable">Sven Hardy Benson</a><a href="https://svyable.github.io/LibLib/galaxy/">Explore the Svyable galaxy</a></nav>
 </footer>
 </main><script src="storage.js?v=starter1"></script><script src="instrument.v2.js"></script><script src="catalog.v2.js?v=bound-replay1"></script></body></html>
