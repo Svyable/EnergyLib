@@ -72,7 +72,7 @@ theorem island_multiplicity (hf : Balanced d C f) (b h : ℝ) (hh : 0 < h)
       intro i _
       by_cases hi : residual d f i = b
       · simp [hi, max_eq_right hh.le]
-      · rw [if_neg hi, max_eq_left (sub_nonpos.mpr ((sep i).resolve_left hi))]
+      · rw [ite_eq_right hi, max_eq_left (sub_nonpos.mpr ((sep i).resolve_left hi))]
     _ = _ := by simp
 
 /-- The spacing condition is also necessary. Every other interior level
@@ -97,10 +97,10 @@ theorem island_multiplicity_iff (hf : Balanced d C f) (b h : ℝ) (hh : 0 < h) :
       · intro j _
         by_cases hj : residual d f j = b
         · simp [hj, max_eq_right hh.le]
-        · rw [if_neg hj]
+        · rw [ite_eq_right hj]
           exact le_max_left _ _
       · refine ⟨i, Finset.mem_univ _, ?_⟩
-        rw [if_neg hi]
+        rw [ite_eq_right hi]
         exact lt_of_lt_of_le (sub_pos.mpr hlt) (le_max_right _ _)
 
 end EnergyLib.Grid
