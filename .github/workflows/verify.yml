@@ -59,7 +59,7 @@ jobs:
       - name: Audit grid declarations and recheck the exported dispatch witness
         run: |
           set -euo pipefail
-          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/PriceRegretAudit.lean > verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
@@ -79,6 +79,8 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Replay renewable price regret
+        run: lake env leanchecker --fresh EnergyLib.Storage.PriceRegret
       - name: Check outage panel against independent flows
         run: |
           set -euo pipefail
