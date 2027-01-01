@@ -101,24 +101,24 @@ The IDs here identify mechanisms, not individual theorem names. Each family can 
 | ATC-E009 | Reversible averaging dissipation | II, IV, XVIII | Stationary row weights preserve mean and have exact nonnegative variance dissipation | Row stochastic alone fails stationarity |
 | ATC-E010 | Separable product operator | I, VII.A, VIII, XXIII | Product kernels preserve separable response and composition identities | Equal marginals do not imply product response |
 
-All ten source candidates are staged together (see the source table below). The first Kron gate found three localized Lean diagnostics; its revised source is included here. The integrated native gate is pending. None are certified by the paper review or the finite tests alone. Exact proof receipts will determine the count. Scale to 50 only after the first ten are statement-audited, checked for native-library duplication and actually kernel-verified. Scale from 50 to 100 after a second calibration of distinctness, verified consumers, and unchanged-source replay.
+All ten exact source families are kernel-verified in isolated native gates. E001, E004 and E007 passed their individual stages of [initial gate 53101206638](https://github.com/Svyable/EnergyLib/actions/runs/53101206638/job/164434389946); that composite run did not pass every stage. The revised E002, E003, E005, E006, E008, E009 and E010 all passed [repair gate 53112488803](https://github.com/Svyable/EnergyLib/actions/runs/53112488803/job/164469314798), including warning-fatal compilation, named standard-only audits and fresh replay. The 119 named source audit targets are not 119 distinct mathematical theorems. Exact integrated native CI remains a separate check. The remaining 90 rows are candidates, not verified results; scale to 50 and 100 after distinctness checks and a real consumer per mechanism.
 
-### Exact source-candidate manifest
+### Exact kernel-verified source manifest
 
-| ID | Module | Git blob | Named declarations to audit |
+| ID | Module | Git blob | Named source audit targets |
 | --- | --- | --- | ---: |
 | ATC-E001 | `EnergyLib/Grid/KronStar.lean` | `dcf157509088954e5519429a04b881e3de9032f3` | 19 |
-| ATC-E002 | `EnergyLib/Grid/LaplacianForm.lean` | `9b179b53b24174c42ef2907794ae54ba72c3c6ed` | 10 |
-| ATC-E003 | `EnergyLib/Grid/SpectralMoments.lean` | `169d1fbf47629c125fb7b9c92c7675ad82bc4163` | 9 |
+| ATC-E002 | `EnergyLib/Grid/LaplacianForm.lean` | `417c724244cee461907eb9aef79dc02f50fe6fff` | 10 |
+| ATC-E003 | `EnergyLib/Grid/SpectralMoments.lean` | `b8fa13da08e1c8108d462fe615a15a42396604f4` | 9 |
 | ATC-E004 | `EnergyLib/Grid/GaugeSensor.lean` | `c23d937df32bf15345008c03fc1e7ac2b613bda9` | 9 |
-| ATC-E005 | `EnergyLib/Grid/BoundaryPotential.lean` | `55c44e9bd863f52777e2283f966a9b541efbcd7b` | 15 |
-| ATC-E006 | `EnergyLib/Grid/ParallelRating.lean` | `3f99dc1ca6677921fd36b8a2ddb6b4dfff961961` | 16 |
+| ATC-E005 | `EnergyLib/Grid/BoundaryPotential.lean` | `6988ade583a9052e5a82fbf222986263aed2f3f8` | 15 |
+| ATC-E006 | `EnergyLib/Grid/ParallelRating.lean` | `58246efabe4cc1ceed238123dbd5bee448a391e4` | 16 |
 | ATC-E007 | `EnergyLib/Grid/EdgeUpdate.lean` | `85e769c9690be1813170b4445efeae5d1abdfc27` | 19 |
-| ATC-E008 | `EnergyLib/Grid/ConservedMeter.lean` | `d477212b1c54d1d1792db3db589419af36f4e09f` | 5 |
-| ATC-E009 | `EnergyLib/Grid/DiffusionDissipation.lean` | `1ab6574883f3dcd6f0d4b5bb77873520ff86f187` | 13 |
-| ATC-E010 | `EnergyLib/Grid/SeparableResponse.lean` | `1240f022c34e29add90ac5e27a1a19348adc04cf` | 4 |
+| ATC-E008 | `EnergyLib/Grid/ConservedMeter.lean` | `39142d076f8c469888bbb812cf6b5ac2b73e9eab` | 5 |
+| ATC-E009 | `EnergyLib/Grid/DiffusionDissipation.lean` | `e32a024c135967eaad439fdbf6be93b905793ed9` | 13 |
+| ATC-E010 | `EnergyLib/Grid/SeparableResponse.lean` | `ea4f4eb1b12486c07776fec4f2914d6165f76e17` | 4 |
 
-No count in this table is a certification, historical priority claim, or a claim of independent adoption.
+The linked gates certify the exact source blobs listed, not other project revisions, historical priority, empirical grid performance or independent adoption.
 
 ## Cohorts 2 and 3 (proposed, not ported)
 
