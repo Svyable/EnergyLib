@@ -5,6 +5,7 @@ public import EnergyLib.Grid.Balance
 public import EnergyLib.Grid.Chronology
 public import EnergyLib.Grid.Contingencies
 public import EnergyLib.Grid.Equalize
+public import EnergyLib.Grid.ForecastSquares
 public import EnergyLib.Grid.Frontier
 public import EnergyLib.Grid.IntegerWitness
 public import EnergyLib.Grid.Islands
