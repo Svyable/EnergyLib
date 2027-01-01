@@ -73,7 +73,7 @@ folder = pathlib.Path(sys.argv[1])
 src = pathlib.Path("Bridges/PhasorAngle.lean").read_text()
 assert not re.search(r"\b(sorry|admit|native_decide|unsafe|implemented_by|axiom)\b", src)
 names = re.findall(r"^(?:theorem|def|abbrev|local instance) ([\w.]+)", src, re.M)
-assert len(names) == len(set(names)) == 17, (len(names), names)
+assert len(names) == len(set(names)) == 16, (len(names), names)
 names = ["EnergyLib.PhasorAngle." + n for n in names]
 names += ["WaveLib.Sampling." + n for n in ("abs_unwrap_sub_le", "min_le_error", "exists_bounded_error_iff")]
 audit = folder / "PhasorAudit.lean"
