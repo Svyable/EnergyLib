@@ -23,6 +23,17 @@ battery and site count together cuts a synthetic bill from 21 to 20.75. The
 [exact calculator](scripts/renewable_sites.py) returns the least cost and the
 costs at adjacent counts. The proof covers every positive site count.
 
+## How far ahead must an operator see?
+
+[Open Foresight Desk](https://svyable.github.io/EnergyLib/foresight/) · [Worked examples and proof guide](docs/research/foresight.md) · [Lean proof](EnergyLib/Dispatch/Foresight/Price.lean)
+
+A plant or battery with range *G* can always rise by *p* and fall by *q* each
+period. Seeing *H* periods ahead matches perfect foresight exactly when
+*G* ≤ (*p* + *q*)(*H* + 1). Below that, the least worst-case miss is half the
+gap, and random choices do not reduce it. Certifying a plan with rolling
+windows needs each rate alone to cover the range, so it always takes at least
+as long a view and sometimes no window is long enough.
+
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)

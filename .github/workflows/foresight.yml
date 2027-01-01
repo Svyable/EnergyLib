@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: 0BSD
+name: Forecast horizon
+on:
+  push:
+    branches: [main]
+    paths: &paths ['EnergyLib/Dispatch/Foresight/**', 'EnergyLib/Foundations/Dispatch.lean', 'EnergyLib/Foundations/StorageOperations.lean', 'Bridges/ForecastValue.lean', 'Bridges/check-foresight.sh', 'tests/ForesightAudit.lean', 'tests/check_foresight.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/foresight.yml']
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  foresight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Svyable/matheconlib
+          ref: fa587ebd8f788ecc3abae535c23f346dd442a405
+          path: .mel
+          persist-credentials: false
+      - name: Solve small games by exhaustive search
+        run: python3 tests/check_foresight.py
+      - name: Install the pinned toolchain
+        run: |
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build with warnings fatal
+        run: |
+          lake update
+          lake exe cache get
+          lake build EnergyLib.Dispatch.Foresight.Devices
+      - name: Audit every declaration
+        run: |
+          set -euo pipefail
+          git hash-object EnergyLib/Dispatch/Foresight/*.lean
+          lake env lean -DwarningAsError=true tests/ForesightAudit.lean | tee audit.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          want = Path('tests/ForesightAudit.lean').read_text().count('#print axioms')
+          log = Path('audit.log').read_text()
+          hits = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          assert len(hits) + log.count('does not depend on any axioms') == want == 65
+          for h in hits:
+              assert {a.strip() for a in h.split(',')} <= {'propext', 'Classical.choice', 'Quot.sound'}, h
+          print('PASS', want, 'declarations, standard axioms only')
+          PY
+      - name: Compile the Bellman client separately and reject false edits
+        run: lake env bash Bridges/check-foresight.sh .mel
+      - name: Replay everything in a fresh kernel
+        run: lake env leanchecker -v --fresh EnergyLib.Dispatch.Foresight.Devices

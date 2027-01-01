@@ -1775,5 +1775,157 @@
   "EnergyLib.Storage.arbitrarily_low_unitCost_iff": {
     "family": "Renewable site planning",
     "statement": "With nonzero load, arbitrarily cheap plant and unlimited sites can approach zero unit cost exactly when dark storage, shared curvature and site fees vanish."
+  },
+  "EnergyLib.Dispatch.Foresight.total_zero": {
+    "family": "Forecast horizon",
+    "statement": "No change accumulates over zero periods."
+  },
+  "EnergyLib.Dispatch.Foresight.total_succ": {
+    "family": "Forecast horizon",
+    "statement": "One more period adds the last rate limit to the total."
+  },
+  "EnergyLib.Dispatch.Foresight.total_succ'": {
+    "family": "Forecast horizon",
+    "statement": "One more period adds the first rate limit to the total."
+  },
+  "EnergyLib.Dispatch.Foresight.total_add": {
+    "family": "Forecast horizon",
+    "statement": "Totals over adjacent spans add."
+  },
+  "EnergyLib.Dispatch.Foresight.mul_le_total": {
+    "family": "Forecast horizon",
+    "statement": "A floor on each rate limit gives a floor on the total."
+  },
+  "EnergyLib.Dispatch.Foresight.Follows.rise": {
+    "family": "Forecast horizon",
+    "statement": "A path rises by at most the accumulated upward limits."
+  },
+  "EnergyLib.Dispatch.Foresight.Follows.fall": {
+    "family": "Forecast horizon",
+    "statement": "A path falls by at most the accumulated downward limits."
+  },
+  "EnergyLib.Dispatch.Foresight.reach_le": {
+    "family": "Forecast horizon",
+    "statement": "The highest reachable value is at most any past ceiling plus the climb since."
+  },
+  "EnergyLib.Dispatch.Foresight.le_reach": {
+    "family": "Forecast horizon",
+    "statement": "Every admissible path lies below the highest reachable value."
+  },
+  "EnergyLib.Dispatch.Foresight.lo_le_barrier": {
+    "family": "Forecast horizon",
+    "statement": "The lower barrier covers the present requirement."
+  },
+  "EnergyLib.Dispatch.Foresight.barrier_step": {
+    "family": "Forecast horizon",
+    "statement": "The lower barrier never climbs faster than the path can."
+  },
+  "EnergyLib.Dispatch.Foresight.visible_unseen": {
+    "family": "Forecast horizon",
+    "statement": "A visible requirement never conflicts with the mirrored unseen one."
+  },
+  "EnergyLib.Dispatch.Foresight.barriers_ordered": {
+    "family": "Forecast horizon",
+    "statement": "The barriers leave room whenever combined movement over H + 1 periods covers the range."
+  },
+  "EnergyLib.Dispatch.Foresight.steer_works": {
+    "family": "Forecast horizon",
+    "statement": "The steering policy meets every rate limit and every band."
+  },
+  "EnergyLib.Dispatch.Foresight.squeeze_step": {
+    "family": "Forecast horizon",
+    "statement": "Clamping into an interval preserves one-sided step bounds."
+  },
+  "EnergyLib.Dispatch.Foresight.steer_congr": {
+    "family": "Forecast horizon",
+    "statement": "The steering policy reads only data within its foresight."
+  },
+  "EnergyLib.Dispatch.Foresight.best_foresees": {
+    "family": "Forecast horizon",
+    "statement": "The optimal policy uses only H periods of foresight."
+  },
+  "EnergyLib.Dispatch.Foresight.price_nonneg": {
+    "family": "Forecast horizon",
+    "statement": "The price of limited foresight is nonnegative."
+  },
+  "EnergyLib.Dispatch.Foresight.best_guarantees": {
+    "family": "Forecast horizon",
+    "statement": "The explicit policy misses by at most the price on every solvable task."
+  },
+  "EnergyLib.Dispatch.Foresight.surge_inClass": {
+    "family": "Forecast horizon",
+    "statement": "The full-output future is an allowed task."
+  },
+  "EnergyLib.Dispatch.Foresight.drop_inClass": {
+    "family": "Forecast horizon",
+    "statement": "The zero-output future is an allowed task."
+  },
+  "EnergyLib.Dispatch.Foresight.surge_solvable": {
+    "family": "Forecast horizon",
+    "statement": "Perfect foresight meets the full-output future."
+  },
+  "EnergyLib.Dispatch.Foresight.drop_solvable": {
+    "family": "Forecast horizon",
+    "statement": "Perfect foresight meets the zero-output future."
+  },
+  "EnergyLib.Dispatch.Foresight.surge_drop_sameView": {
+    "family": "Forecast horizon",
+    "statement": "H periods of foresight cannot tell the two futures apart at time zero."
+  },
+  "EnergyLib.Dispatch.Foresight.two_futures": {
+    "family": "Forecast horizon",
+    "statement": "Any finite mixture of policies has expected miss at least the price on one of two futures."
+  },
+  "EnergyLib.Dispatch.Foresight.mixture_miss": {
+    "family": "Forecast horizon",
+    "statement": "Randomizing over finitely many policies cannot beat the price."
+  },
+  "EnergyLib.Dispatch.Foresight.price_le": {
+    "family": "Forecast horizon",
+    "statement": "No policy has a worst-case miss below the price."
+  },
+  "EnergyLib.Dispatch.Foresight.price_isLeast": {
+    "family": "Forecast horizon",
+    "statement": "The least worst-case miss is max(0, (G - (p + q)(H + 1)) / 2), and it is attained."
+  },
+  "EnergyLib.Dispatch.Foresight.foresight_enough_iff": {
+    "family": "Forecast horizon",
+    "statement": "H periods of foresight match perfect foresight exactly when G is at most (p + q)(H + 1)."
+  },
+  "EnergyLib.Dispatch.Foresight.price_succ": {
+    "family": "Forecast horizon",
+    "statement": "While a miss remains after it, each extra period of foresight cuts the worst-case miss by exactly (p + q) / 2."
+  },
+  "EnergyLib.Dispatch.Foresight.WindowSolvable.gaps": {
+    "family": "Forecast horizon",
+    "statement": "A solvable window makes all its pairs of periods compatible."
+  },
+  "EnergyLib.Dispatch.Foresight.solvable_iff_gaps": {
+    "family": "Forecast horizon",
+    "statement": "A task is solvable forever exactly when every pair of periods is compatible."
+  },
+  "EnergyLib.Dispatch.Foresight.windows_certify_iff": {
+    "family": "Forecast horizon",
+    "statement": "Rolling windows of W steps certify every task exactly when G is at most p(W + 1) and q(W + 1)."
+  },
+  "EnergyLib.Dispatch.Foresight.operable_not_certifiable": {
+    "family": "Forecast horizon",
+    "statement": "If the quantity may be unable to rise, no rolling window certifies, but finite foresight still operates."
+  },
+  "EnergyLib.Dispatch.Foresight.follows_iff_ramp": {
+    "family": "Forecast horizon",
+    "statement": "Rate limits agree with the library one-step generator ramp test."
+  },
+  "EnergyLib.Dispatch.Foresight.batteryRuns_iff": {
+    "family": "Forecast horizon",
+    "statement": "A stored-energy path can be charged and discharged exactly when it obeys the battery rate limits."
+  },
+  "EnergyLib.Dispatch.Foresight.battery_foresight_iff": {
+    "family": "Forecast horizon",
+    "statement": "H periods of foresight suffice for a battery exactly when charging and discharging together cross its capacity in H + 1 periods."
+  },
+  "EnergyLib.Dispatch.Foresight.eight_two": {
+    "family": "Forecast horizon",
+    "statement": "For 8 MWh moving 2 MWh each way, one period of foresight operates and three-step windows certify. One fewer fails for each."
   }
 }
