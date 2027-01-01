@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: 0BSD
+name: Exact Kron star native gate
+on:
+  push:
+    branches: [research/kron-star-native-gate]
+permissions:
+  contents: read
+jobs:
+  kron-star:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Exact source pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "296b9974f6500d1e7cd49610256f5ae73e762e6c"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/kron-star-native-gate.yml"
+          test "$(git hash-object EnergyLib/Foundations/Transmission.lean)" = "eda003a4039cb62910398a6cd656e4eec2c2d2d0"
+          test "$(git hash-object EnergyLib/Grid/KronStar.lean)" = "12e4615dd431978267abe32c651c8bf5ff98ec98"
+          test "$(git hash-object tests/KronStarAudit.lean)" = "c31329ebf1688948b2b66e07a559ccc401834bb6"
+          test "$(git hash-object lakefile.toml)" = "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+          test "$(git hash-object lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          echo "EXACT_HEAD=$(git rev-parse HEAD)"
+          ! grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib/Grid/KronStar.lean tests/KronStarAudit.lean
+      - name: Install original Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Pinned Mathlib dependencies
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+          lean --version
+          lake exe cache get Mathlib.Tactic Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Basic.Real.Basic Mathlib.Data.Fintype.Basic Mathlib.Data.Finset.Basic
+      - name: Focused native production build
+        run: |
+          set -euo pipefail
+          lake build EnergyLib.Grid.KronStar
+      - name: Warning-fatal production and regression audit
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true EnergyLib/Grid/KronStar.lean
+          mkdir -p .lake/build/lib/lean/tests
+          lake env lean -DwarningAsError=true --root=. -o .lake/build/lib/lean/tests/KronStarAudit.olean tests/KronStarAudit.lean | tee kron-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          names = [line.split()[2] for line in Path('tests/KronStarAudit.lean').read_text().splitlines() if line.startswith('#print axioms ')]
+          assert len(names) == len(set(names)) == 19
+          log = Path('kron-audit.log').read_text()
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          for name in names:
+              m = re.search(r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  assert {x.strip() for x in m[1].split(',') if x.strip()} <= allowed, name
+              else:
+                  assert f"'{name}' does not depend on any axioms" in log, name
+          print('PASS 19 named standard-only declarations and regression examples')
+          PY
+      - name: Independent fresh kernel replay of exact source and regression module
+        run: |
+          set -euo pipefail
+          lake env leanchecker -v --fresh EnergyLib.Grid.KronStar
+          lake env leanchecker -v --fresh tests.KronStarAudit
