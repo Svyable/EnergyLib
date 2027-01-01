@@ -2,6 +2,7 @@
 module
 
 public import EnergyLib.Storage.RenewableSizing
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -76,7 +77,7 @@ theorem shrink_step (s : Finset V) (v : V) (r : I → Row V) (x : V → ℝ) (K 
     · linarith only [(div_le_iff₀ hj).mp (hz.2 j hj)]
     have hb : 0 ≤ b j := by
       have e := h (.inl j)
-      rw [shrink, if_pos hj] at e
+      rw [shrink, ite_eq_left hj] at e
       exact e
     rcases hj.eq_or_lt with he | hn
     · simpa [he] using hb
@@ -84,7 +85,7 @@ theorem shrink_step (s : Finset V) (v : V) (r : I → Row V) (x : V → ℝ) (K 
       refine (scaleFloor_le_iff a (fun i => -b i) _).mpr
         ⟨div_nonneg hb (neg_nonneg.mpr hj), fun i hi => ?_⟩
       have e := h (.inr (i,j))
-      rw [shrink, if_pos ⟨hi, hn⟩, mix_value] at e
+      rw [shrink, ite_eq_left ⟨hi, hn⟩, mix_value] at e
       change 0 ≤ -a j * b i + a i * b j at e
       rw [div_le_div_iff₀ hi (neg_pos.mpr hn)]
       linarith only [e]
@@ -116,7 +117,8 @@ theorem shrink_iff (s : Finset V) (v : V) (hv : v ∉ s) (r : I → Row V) (K : 
 
 /-- None detects an impossible constant row. Otherwise the result is the
 least nonnegative budget, including when the feasible set is unbounded. -/
-def quoteCost (vs : List V) (r : I → Row V) : Option ℝ :=
+def quoteCost (vs : List V) {J : Type} [Fintype J] [Nonempty J]
+    (r : J → Row V) : Option ℝ :=
   match vs with
   | [] => if ∀ i, (r i).k = 0 → (r i).d ≤ 0 then
       some (scaleFloor (fun i => (r i).k) (fun i => (r i).d)) else none
@@ -132,7 +134,7 @@ theorem quoteCost_iff (vs : List V) (hn : vs.Nodup) (r : I → Row V)
     simp only [List.toFinset_nil, Holds, Row.value, Finset.sum_empty, add_zero, sub_nonneg]
     split
     next he =>
-      simp only [Option.some.injEq, exists_eq_left, scaleFloor_le_iff]
+      simp only [Option.some.injEq, exists_eq_right, scaleFloor_le_iff]
       constructor
       · rintro ⟨hK,h⟩
         refine ⟨hK,fun _ => 0,fun _ => le_rfl,fun i => ?_⟩
@@ -159,8 +161,9 @@ theorem quoteCost_iff (vs : List V) (hn : vs.Nodup) (r : I → Row V)
       · exact le_rfl
     · simp only [shrink]
       split
-      next hij => exact add_nonneg (mul_nonneg (neg_nonneg.mpr hij.2.le) (hk i))
-        (mul_nonneg hij.1.le (hk j))
+      next hij =>
+        exact add_nonneg (mul_nonneg (neg_nonneg.mpr hij.2.le) (hk i))
+          (mul_nonneg hij.1.le (hk j))
       next => exact le_rfl
 
 end EnergyLib.Planning
