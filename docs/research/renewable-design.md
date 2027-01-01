@@ -69,6 +69,25 @@ tests. Those tests rule out every cheaper split, even when there were
 many scenarios to start with. Finding the tests by literal enumeration is
 exponential in the vertex count. The theorem makes no runtime guarantee.
 
+## How to check a proposed solution
+
+The solver can be independent of the verifier. First check the proposed
+dispatch against every arc limit and nodal balance in every scenario. For
+a feasible plan of positive cost, `optimal_iff` says that the following
+additional data suffice and always exist at an optimum.
+
+Pick two scenario cuts $i,j$ and nonnegative weights $u,v$. Verify
+
+- $u a_i + v a_j ≤ 1$ and $u b_i + v b_j ≤ 1$.
+- $u r_i + v r_j = x + y$.
+
+These inequalities put a price on the relief from each project. They
+show that every competing plan must spend at least the proposed amount.
+The two-hour example uses the whole horizon with weight 3/5 and the
+second hour with weight 1. The weighted returns are 1 for each project.
+The weighted shortfall is 19/5. Checking these two cuts avoids searching
+through the other cuts. The dispatch checks still cover every scenario.
+
 ## Using the model
 
 Use kWh throughout a time-expanded graph. Build existing ratings and project

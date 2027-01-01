@@ -7,10 +7,10 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
-      - 'tests/RenewableDesignAudit.lean'
-      - 'scripts/check-renewable-design.py'
       - 'EnergyLib/**'
       - 'lean-toolchain'
+      - 'tests/RenewableDesignAudit.lean'
+      - 'scripts/check-renewable-design.py'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - '.github/workflows/verify.yml'
@@ -19,10 +19,10 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
-      - 'tests/RenewableDesignAudit.lean'
-      - 'scripts/check-renewable-design.py'
       - 'EnergyLib/**'
       - 'lean-toolchain'
+      - 'tests/RenewableDesignAudit.lean'
+      - 'scripts/check-renewable-design.py'
       - 'lakefile.toml'
       - 'lake-manifest.json'
       - '.github/workflows/verify.yml'
@@ -56,14 +56,18 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
-      - name: Audit grid declarations, renewable design and dispatch witnesses
+      - name: Audit grid declarations and recheck the exported dispatch witness
         run: |
           set -euo pipefail
-          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/RenewableDesignAudit.lean > verify-list
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
           done
+          audit=tests/RenewableDesignAudit.lean
+          git hash-object "$audit"
+          lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
+          echo "$audit" >> verify-list
           python3 - <<'PY'
           import re
           allowed={'Classical.choice','Quot.sound','propext'}
@@ -79,6 +83,12 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Reject a false two kWh witness
+        run: |
+          set -euo pipefail
+          sed 's/flow cut 3 :=/flow cut 2 :=/' tests/DispatchExample.lean > Invalid.lean
+          if lake env lean Invalid.lean > invalid.log 2>&1; then exit 1; fi
+          grep -E 'decide|false' invalid.log
       - name: Check two-project design against exact primal dispatch vertices
         run: python3 scripts/check-renewable-design.py
       - name: Replay renewable design and its allocation proof in fresh kernels
@@ -86,12 +96,6 @@ jobs:
           set -euo pipefail
           lake env leanchecker --fresh EnergyLib.Grid.TwoProjects
           lake env leanchecker --fresh EnergyLib.Grid.RenewableDesign
-      - name: Reject a false two kWh witness
-        run: |
-          set -euo pipefail
-          sed 's/flow cut 3 :=/flow cut 2 :=/' tests/DispatchExample.lean > Invalid.lean
-          if lake env lean Invalid.lean > invalid.log 2>&1; then exit 1; fi
-          grep -E 'decide|false' invalid.log
       - name: Seed catalog integrity and named definition axioms
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/seed-first-100' }}
         run: |

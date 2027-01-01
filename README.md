@@ -6,12 +6,6 @@ energy systems and energy economics. The goal is to connect ideal models, exact 
 and existing verification libraries, while clearly separating proved mathematics from empirical
 engineering claims.
 
-## Least capital for renewable service
-
-[Worked example and proof](docs/research/renewable-design.md) · [Lean theorem](EnergyLib/Grid/RenewableDesign.lean)
-
-Two projects can expand generation, storage or transmission. For a finite set of weather traces, the same investment must work in every trace. Each trace gets its own lossless dispatch. One or two grid cuts certify any positive feasible minimum, and a deficient cut with no return from either project proves impossibility. In the two-hour example, combining generation and storage reduces capital from 8 to 3.8 hypothetical units. All energy still comes from the generator.
-
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)
@@ -19,6 +13,12 @@ Two projects can expand generation, storage or transmission. For a finite set of
 West has 8 kWh in the first hour and East needs 8 kWh in the second. With storage limits of 3 and 2 kWh, only 5 kWh can move forward in time. The desk returns a schedule that delivers 5 and a cut proving no schedule can deliver more. Change the limits or load another grid, then export the numerical certificate or a small instance for Lean.
 
 The native library treats arbitrary finite directed transport networks. It covers all shortage thresholds with one balanced flow, bounds the effect of forecast errors at each node, and gives an exact cut test for redispatch after up to *k* known events. This is a lossless planning model with independent line ratings and full knowledge of the horizon.
+
+## Least capital for renewable service
+
+[Worked example and proof](docs/research/renewable-design.md) · [Lean theorem](EnergyLib/Grid/RenewableDesign.lean)
+
+Two projects can expand generation, storage or transmission. For a finite set of weather traces, the same investment must work in every trace. Each trace gets its own lossless dispatch. One or two grid cuts certify any positive feasible minimum, and a deficient cut with no return from either project proves impossibility. In the two-hour example, combining generation and storage reduces capital from 8 to 3.8 hypothetical units. All energy still comes from the generator.
 
 ## Reserve procurement under correlated outages
 

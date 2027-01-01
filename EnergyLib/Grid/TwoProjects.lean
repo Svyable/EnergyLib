@@ -208,4 +208,54 @@ theorem two_rows (ha : 0 ≤ a) (hb : 0 ≤ b) (h : 0 < minimum r a b) :
   · exact ⟨i, i, fun _ _ hx hy h₁ _ => hi.ge.trans (single_le ha hx hy h₁)⟩
   · exact ⟨i, j, fun _ _ hx hy h₁ h₂ => hij.ge.trans (joint_le ha hb hx hy h₁ h₂)⟩
 
+/-- Two nonnegative cut prices value either project's returns at most at
+par. Their combined value on the requirements certifies the budget z. -/
+def Priced (r a b : I → ℝ) (i j : I) (u v z : ℝ) : Prop :=
+  0 ≤ u ∧ 0 ≤ v ∧ u * a i + v * a j ≤ 1 ∧ u * b i + v * b j ≤ 1 ∧
+    z = u * r i + v * r j
+
+omit [Fintype I] in
+/-- Verifying the lower bound needs only the two selected requirements. -/
+theorem priced_le {u v : ℝ} (h : Priced r a b i j u v z) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hi : r i ≤ a i * x + b i * y) (hj : r j ≤ a j * x + b j * y) : z ≤ x + y := by
+  obtain ⟨hu, hv, ha, hb, he⟩ := h
+  rw [he]
+  calc
+    _ ≤ u * (a i * x + b i * y) + v * (a j * x + b j * y) :=
+      add_le_add (mul_le_mul_of_nonneg_left hi hu) (mul_le_mul_of_nonneg_left hj hv)
+    _ = (u * a i + v * a j) * x + (u * b i + v * b j) * y := by ring
+    _ ≤ x + y := add_le_add (mul_le_of_le_one_left hx ha) (mul_le_of_le_one_left hy hb)
+
+/-- Every positive price floor has a sparse dual witness with explicit
+weights. A single binding row uses weight zero on the second copy. -/
+theorem prices_exist (ha : 0 ≤ a) (hb : 0 ≤ b) (h : 0 < minimum r a b) :
+    ∃ i j u v, Priced r a b i j u v (minimum r a b) := by
+  rcases witness h with ⟨i, hi⟩ | ⟨i, j, hi, hj, hij⟩
+  · let m := max (a i) (b i)
+    have hm : 0 < m := by
+      have h0 : 0 ≤ m := le_max_of_le_left (ha i)
+      refine h0.lt_of_ne fun he => h.ne ?_
+      rw [← hi, single, show max (a i) (b i) = 0 from he.symm, div_zero]
+    refine ⟨i, i, 1 / m, 0, div_nonneg zero_le_one hm.le, le_rfl, ?_, ?_, ?_⟩
+    · rw [zero_mul, add_zero, div_mul_eq_mul_div, one_mul, div_le_iff₀ hm, one_mul]
+      exact le_max_left _ _
+    · rw [zero_mul, add_zero, div_mul_eq_mul_div, one_mul, div_le_iff₀ hm, one_mul]
+      exact le_max_right _ _
+    · rw [zero_mul, add_zero, div_mul_eq_mul_div, one_mul]
+      exact hi.symm
+  · let D := a i * b j - b i * a j
+    have hd : 0 < D := det_pos ha hb hi hj
+    refine ⟨i, j, (b j - a j) / D, (a i - b i) / D,
+      div_nonneg (sub_nonneg.mpr hj.le) hd.le, div_nonneg (sub_nonneg.mpr hi.le) hd.le,
+      ?_, ?_, ?_⟩
+    · rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_le_iff₀ hd, one_mul]
+      unfold D
+      exact le_of_eq (by ring)
+    · rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_le_iff₀ hd, one_mul]
+      unfold D
+      exact le_of_eq (by ring)
+    · rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div]
+      simp only [joint, ite_eq_left (And.intro hi hj)] at hij
+      exact hij.symm
+
 end EnergyLib.TwoProjects

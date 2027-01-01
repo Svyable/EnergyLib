@@ -125,4 +125,20 @@ theorem two_scenarios (hC : 0 ≤ C) (h : 0 < cost d C A B) :
   · exact (serves_iff d C A B hC hx hy p.1).mp hu p.2
   · exact (serves_iff d C A B hC hx hy q.1).mp hv q.2
 
+/-- Given a feasible plan of positive cost, optimality is equivalent to
+two weighted scenario cuts. Checking the right side never enumerates cuts. -/
+theorem optimal_iff (hC : 0 ≤ C) {x y : ℝ} (hp : Plan d C A B x y) (hz : 0 < x + y) :
+    (∀ x' y', Plan d C A B x' y' → x + y ≤ x' + y') ↔
+      ∃ p q u v, Priced (shortfall d C) (gain A) (gain B) p q u v (x + y) := by
+  constructor
+  · intro hmin
+    have hn := necessary (gain_nonneg A) (gain_nonneg B) ((plan_iff d C A B hC x y).mp hp)
+    obtain ⟨x', y', hp', he⟩ := attain d C A B hC hn.1
+    have heq : x + y = cost d C A B := le_antisymm ((hmin x' y' hp').trans_eq he) hn.2
+    rw [heq]
+    exact prices_exist (gain_nonneg A) (gain_nonneg B) (hz.trans_eq heq)
+  · rintro ⟨p, q, u, v, h⟩ x' y' hp'
+    have hc := (plan_iff d C A B hC x' y').mp hp'
+    exact priced_le h hc.1 hc.2.1 (hc.2.2 p) (hc.2.2 q)
+
 end EnergyLib.Grid.RenewableDesign

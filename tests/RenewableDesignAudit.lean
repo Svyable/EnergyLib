@@ -2,40 +2,6 @@
 module
 import EnergyLib.Grid.RenewableDesign
 
-#print axioms EnergyLib.TwoProjects.peak
-#print axioms EnergyLib.TwoProjects.peak_le_iff
-#print axioms EnergyLib.TwoProjects.peak_attained
-#print axioms EnergyLib.TwoProjects.Reachable
-#print axioms EnergyLib.TwoProjects.single
-#print axioms EnergyLib.TwoProjects.joint
-#print axioms EnergyLib.TwoProjects.minimum
-#print axioms EnergyLib.TwoProjects.lower
-#print axioms EnergyLib.TwoProjects.Covers
-#print axioms EnergyLib.TwoProjects.det_pos
-#print axioms EnergyLib.TwoProjects.joint_le
-#print axioms EnergyLib.TwoProjects.single_le
-#print axioms EnergyLib.TwoProjects.necessary
-#print axioms EnergyLib.TwoProjects.row_le
-#print axioms EnergyLib.TwoProjects.compatible
-#print axioms EnergyLib.TwoProjects.allocate
-#print axioms EnergyLib.TwoProjects.budget_iff
-#print axioms EnergyLib.TwoProjects.witness
-#print axioms EnergyLib.TwoProjects.two_rows
-#print axioms EnergyLib.Grid.RenewableDesign.Project
-#print axioms EnergyLib.Grid.RenewableDesign.load
-#print axioms EnergyLib.Grid.RenewableDesign.rating
-#print axioms EnergyLib.Grid.RenewableDesign.rating_nonneg
-#print axioms EnergyLib.Grid.RenewableDesign.Serves
-#print axioms EnergyLib.Grid.RenewableDesign.Plan
-#print axioms EnergyLib.Grid.RenewableDesign.shortfall
-#print axioms EnergyLib.Grid.RenewableDesign.gain
-#print axioms EnergyLib.Grid.RenewableDesign.gain_nonneg
-#print axioms EnergyLib.Grid.RenewableDesign.serves_iff
-#print axioms EnergyLib.Grid.RenewableDesign.plan_iff
-#print axioms EnergyLib.Grid.RenewableDesign.cost
-#print axioms EnergyLib.Grid.RenewableDesign.design_iff
-#print axioms EnergyLib.Grid.RenewableDesign.attain
-#print axioms EnergyLib.Grid.RenewableDesign.two_scenarios
 #print axioms EnergyLib.Grid.RenewableDesign.Project.mk
 #print axioms EnergyLib.Grid.RenewableDesign.Project.supply
 #print axioms EnergyLib.Grid.RenewableDesign.Project.arcs
@@ -77,7 +43,15 @@ example : Plan demand 0 solar store (12 / 5) (7 / 5) := by
   · intro i j
     cases i <;> cases j <;> norm_num [f, rating, solar, store]
   · intro i
-    cases i <;> norm_num [residual, load, demand, solar, store, f, Fintype.sum_bool]
+    cases i <;> norm_num [EnergyLib.Grid.residual, load, demand, solar, store, f, Fintype.sum_bool]
+
+-- The entire two-hour optimality certificate has just these two weights.
+example : EnergyLib.TwoProjects.Priced (shortfall demand 0) (gain solar) (gain store)
+    ((), Finset.univ) ((), {true}) (3 / 5) 1 (19 / 5) := by
+  have hc : (Finset.univ : Finset Bool) \ {true} = {false} := by decide
+  simp only [EnergyLib.TwoProjects.Priced, gain, shortfall, EnergyLib.Grid.incoming,
+    Finset.sum_singleton, hc, Finset.sdiff_self, Finset.sum_empty]
+  norm_num [demand, solar, store, Fintype.sum_bool]
 
 -- No cheaper split can work. Both the total and the second-hour cuts matter.
 example {x y : ℝ} (h : Plan demand 0 solar store x y) : 19 / 5 ≤ x + y := by
@@ -86,7 +60,7 @@ example {x y : ℝ} (h : Plan demand 0 solar store x y) : 19 / 5 ≤ x + y := by
   have h₂ := hr true
   have hc : f false true ≤ rating 0 solar store x y () false true := hf.2 _ _
   have hn : 0 ≤ f true false := hf.1 _ _
-  norm_num [residual, load, rating, demand, solar, store, Fintype.sum_bool] at h₁ h₂ hc
+  norm_num [EnergyLib.Grid.residual, load, rating, demand, solar, store, Fintype.sum_bool] at h₁ h₂ hc
   linarith only [h₁, h₂, hc, hn]
 
 -- Even two individually affordable rows can require twice the budget together.

@@ -1395,5 +1395,17 @@
   "EnergyLib.Grid.RenewableDesign.two_scenarios": {
     "family": "Renewable investment",
     "statement": "At most two scenarios suffice to rule out all spending below the positive cut price."
+  },
+  "EnergyLib.TwoProjects.priced_le": {
+    "family": "Renewable investment",
+    "statement": "Two weighted rows give a lower bound on spending whenever each project earns at most one unit of weighted relief per unit of spend."
+  },
+  "EnergyLib.TwoProjects.prices_exist": {
+    "family": "Renewable investment",
+    "statement": "Every positive price floor admits a certificate using nonnegative weights on at most two rows."
+  },
+  "EnergyLib.Grid.RenewableDesign.optimal_iff": {
+    "family": "Renewable investment",
+    "statement": "A feasible positive-cost plan is optimal exactly when two weighted scenario cuts certify its total spend."
   }
 }
