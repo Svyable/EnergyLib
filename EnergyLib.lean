@@ -26,5 +26,6 @@ import EnergyLib.Reliability.SecureDispatch
 import EnergyLib.Reliability.NoisyWarning
 import EnergyLib.Grid
 import EnergyLib.Storage.RenewableExample
-import EnergyLib.Storage.BoxRefill
 import EnergyLib.Storage.PriceRegret
+import EnergyLib.Storage.BoxRefill
+import EnergyLib.Storage.Complementary
