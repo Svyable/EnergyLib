@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which outage sets the reserve? · EnergyLib</title>
+<style>
+*{box-sizing:border-box}body{--ink:#102f38;--muted:#4c676c;--line:#cedbd9;--pale:#f5f8f5;--paper:white;--active:#006b62;background:var(--pale);margin:0;color:var(--ink);font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:26px clamp(16px,4vw,44px) 36px}
+header,.result,.row,footer,.titleLine{display:flex;justify-content:space-between;align-items:center;gap:14px}
+header{padding-bottom:15px;border-bottom:1px solid var(--line);font-size:14px}
+.brand{font-size:18px;font-weight:750;display:flex;gap:8px;align-items:center;letter-spacing:-.6px}
+small,.kicker,.tag{font-weight:680;letter-spacing:1.25px;text-transform:uppercase;font-size:11px;color:var(--muted)}
+h1{font:normal clamp(34px,4.8vw,55px)/1.08 Georgia,serif;letter-spacing:-1.5px;margin:24px 0 10px}
+p{line-height:1.55;color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;margin:24px 0 16px}
+section{border:1px solid var(--line);background:white;border-radius:14px;padding:clamp(16px,2.3vw,26px);min-width:0}
+h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.3px}
+a{color:#075e62;text-underline-offset:3px}a:hover{color:#003c38}
+#chart{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;margin:12px 0 10px}
+.control{padding-top:16px;border-top:1px solid var(--line)}
+label{font-weight:650;font-size:15px}
+output{font-size:21px;font-weight:680;white-space:nowrap}
+input[type=range]{display:block;width:100%;accent-color:#075f60;margin:12px 0;cursor:pointer;height:22px}
+.presets{display:flex;gap:7px;flex-wrap:wrap}
+button{appearance:none;border:1px solid #acc5c0;border-radius:7px;background:white;color:var(--ink);font:600 13px system-ui,sans-serif;padding:8px 11px;cursor:pointer}
+button:hover,button[aria-pressed="true"]{background:#e2f3ec;border-color:#15716a}button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #207abc;outline-offset:3px}
+#total{font:normal 54px Georgia,serif;letter-spacing:-2px;line-height:1.12}
+.result{justify-content:flex-start;align-items:baseline;gap:8px;margin:6px 0 8px}
+.status{font-size:14px;min-height:2.9em;color:var(--ink)}
+.row{border-top:1px solid #dfebe8;padding:12px 0;gap:8px;font-size:14px}
+.row em{display:block;color:var(--muted);font-size:12px;font-style:normal;margin-top:3px}
+.row strong{flex:1;min-width:0}.row span:last-child{white-space:nowrap;font-weight:660}
+.key{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+#events{margin-top:14px}.row.active{color:var(--active)}
+#inverse{background:#103c41;color:white;display:flex;align-items:center;gap:20px 32px;flex-wrap:wrap;padding:22px 26px;border:none}
+#inverse>div{flex:1;min-width:190px}
+#inverse h2{margin-bottom:7px}#inverse p{color:#cee0de;font-size:14px}
+#inverse .titleLine{gap:8px}#inverse input{accent-color:#8ce0ba;margin-bottom:0}
+#minimum{color:#a3edce;font-size:28px;letter-spacing:-.8px}
+#inverse button{color:#133737;background:#d8f1df;border-color:#d8f1df;padding:11px 14px}
+#inverse button:hover{background:white}#inverse button:focus-visible{outline-color:#d8f1df}
+details{margin:18px 0;border-block:1px solid var(--line);padding:15px 2px;font-size:14px}
+summary{font-weight:660;cursor:pointer}details p{margin:12px 0}table{width:100%;border-collapse:collapse;text-align:left}
+td,th{vertical-align:top;padding:9px;border-block:1px solid var(--line);font-size:13px}
+footer{font-size:12px;color:var(--muted);flex-wrap:wrap}footer a{white-space:nowrap}
+#caption{font-size:14px;margin:8px 0 0;line-height:1.45}
+@media(max-width:750px){.grid{grid-template-columns:1fr;gap:12px;margin-top:18px}#inverse{padding:18px;display:grid;grid-template-columns:1fr}.status{min-height:0}.tag{font-size:9px}.row{padding:10px 0}#total{font-size:46px}header{gap:6px}main{padding-top:18px}td,th{padding:7px 4px}.brand{font-size:17px}}
+@media(max-width:460px){#chart text{font-size:17px}#chart{margin:20px 0 8px}.presets{gap:5px}button{font-size:12px;padding:8px 9px}output{font-size:18px}label{font-size:14px}}
+.brand{text-decoration:none;color:var(--ink)}footer a{display:inline-flex;min-height:44px;align-items:center}footer .liblib-link{background:#e1f1e9;border-radius:8px;padding:0 14px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<header><a class="brand" href="../" aria-label="EnergyLib home"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#065c58"/><path d="M4 16H9L12 8 15 19 18 12H22" fill="none" stroke="#bdfad9" stroke-width="2" stroke-linejoin="round"/></svg>EnergyLib</a><span class="tag">Grid planning &nbsp; / &nbsp; 3 buses</span></header>
+<h1>Which outage sets the reserve?</h1>
+<p>Move the reserve slider to see why the event that causes the biggest shortage today can lose its lead.</p>
+<div class="grid">
+<section>
+<div class="titleLine"><h2>Worst shortage after routing</h2><small style="text-transform:none;letter-spacing:0;font-size:13px">kW</small></div>
+<svg id="chart" viewBox="0 0 536 305" role="img" aria-label="The worst shortage curve changes from event 0 to event 1 at 1 kilowatt of reserve per bus, then to event 2 at 3 and reaches zero at 4."></svg>
+<div class="control">
+<div class="titleLine"><label for="b">Reserve per bus</label><output id="bout" for="b"></output></div>
+<input type="range" min="0" max="1500" value="600" step="1" id="b">
+<div class="presets"><button data-b="0">0 kW</button><button data-b="1">1 kW</button><button data-b="2">2 kW</button><button data-b="3.5">3.5 kW</button><button data-b="4">4 kW</button></div>
+</div>
+</section>
+<section><div aria-live="polite" aria-atomic="true"><div class="kicker">Total unmet demand</div>
+<div class="result"><span id="total"></span><strong>kW</strong></div>
+<p class="status" id="who"></p></div><div id="events"></div>
+<p id="caption"></p>
+</section>
+</div>
+<section id="inverse">
+<div><h2>Size the reserve</h2><p>Choose the total shortage you can allow across all three buses.</p></div>
+<div><div class="titleLine"><label for="budget">Shortage limit</label><output id="limit" for="budget"></output></div><input id="budget" type="range" min="0" max="8" step="0.5" value="3"></div>
+<div><p>Least reserve per bus</p><output id="minimum" for="budget"></output></div>
+<button id="apply">Use minimum ↑</button>
+</section>
+<details>
+<summary>See the grid, assumptions and calculation</summary>
+<p>Bus 0 has 6 kW of surplus. Buses 1 and 2 need 3 kW each. The directed lines 0 → 1, 0 → 2 and 1 → 2 have capacities of 5, 4 and 2 kW. At most one event happens. A dispatcher sees it before routing, with unused surplus allowed.</p>
+<table><thead><tr><th>Event</th><th>Change</th><th>Retained regional gap</th></tr></thead>
+<tbody><tr><td>0</td><td>Net need rises 8 kW at bus 0.</td><td>All buses<br>8 − 3b</td></tr><tr><td>1</td><td>Bus 2 needs 2 kW more. Both lines out of bus 0 lose 4 kW each.</td><td>Buses 1 and 2<br>7 − 2b</td></tr><tr><td>2</td><td>Bus 1 needs 4 kW more. The line from 0 to 1 loses 2 kW.</td><td>Bus 1<br>4 − b</td></tr></tbody></table>
+<p>For a region of r buses, subtracting the same reserve b at every bus reduces the regional gap by r × b. Only the largest starting gap at each size can set the worst shortage. The heavy line is the maximum of the three retained gaps and zero. The fine lines show shortages for each event separately, computed from all regional cuts.</p>
+<p>For a nonnegative total limit L, the least reserve per bus is the maximum of 0, (8 − L)/3, (7 − L)/2 and 4 − L. The planner uses exact sixths of a kW for half-kW changes to L. The displayed values are rounded when needed.</p>
+</details>
+<footer><span>Illustrative lossless transport model. No AC, device or safety guarantees.</span><a href="https://github.com/Svyable/EnergyLib/blob/main/docs/research/outage-panel.md" target="_blank" rel="noopener">Lean proofs and calculator ↗</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id),colors=['#b74927','#006e68','#5e50ac'];
+const events=[
+  {d:[2,3,3],c:[5,4,2],label:'Net demand rises at bus 0',place:'all three buses'},
+  {d:[-6,3,5],c:[1,0,2],label:'Both export lines impaired',place:'buses 1 and 2'},
+  {d:[-6,7,3],c:[3,4,2],label:'Demand surge at bus 1',place:'bus 1'}
+];
+const U=300, X=b=>46+93*b,Y=v=>259-29*v,fmt=n=>String(+(n/U).toFixed(3));
+const cuts=events.map(({d,c})=>Array.from({length:8},(_,mask)=>{
+  let g=0,r=0;
+  const inside=i=>Boolean(mask&(1<<i));
+  d.forEach((a,i)=>{if(inside(i)){r++;g+=a}});
+  [[0,1],[0,2],[1,2]].forEach(([i,j],k)=>{if(!inside(i)&&inside(j))g-=c[k]});
+  return [g*U,r];
+}));
+function costs(b){return cuts.map(rows=>Math.max(...rows.map(([g,r])=>g-r*b)))}
+function curve(){
+  let xml='<g font-family="system-ui,sans-serif" font-size="14" fill="#51686e">';
+  for(let i=0;i<=8;i+=2){
+    xml+='<path stroke="#dde6e3" d="M46 '+Y(i)+'H511"/><text x="29" y="'+(Y(i)+5)+'" text-anchor="end">'+i+'</text>';
+  }
+  for(let i=0;i<=5;i++){
+    xml+='<text x="'+X(i)+'" y="281" text-anchor="middle">'+i+'</text>';
+  }
+  xml+='<text x="278" y="303" text-anchor="middle">Reserve per bus (kW)</text></g>';
+  for (const [i,j] of [[0,1],[1,3],[3,4]]){
+    xml+='<path d="M'+X(i)+' '+Y(0)+'V'+Y(Math.max(...costs(i*U))/U)+'L'+X(j)+' '+Y(Math.max(...costs(j*U))/U)+'V'+Y(0)+'Z" fill="'+colors[i===0?0:i===1?1:2]+'" opacity=".07"/>';
+  }
+  colors.forEach((col,i)=>{
+    const p=Array.from({length:151},(_,j)=>X(j/30)+','+Y(costs(10*j)[i]/U)).join(' ');
+    xml+='<polyline fill="none" points="'+p+'" stroke="'+col+'" stroke-width="2" stroke-dasharray="5 4" opacity=".62"/>';
+  });
+  const path=[[0,8],[1,5],[3,1],[4,0],[5,0]];
+  for(let i=0;i<4;i++){
+    const [x,y]=path[i],[u,v]=path[i+1];
+    xml+='<path d="M'+X(x)+' '+Y(y)+'L'+X(u)+' '+Y(v)+'" stroke="'+(colors[i]||'#657a7a')+'" stroke-width="5" stroke-linecap="round"/>';
+  }
+  for (const [a,b] of path.slice(1,4))xml+='<circle fill="white" stroke="#173b41" stroke-width="1.5" r="4" cx="'+X(a)+'" cy="'+Y(b)+'"/>';
+  return xml;
+}
+const base=curve();
+function render(){
+ const b=Number(el('b').value),v=costs(b),m=Math.max(...v),w=v.map((n,i)=>n===m?i:-1).filter(i=>i>=0),x=X(b/U),y=Y(m/U);
+ const col=(w.length===1&&m>0)?colors[w[0]]:'#163a41';
+ const a=Math.min(Math.max(92,x),467);
+ el('chart').innerHTML=base+'<path stroke="#15373d" stroke-width="1.5" stroke-dasharray="3 4" d="M'+x+' 259V'+y+'"/><circle cx="'+x+'" cy="'+y+'" fill="'+col+'" r="7" stroke="white" stroke-width="2"/><g transform="translate('+a+','+(y<53?y+29:y-28)+')"><rect x="-45" y="-15" rx="6" width="90" height="29" fill="'+col+'"/><text text-anchor="middle" y="5" fill="white" font-size="15" font-family="system-ui">'+fmt(m)+' kW</text></g>';
+ el('total').textContent=fmt(m);
+ el('bout').textContent=fmt(b)+' kW';
+ el('b').setAttribute('aria-valuetext',fmt(b)+' kilowatts per bus');
+ el('who').textContent=m===0?'All three events can be covered.':w.length===1?'Event '+w[0]+' sets the limit. The limiting region covers '+events[w[0]].place+'.':'Events '+w.join(' and ')+' tie for the worst shortage.';
+ el('events').innerHTML=events.map(({label},i)=>'<div class="row'+(v[i]===m&&m?' active':'')+'"><span class="key" style="background:'+colors[i]+'"></span><strong>Event '+i+'<em>'+label+'</em></strong><span>'+fmt(v[i])+' kW</span></div>').join('');
+ el('caption').textContent=m===0?'At 4 kW per bus the shortage reaches zero.':m>v[0]?'Checking only the worst event from zero reserve would understate shortage by '+fmt(m-v[0])+' kW.':'Watch the change at 1 kW per bus. A smaller region takes over as reserve rises.';
+ document.querySelectorAll('[data-b]').forEach(t=>t.setAttribute('aria-pressed',String(Number(t.dataset.b)*U===b)));
+}
+function minimum(){
+ const L=Number(el('budget').value)*U;
+ const m=Math.max(0,(8*U-L)/3,(7*U-L)/2,4*U-L);
+ el('limit').textContent=fmt(L)+' kW';
+ el('minimum').textContent=fmt(m)+' kW';
+ return m;
+}
+el('apply').onclick=()=>{el('b').value=minimum();render();el('b').focus()};
+el('b').oninput=render;
+el('budget').oninput=minimum;
+document.querySelectorAll('[data-b]').forEach(t=>t.onclick=()=>{el('b').value=Number(t.dataset.b)*U;render()});
+el('chart').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();el('b').value=Math.round(((e.clientX-r.left)*536/r.width-46)/93*U);render()};
+minimum();render();
+</script></body></html>
+

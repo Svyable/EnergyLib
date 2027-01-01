@@ -1320,6 +1320,462 @@
     "family": "Storage under switching",
     "statement": "With two equal unit draws, either early or late pumping repeated alone needs one unit. Arbitrary switching needs exactly two."
   },
+  "EnergyLib.Grid.Contingencies.gap_affine": {
+    "family": "Grid outage screening",
+    "statement": "An additional unit of uniform reserve reduces a regional gap by the number of vertices in the region."
+  },
+  "EnergyLib.Grid.Contingencies.exists_rows": {
+    "family": "Grid outage screening",
+    "statement": "One region and one admissible outage per nonzero region size attain the largest gap at zero reserve."
+  },
+  "EnergyLib.Grid.Contingencies.Rows.budget_iff": {
+    "family": "Grid outage screening",
+    "statement": "The retained affine gaps and zero determine all feasible combinations of common allowance and aggregate shortage limit."
+  },
+  "EnergyLib.Grid.Contingencies.Rows.least_uniformReserve": {
+    "family": "Grid outage screening",
+    "statement": "For any nonnegative shortage limit, the largest remaining gap per vertex, floored at zero, is the least feasible common reserve."
+  },
+  "EnergyLib.Grid.Contingencies.Rows.exactPanel": {
+    "family": "Grid outage screening",
+    "statement": "Passing redispatch tests for the retained event sets and the zero lower bound is equivalent to passing all event sets."
+  },
+  "EnergyLib.Grid.Contingencies.exists_exactPanel": {
+    "family": "Grid outage screening",
+    "statement": "At most n actual contingencies decide every common allowance and aggregate shortage limit on the same n-vertex grid."
+  },
+  "EnergyLib.Grid.Contingencies.Sharp.isolated_iff": {
+    "family": "Grid outage screening",
+    "statement": "With zero transmission and zero damage, the budget test reduces to the excess before routing."
+  },
+  "EnergyLib.Grid.Contingencies.Sharp.flat_excess": {
+    "family": "Grid outage screening",
+    "statement": "A common shock on a region of isolated vertices contributes its positive residual times the size of the region at nonnegative allowances."
+  },
+  "EnergyLib.Grid.Contingencies.Sharp.strict_peak": {
+    "family": "Grid outage screening",
+    "statement": "For a positive target size, each competing size gives strictly smaller excess at the separating allowance."
+  },
+  "EnergyLib.Grid.Contingencies.Sharp.panel_lower_bound": {
+    "family": "Grid outage screening",
+    "statement": "For every n there is a grid of n isolated vertices where any exact scenario list needs all n single-event scenarios."
+  },
+  "EnergyLib.Grid.KronStar.dcLineFlow_swap": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: dcLineFlow_swap (b x y : ℝ) : dcLineFlow b y x = -dcLineFlow b x y"
+  },
+  "EnergyLib.Grid.KronStar.dcLineFlow_shift": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: dcLineFlow_shift (b x y c : ℝ) : dcLineFlow b (x + c) (y + c) = dcLineFlow b x y"
+  },
+  "EnergyLib.Grid.KronStar.sum_centered": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: sum_centered (g x : ι → ℝ) (h : 0 < total g) : (∑ i, g i * (x i - center g x)) = 0"
+  },
+  "EnergyLib.Grid.KronStar.center_balance": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: center_balance (g x : ι → ℝ) (h : 0 < total g) : (∑ i, dcLineFlow (g i) (center g x) (x i)) = 0"
+  },
+  "EnergyLib.Grid.KronStar.form_decomposition": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: form_decomposition (g x : ι → ℝ) (h : 0 < total g) (z : ℝ) : form g x z = form g x (center g x) + total g * (z - center g x)^2"
+  },
+  "EnergyLib.Grid.KronStar.form_min": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: form_min (g x : ι → ℝ) (h : 0 < total g) (z : ℝ) : form g x (center g x) ≤ form g x z"
+  },
+  "EnergyLib.Grid.KronStar.form_eq_min_iff": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: form_eq_min_iff (g x : ι → ℝ) (h : 0 < total g) (z : ℝ) : form g x z = form g x (center g x) ↔ z = center g x"
+  },
+  "EnergyLib.Grid.KronStar.pairWeight_nonneg": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: pairWeight_nonneg (g : ι → ℝ) (hg : ∀ i, 0 ≤ g i) (h : 0 < total g) (i j : ι) : 0 ≤ pairWeight g i j := div_nonneg (mul_nonneg (hg i) (hg j)) h.le theorem pairWeight_symm (g : ι → ℝ) (i j : ι) : pairWeight g i j = pairWeight g j i"
+  },
+  "EnergyLib.Grid.KronStar.pairWeight_symm": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: pairWeight_symm (g : ι → ℝ) (i j : ι) : pairWeight g i j = pairWeight g j i"
+  },
+  "EnergyLib.Grid.KronStar.mesh_antisymm": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: mesh_antisymm (g x : ι → ℝ) (i j : ι) : meshFlow g x j i = -meshFlow g x i j"
+  },
+  "EnergyLib.Grid.KronStar.sum_meshFlow": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: sum_meshFlow (g x : ι → ℝ) (h : 0 < total g) (i : ι) : (∑ j, meshFlow g x i j) = terminalFlow g x i"
+  },
+  "EnergyLib.Grid.KronStar.form_pair": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: form_pair (g x : ι → ℝ) (h : 0 < total g) : form g x (center g x) = (∑ i, ∑ j, g i * g j * (x i - x j)^2) / (2 * total g)"
+  },
+  "EnergyLib.Grid.KronStar.terminal_capacity_iff": {
+    "family": "Grid Kron reduction",
+    "statement": "Lean statement: terminal_capacity_iff (g x F : ι → ℝ) (h : 0 < total g) : (∀ i, edgeFeasible (terminalFlow g x i) (F i)) ↔ (∀ i, |∑ j, meshFlow g x i j| ≤ F i)"
+  },
+  "EnergyLib.Grid.LaplacianForm.gauge_shift": {
+    "family": "Grid Laplacian form",
+    "statement": "Lean statement: gauge_shift (w : V → V → ℝ) (x : V → ℝ) (c : ℝ) : laplacian w (fun i ↦ x i + c) = laplacian w x"
+  },
+  "EnergyLib.Grid.LaplacianForm.two_pairing_eq": {
+    "family": "Grid Laplacian form",
+    "statement": "Lean statement: two_pairing_eq (w : V → V → ℝ) (hw : ∀ i j, w i j = w j i) (x y : V → ℝ) : 2 * pairing w x y = ∑ i, ∑ j, w i j * (x i - x j) * (y i - y j)"
+  },
+  "EnergyLib.Grid.LaplacianForm.reciprocity": {
+    "family": "Grid Laplacian form",
+    "statement": "Lean statement: reciprocity (w : V → V → ℝ) (hw : ∀ i j, w i j = w j i) (x y : V → ℝ) : pairing w x y = pairing w y x"
+  },
+  "EnergyLib.Grid.LaplacianForm.dirichlet": {
+    "family": "Grid Laplacian form",
+    "statement": "Lean statement: dirichlet (w : V → V → ℝ) (hw : ∀ i j, w i j = w j i) (x : V → ℝ) : 2 * pairing w x x = ∑ i, ∑ j, w i j * (x i - x j) ^ 2"
+  },
+  "EnergyLib.Grid.LaplacianForm.pairing_nonneg": {
+    "family": "Grid Laplacian form",
+    "statement": "Lean statement: pairing_nonneg (w : V → V → ℝ) (hw : ∀ i j, w i j = w j i) (hn : ∀ i j, 0 ≤ w i j) (x : V → ℝ) : 0 ≤ pairing w x x"
+  },
+  "EnergyLib.Grid.LaplacianForm.pairing_eq_zero_iff": {
+    "family": "Grid Laplacian form",
+    "statement": "Lean statement: pairing_eq_zero_iff (w : V → V → ℝ) (hw : ∀ i j, w i j = w j i) (hn : ∀ i j, 0 ≤ w i j) (x : V → ℝ) : pairing w x x = 0 ↔ ∀ i j, 0 < w i j → x i = x j"
+  },
+  "EnergyLib.Grid.LaplacianForm.two_terminal_energy": {
+    "family": "Grid Laplacian form",
+    "statement": "Lean statement: two_terminal_energy : pairing (fun _ _ : Fin 2 ↦ 1) (fun i ↦ 2 * (i.val : ℝ)) (fun i ↦ 2 * (i.val : ℝ)) = 4"
+  },
+  "EnergyLib.Grid.LaplacianForm.isolated_zero_energy": {
+    "family": "Grid Laplacian form",
+    "statement": "Lean statement: isolated_zero_energy : pairing (fun _ _ : Fin 2 ↦ 0) (fun i ↦ (i.val : ℝ)) (fun i ↦ (i.val : ℝ)) = 0"
+  },
+  "EnergyLib.Grid.SpectralMoments.total_sq_le": {
+    "family": "Grid spectral moments",
+    "statement": "Lean statement: total_sq_le (μ : I → ℝ) : total μ ^ 2 ≤ (Fintype.card I : ℝ) * squareTotal μ"
+  },
+  "EnergyLib.Grid.SpectralMoments.centered_sum": {
+    "family": "Grid spectral moments",
+    "statement": "Lean statement: centered_sum (μ : I → ℝ) : (∑ i, ((Fintype.card I : ℝ) * μ i - total μ) ^ 2) = (Fintype.card I : ℝ) * ((Fintype.card I : ℝ) * squareTotal μ - total μ ^ 2)"
+  },
+  "EnergyLib.Grid.SpectralMoments.total_sq_eq_iff": {
+    "family": "Grid spectral moments",
+    "statement": "Lean statement: total_sq_eq_iff (μ : I → ℝ) : total μ ^ 2 = (Fintype.card I : ℝ) * squareTotal μ ↔ ∀ i j, μ i = μ j"
+  },
+  "EnergyLib.Grid.SpectralMoments.coordinate_deviation_sq_le": {
+    "family": "Grid spectral moments",
+    "statement": "Lean statement: coordinate_deviation_sq_le (μ : I → ℝ) (i : I) : ((Fintype.card I : ℝ) * μ i - total μ) ^ 2 ≤ ((Fintype.card I : ℝ) - 1) * ((Fintype.card I : ℝ) * squareTotal μ - total μ ^ 2)"
+  },
+  "EnergyLib.Grid.SpectralMoments.effective_rank_le": {
+    "family": "Grid spectral moments",
+    "statement": "Lean statement: effective_rank_le (μ : I → ℝ) (hQ : 0 < squareTotal μ) : total μ ^ 2 / squareTotal μ ≤ (Fintype.card I : ℝ) := (div_le_iff₀ hQ).2 (total_sq_le μ) /-- Nonuniform nonnegative values (3,1,1) attain the coordinate bound. -/ theorem sharp_three_mode : let μ : Fin 3 → ℝ := fun i ↦ if i = 0 then 3 else 1 ((Fintype.card (Fin 3) : ℝ) * μ 0 - total μ) ^ 2 = 16 ∧ ((Fintype.card (Fin 3) : ℝ) - 1) * ((Fintype.card (Fin 3) : ℝ) * squareTotal μ - total μ ^ 2) = 16"
+  },
+  "EnergyLib.Grid.SpectralMoments.sharp_three_mode": {
+    "family": "Grid spectral moments",
+    "statement": "Lean statement: sharp_three_mode : let μ : Fin 3 → ℝ := fun i ↦ if i = 0 then 3 else 1 ((Fintype.card (Fin 3) : ℝ) * μ 0 - total μ) ^ 2 = 16 ∧ ((Fintype.card (Fin 3) : ℝ) - 1) * ((Fintype.card (Fin 3) : ℝ) * squareTotal μ - total μ ^ 2) = 16"
+  },
+  "EnergyLib.Grid.SpectralMoments.uniform_effective_rank": {
+    "family": "Grid spectral moments",
+    "statement": "Lean statement: uniform_effective_rank : total (fun _ : Fin 3 ↦ 2) ^ 2 / squareTotal (fun _ : Fin 3 ↦ 2) = 3"
+  },
+  "EnergyLib.Grid.GaugeSensor.common_bias": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: common_bias (w x y b : ℝ) : dcLineFlow w (x + b) (y + b) = dcLineFlow w x y"
+  },
+  "EnergyLib.Grid.GaugeSensor.signed_error": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: signed_error (w x y b e f : ℝ) : dcLineFlow w (x + b + e) (y + b + f) - dcLineFlow w x y = w * (e - f)"
+  },
+  "EnergyLib.Grid.GaugeSensor.error_bound": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: error_bound (w x y b e f p q : ℝ) (hw : 0 ≤ w) (he : |e| ≤ p) (hf : |f| ≤ q) : |dcLineFlow w (x + b + e) (y + b + f) - dcLineFlow w x y| ≤ w * (p + q)"
+  },
+  "EnergyLib.Grid.GaugeSensor.upper_corner": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: upper_corner (w x y b p q : ℝ) : dcLineFlow w (x + b + p) (y + b - q) = dcLineFlow w x y + w * (p + q)"
+  },
+  "EnergyLib.Grid.GaugeSensor.lower_corner": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: lower_corner (w x y b p q : ℝ) : dcLineFlow w (x + b - p) (y + b + q) = dcLineFlow w x y - w * (p + q)"
+  },
+  "EnergyLib.Grid.GaugeSensor.error_attains": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: error_attains (w x y b p q : ℝ) (hw : 0 ≤ w) (hp : 0 ≤ p) (hq : 0 ≤ q) : ∃ e f : ℝ, |e| ≤ p ∧ |f| ≤ q ∧ |dcLineFlow w (x + b + e) (y + b + f) - dcLineFlow w x y| = w * (p + q)"
+  },
+  "EnergyLib.Grid.GaugeSensor.robust_edge_iff": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: robust_edge_iff (w x y b p q cap : ℝ) (hw : 0 ≤ w) (hp : 0 ≤ p) (hq : 0 ≤ q) : (∀ e f : ℝ, |e| ≤ p → |f| ≤ q → edgeFeasible (dcLineFlow w (x + b + e) (y + b + f)) cap) ↔ |dcLineFlow w x y| + w * (p + q) ≤ cap"
+  },
+  "EnergyLib.Grid.GaugeSensor.separate_bias_control": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: separate_bias_control : dcLineFlow 2 (3 + 5) (1 + 4) ≠ dcLineFlow 2 3 1"
+  },
+  "EnergyLib.Grid.GaugeSensor.exact_capacity_control": {
+    "family": "Grid sensor gauge",
+    "statement": "Lean statement: exact_capacity_control : (∀ e f : ℝ, |e| ≤ 1 → |f| ≤ 2 → edgeFeasible (dcLineFlow 2 (3 + 100 + e) (1 + 100 + f)) 10) ∧ ¬ (∀ e f : ℝ, |e| ≤ 1 → |f| ≤ 2 → edgeFeasible (dcLineFlow 2 (3 + 100 + e) (1 + 100 + f)) 9)"
+  },
+  "EnergyLib.Grid.BoundaryPotential.represents_triangle": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: represents_triangle {d : ι → ι → ℝ} {x : ι → ℝ} (h : Represents d x) : TriangleLaw d"
+  },
+  "EnergyLib.Grid.BoundaryPotential.triangle_diagonal": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: triangle_diagonal {d : ι → ι → ℝ} (h : TriangleLaw d) (i : ι) : d i i = 0"
+  },
+  "EnergyLib.Grid.BoundaryPotential.triangle_antisymm": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: triangle_antisymm {d : ι → ι → ℝ} (h : TriangleLaw d) (i j : ι) : d i j = -d j i"
+  },
+  "EnergyLib.Grid.BoundaryPotential.anchored_represents": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: anchored_represents {d : ι → ι → ℝ} (h : TriangleLaw d) (r : ι) : Represents d (anchored d r)"
+  },
+  "EnergyLib.Grid.BoundaryPotential.triangle_iff_exists": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: triangle_iff_exists (d : ι → ι → ℝ) (r : ι) : TriangleLaw d ↔ ∃ x, Represents d x := ⟨fun h => ⟨anchored d r, anchored_represents h r⟩, fun ⟨_, hx⟩ => represents_triangle hx⟩ /-- Reference normalization is exact and uniquely determined by the data. -/ theorem anchored_unique {d : ι → ι → ℝ} (h : TriangleLaw d) (r : ι) : ∃! x : ι → ℝ, Represents d x ∧ x r = 0"
+  },
+  "EnergyLib.Grid.BoundaryPotential.anchored_unique": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: anchored_unique {d : ι → ι → ℝ} (h : TriangleLaw d) (r : ι) : ∃! x : ι → ℝ, Represents d x ∧ x r = 0"
+  },
+  "EnergyLib.Grid.BoundaryPotential.represents_iff_shift": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: represents_iff_shift {d : ι → ι → ℝ} {x : ι → ℝ} (hx : Represents d x) (r : ι) (y : ι → ℝ) : Represents d y ↔ ∃ c : ℝ, ∀ i, y i = x i + c"
+  },
+  "EnergyLib.Grid.BoundaryPotential.dc_of_representation": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: dc_of_representation {d : ι → ι → ℝ} {x : ι → ℝ} (hx : Represents d x) (w : ℝ) (i j : ι) : dcLineFlow w (x i) (x j) = w * d i j"
+  },
+  "EnergyLib.Grid.BoundaryPotential.nonzero_triangle": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: nonzero_triangle {d : ι → ι → ℝ} (i j k : ι) (bad : d i j + d j k ≠ d i k) : ¬ ∃ x, Represents d x"
+  },
+  "EnergyLib.Grid.BoundaryPotential.cycle_control": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: cycle_control : (∀ i j, cycleDiff i j = -cycleDiff j i) ∧ ¬ ∃ x, Represents cycleDiff x"
+  },
+  "EnergyLib.Grid.BoundaryPotential.disconnected_control": {
+    "family": "Grid boundary potential",
+    "statement": "Lean statement: disconnected_control : ∃ x y : Fin 3 → ℝ, x 0 - x 1 = y 0 - y 1 ∧ x 1 - x 0 = y 1 - y 0 ∧ ¬ ∃ c : ℝ, ∀ i, y i = x i + c"
+  },
+  "EnergyLib.Grid.parallelDropLimit_le": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelDropLimit_le (g F : ι → ℝ) (i : ι) : parallelDropLimit g F ≤ F i / g i := Finset.inf'_le (fun j ↦ F j / g j) (Finset.mem_univ i) /-- Nonnegative ratings and positive susceptances give a nonnegative interval. -/ theorem parallelDropLimit_nonneg (g F : ι → ℝ) (hg : ∀ i, 0 < g i) (hF : ∀ i, 0 ≤ F i) : 0 ≤ parallelDropLimit g F"
+  },
+  "EnergyLib.Grid.parallelDropLimit_nonneg": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelDropLimit_nonneg (g F : ι → ℝ) (hg : ∀ i, 0 < g i) (hF : ∀ i, 0 ≤ F i) : 0 ≤ parallelDropLimit g F"
+  },
+  "EnergyLib.Grid.parallelDropLimit_attained": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelDropLimit_attained (g F : ι → ℝ) : ∃ i, parallelDropLimit g F = F i / g i"
+  },
+  "EnergyLib.Grid.parallel_line_iff": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallel_line_iff (g F d : ℝ) (hg : 0 < g) : edgeFeasible (dcLineFlow g d 0) F ↔ |d| ≤ F / g"
+  },
+  "EnergyLib.Grid.parallelFeasible_iff": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelFeasible_iff (g F : ι → ℝ) (d : ℝ) (hg : ∀ i, 0 < g i) : ParallelFeasible g F d ↔ |d| ≤ parallelDropLimit g F"
+  },
+  "EnergyLib.Grid.parallelTransfer_eq": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelTransfer_eq (g : ι → ℝ) (d : ℝ) : parallelTransfer g d = (∑ i, g i) * d"
+  },
+  "EnergyLib.Grid.parallelTransfer_bound": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelTransfer_bound (g F : ι → ℝ) (d : ℝ) (hg : ∀ i, 0 < g i) (hd : ParallelFeasible g F d) : |parallelTransfer g d| ≤ parallelRating g F"
+  },
+  "EnergyLib.Grid.parallelRating_attains": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelRating_attains (g F : ι → ℝ) (hg : ∀ i, 0 < g i) (hF : ∀ i, 0 ≤ F i) : ParallelFeasible g F (parallelDropLimit g F) ∧ parallelTransfer g (parallelDropLimit g F) = parallelRating g F"
+  },
+  "EnergyLib.Grid.parallelRating_isGreatest": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelRating_isGreatest (g F : ι → ℝ) (hg : ∀ i, 0 < g i) (hF : ∀ i, 0 ≤ F i) : IsGreatest {z : ℝ | ∃ d : ℝ, ParallelFeasible g F d ∧ z = parallelTransfer g d} (parallelRating g F)"
+  },
+  "EnergyLib.Grid.independentRating_isGreatest": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: independentRating_isGreatest (F : ι → ℝ) (hF : ∀ i, 0 ≤ F i) : IsGreatest {z : ℝ | ∃ f : ι → ℝ, (∀ i, edgeFeasible (f i) (F i)) ∧ z = ∑ i, f i} (∑ i, F i)"
+  },
+  "EnergyLib.Grid.parallelRating_le_independent": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallelRating_le_independent (g F : ι → ℝ) (hg : ∀ i, 0 < g i) : parallelRating g F ≤ ∑ i, F i"
+  },
+  "EnergyLib.Grid.parallel_two_line_control": {
+    "family": "Grid parallel ratings",
+    "statement": "Lean statement: parallel_two_line_control : let g : Fin 2 → ℝ := ![1, 3] let F : Fin 2 → ℝ := ![2, 2] parallelDropLimit g F = 2 / 3 ∧ parallelRating g F = 8 / 3 ∧ (∑ i, F i) = 4"
+  },
+  "EnergyLib.Grid.dcLineFlow_update": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: dcLineFlow_update (g dg a b : ℝ) : dcLineFlow (g + dg) a b - dcLineFlow g a b = dcLineFlow dg a b"
+  },
+  "EnergyLib.Grid.edgeUpdatedFlow_at": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edgeUpdatedFlow_at {n : ℕ} (f : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (u v : Fin n) (g dg : ℝ) (hf : f u v = dcLineFlow g (x u) (x v)) : edgeUpdatedFlow f x u v dg u v = dcLineFlow (g + dg) (x u) (x v)"
+  },
+  "EnergyLib.Grid.edgeUpdatedFlow_other": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edgeUpdatedFlow_other {n : ℕ} (f : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (u v i j : Fin n) (dg : ℝ) (h : ¬ (i = u ∧ j = v)) : edgeUpdatedFlow f x u v dg i j = f i j"
+  },
+  "EnergyLib.Grid.edgeArc_outgoing_sum": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edgeArc_outgoing_sum {n : ℕ} (u v i : Fin n) (δ : ℝ) : ∑ j, edgeArcIncrement u v δ i j = if i = u then δ else 0"
+  },
+  "EnergyLib.Grid.edgeArc_incoming_sum": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edgeArc_incoming_sum {n : ℕ} (u v i : Fin n) (δ : ℝ) : ∑ j, edgeArcIncrement u v δ j i = if i = v then δ else 0"
+  },
+  "EnergyLib.Grid.netInjection_edge_update": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: netInjection_edge_update {n : ℕ} (f : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (u v i : Fin n) (dg : ℝ) : netInjection n (edgeUpdatedFlow f x u v dg) i - netInjection n f i = (if i = u then edgeFlowIncrement x u v dg else 0) - (if i = v then edgeFlowIncrement x u v dg else 0)"
+  },
+  "EnergyLib.Grid.netInjection_edge_from": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: netInjection_edge_from {n : ℕ} (f : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (u v : Fin n) (dg : ℝ) (huv : u ≠ v) : netInjection n (edgeUpdatedFlow f x u v dg) u - netInjection n f u = edgeFlowIncrement x u v dg"
+  },
+  "EnergyLib.Grid.netInjection_edge_to": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: netInjection_edge_to {n : ℕ} (f : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (u v : Fin n) (dg : ℝ) (huv : u ≠ v) : netInjection n (edgeUpdatedFlow f x u v dg) v - netInjection n f v = -edgeFlowIncrement x u v dg"
+  },
+  "EnergyLib.Grid.netInjection_edge_other": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: netInjection_edge_other {n : ℕ} (f : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (u v i : Fin n) (dg : ℝ) (hiu : i ≠ u) (hiv : i ≠ v) : netInjection n (edgeUpdatedFlow f x u v dg) i = netInjection n f i"
+  },
+  "EnergyLib.Grid.edge_update_conserves": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edge_update_conserves {n : ℕ} (f : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (u v : Fin n) (dg : ℝ) : ∑ i, (netInjection n (edgeUpdatedFlow f x u v dg) i - netInjection n f i) = 0"
+  },
+  "EnergyLib.Grid.edgeQuadratic_update": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edgeQuadratic_update {n : ℕ} (g dg : ℝ) (x : Fin n → ℝ) (u v : Fin n) : edgeQuadratic (g + dg) x u v - edgeQuadratic g x u v = dg * (x u - x v) ^ 2"
+  },
+  "EnergyLib.Grid.networkQuadratic_update": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: networkQuadratic_update {n : ℕ} {E : Type*} [Fintype E] [DecidableEq E] (g : E → ℝ) (u v : E → Fin n) (x : Fin n → ℝ) (e : E) (dg : ℝ) : (∑ j, edgeQuadratic (if j = e then g j + dg else g j) x (u j) (v j)) - (∑ j, edgeQuadratic (g j) x (u j) (v j)) = dg * (x (u e) - x (v e)) ^ 2"
+  },
+  "EnergyLib.Grid.edgeQuadratic_update_zero_iff": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edgeQuadratic_update_zero_iff {n : ℕ} (g dg : ℝ) (x : Fin n → ℝ) (u v : Fin n) : edgeQuadratic (g + dg) x u v - edgeQuadratic g x u v = 0 ↔ dg = 0 ∨ x u = x v"
+  },
+  "EnergyLib.Grid.edge_update_invisible_iff": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edge_update_invisible_iff {n : ℕ} (f : Fin n → Fin n → ℝ) (x : Fin n → ℝ) (u v : Fin n) (dg : ℝ) (huv : u ≠ v) : (∀ i, netInjection n (edgeUpdatedFlow f x u v dg) i = netInjection n f i) ↔ dg = 0 ∨ x u = x v"
+  },
+  "EnergyLib.Grid.edge_update_control": {
+    "family": "Grid edge updates",
+    "statement": "Lean statement: edge_update_control : let f : Fin 3 → Fin 3 → ℝ := fun _ _ ↦ 0 let x : Fin 3 → ℝ := fun i ↦ if i = 0 then 4 else if i = 1 then 1 else 0 netInjection 3 (edgeUpdatedFlow f x 0 1 2) 0 - netInjection 3 f 0 = 6 ∧ netInjection 3 (edgeUpdatedFlow f x 0 1 2) 1 - netInjection 3 f 1 = -6 ∧ netInjection 3 (edgeUpdatedFlow f x 0 1 2) 2 = netInjection 3 f 2 ∧ edgeQuadratic (5 + 2) x 0 1 - edgeQuadratic 5 x 0 1 = 18"
+  },
+  "EnergyLib.Grid.ConservedMeter.abs_error_le": {
+    "family": "Grid conserved meter",
+    "statement": "Lean statement: abs_error_le (ε e : ι → ℝ) (hb : ∑ j, e j = 0) (he : ∀ j, |e j| ≤ ε j) (i : ι) : |e i| ≤ sharpTolerance ε i"
+  },
+  "EnergyLib.Grid.ConservedMeter.abs_error_attained": {
+    "family": "Grid conserved meter",
+    "statement": "Lean statement: abs_error_attained (ε : ι → ℝ) (hε : ∀ j, 0 ≤ ε j) (i : ι) : ∃ e : ι → ℝ, (∑ j, e j = 0) ∧ (∀ j, |e j| ≤ ε j) ∧ e i = sharpTolerance ε i"
+  },
+  "EnergyLib.Grid.ConservedMeter.unconstrained_attained": {
+    "family": "Grid conserved meter",
+    "statement": "Lean statement: unconstrained_attained (ε : ι → ℝ) (hε : ∀ j, 0 ≤ ε j) (i : ι) : ∃ e : ι → ℝ, (∀ j, |e j| ≤ ε j) ∧ e i = ε i"
+  },
+  "EnergyLib.Grid.Diffusion.weighted_conservation": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: weighted_conservation (P : ι → ι → ℝ) (π x : ι → ℝ) (hs : ∀ j, ∑ i, π i * P i j = π j) : weightedTotal π (average P x) = weightedTotal π x"
+  },
+  "EnergyLib.Grid.Diffusion.row_identity": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: row_identity (P : ι → ι → ℝ) (x : ι → ℝ) (i : ι) (hr : ∑ j, P i j = 1) : (∑ j, P i j * x j ^ 2) - average P x i ^ 2 = (1 / 2) * rowSpread P x i"
+  },
+  "EnergyLib.Grid.Diffusion.rowSpread_nonneg": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: rowSpread_nonneg (P : ι → ι → ℝ) (x : ι → ℝ) (i : ι) (hp : ∀ j, 0 ≤ P i j) : 0 ≤ rowSpread P x i := sum_nonneg fun j _ => sum_nonneg fun k _ => mul_nonneg (mul_nonneg (hp j) (hp k)) (sq_nonneg _) /-- The row loses no quadratic energy exactly when all its positive-weight inputs agree. -/ theorem rowSpread_zero_iff (P : ι → ι → ℝ) (x : ι → ℝ) (i : ι) (hp : ∀ j, 0 ≤ P i j) : rowSpread P x i = 0 ↔ ∀ j k, 0 < P i j → 0 < P i k → x j = x k"
+  },
+  "EnergyLib.Grid.Diffusion.rowSpread_zero_iff": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: rowSpread_zero_iff (P : ι → ι → ℝ) (x : ι → ℝ) (i : ι) (hp : ∀ j, 0 ≤ P i j) : rowSpread P x i = 0 ↔ ∀ j k, 0 < P i j → 0 < P i k → x j = x k"
+  },
+  "EnergyLib.Grid.Diffusion.energy_dissipation": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: energy_dissipation (P : ι → ι → ℝ) (π x : ι → ℝ) (hr : ∀ i, ∑ j, P i j = 1) (hs : ∀ j, ∑ i, π i * P i j = π j) : energy π x - energy π (average P x) = (1 / 2) * ∑ i, π i * rowSpread P x i"
+  },
+  "EnergyLib.Grid.Diffusion.energy_nonincrease": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: energy_nonincrease (P : ι → ι → ℝ) (π x : ι → ℝ) (hp : ∀ i j, 0 ≤ P i j) (hw : ∀ i, 0 ≤ π i) (hr : ∀ i, ∑ j, P i j = 1) (hs : ∀ j, ∑ i, π i * P i j = π j) : energy π (average P x) ≤ energy π x"
+  },
+  "EnergyLib.Grid.Diffusion.energy_eq_iff": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: energy_eq_iff (P : ι → ι → ℝ) (π x : ι → ℝ) (hp : ∀ i j, 0 ≤ P i j) (hw : ∀ i, 0 ≤ π i) (hr : ∀ i, ∑ j, P i j = 1) (hs : ∀ j, ∑ i, π i * P i j = π j) : energy π (average P x) = energy π x ↔ ∀ i j k, 0 < π i → 0 < P i j → 0 < P i k → x j = x k"
+  },
+  "EnergyLib.Grid.Diffusion.two_state_control": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: two_state_control : let x : Fin 2 → ℝ := fun i => if i = 0 then 0 else 2 let P : Fin 2 → Fin 2 → ℝ := fun _ _ => 1 / 2 let π : Fin 2 → ℝ := fun _ => 1 weightedTotal π (average P x) = weightedTotal π x ∧ energy π x = 4 ∧ energy π (average P x) = 2"
+  },
+  "EnergyLib.Grid.Diffusion.nonstationary_control": {
+    "family": "Grid diffusion dissipation",
+    "statement": "Lean statement: nonstationary_control : let x : Fin 2 → ℝ := fun i => if i = 0 then 0 else 2 let P : Fin 2 → Fin 2 → ℝ := fun _ j => if j = 0 then 0 else 1 let π : Fin 2 → ℝ := fun _ => 1 (∀ i, ∑ j, P i j = 1) ∧ energy π x = 4 ∧ energy π (average P x) = 8"
+  },
+  "EnergyLib.Grid.SeparableResponse.product_response": {
+    "family": "Grid separable response",
+    "statement": "Lean statement: product_response (A : Matrix ι α ℝ) (B : Matrix κ β ℝ) (x : α → ℝ) (y : β → ℝ) (i : ι) (j : κ) : ((A ⊗ₖ B).mulVec (productSignal x y)) (i,j) = (A.mulVec x) i * (B.mulVec y) j"
+  },
+  "EnergyLib.Grid.SeparableResponse.product_row_sum": {
+    "family": "Grid separable response",
+    "statement": "Lean statement: product_row_sum (A : Matrix ι α ℝ) (B : Matrix κ β ℝ) (i : ι) (j : κ) : (∑ p : α × β, (A ⊗ₖ B) (i,j) p) = (∑ k, A i k) * (∑ l, B j l)"
+  },
+  "EnergyLib.Grid.SeparableResponse.sequential_response": {
+    "family": "Grid separable response",
+    "statement": "Lean statement: sequential_response {γ δ : Type*} [Fintype γ] [Fintype δ] (A : Matrix ι α ℝ) (B : Matrix κ β ℝ) (C : Matrix α γ ℝ) (D : Matrix β δ ℝ) (x : γ → ℝ) (y : δ → ℝ) (i : ι) (j : κ) : (((A ⊗ₖ B) * (C ⊗ₖ D)).mulVec (productSignal x y)) (i,j) = ((A * C).mulVec x) i * ((B * D).mulVec y) j"
+  },
+  "EnergyLib.Storage.siteCost_decomposition": {
+    "family": "Renewable site planning",
+    "statement": "Unequal site sizes cost exactly the local quadratic coefficient times the sum of squared deviations above equal splitting."
+  },
+  "EnergyLib.Storage.siteCost_eq_iff": {
+    "family": "Renewable site planning",
+    "statement": "When the local coefficient is positive, only an equal split attains the minimum cost at fixed total plant and site count."
+  },
+  "EnergyLib.Storage.equalSites_attain": {
+    "family": "Renewable site planning",
+    "statement": "An equal split across any positive number of sites attains the balanced bill with nonnegative capacities."
+  },
+  "EnergyLib.Storage.balancedCost_count_iff": {
+    "family": "Renewable site planning",
+    "statement": "Two marginal inequalities determine the cheapest integer site count at fixed plant and storage."
+  },
+  "EnergyLib.Storage.floor_optimal_iff": {
+    "family": "Renewable site planning",
+    "statement": "For a finite day menu, a feasible minimum-battery design is cheapest at fixed count exactly at zero plant or with a qualifying tight window."
+  },
+  "EnergyLib.Storage.siteCost_global_iff_neighbors": {
+    "family": "Renewable site planning",
+    "statement": "Reoptimizing plant and battery at the current and adjacent positive site counts suffices to exclude every cheaper site allocation."
+  },
+  "EnergyLib.Storage.floor_global_iff": {
+    "family": "Renewable site planning",
+    "statement": "At the battery floor, a single window test or zero plant replaces current-count optimization in the joint certificate."
+  },
+  "EnergyLib.Storage.twilightPlant_feasible": {
+    "family": "Renewable site planning",
+    "statement": "The clipped quadratic vertex and its battery serve every order of the two twilight profiles."
+  },
+  "EnergyLib.Storage.twilight_balanced_gap": {
+    "family": "Renewable site planning",
+    "statement": "Moving plant away from the twilight optimum costs at least a quadratic penalty at fixed count."
+  },
+  "EnergyLib.Storage.twilight_balanced_iff": {
+    "family": "Renewable site planning",
+    "statement": "A positive quadratic charge makes the optimum unique for each positive twilight site count."
+  },
+  "EnergyLib.Storage.twilight_separate_optima_fail": {
+    "family": "Renewable site planning",
+    "statement": "Strictly optimal separate decisions can cost 21 while a simultaneous change costs 20.75."
+  },
+  "EnergyLib.Storage.twilight_joint_budget_iff": {
+    "family": "Renewable site planning",
+    "statement": "A synthetic twilight design is affordable under some positive site count exactly when the budget reaches 20.75."
+  },
+  "EnergyLib.Storage.siteCost_lower_bound": {
+    "family": "Renewable site planning",
+    "statement": "Daily balance, dark demand and the first connection fee bound the cost of every feasible site allocation from below."
+  },
+  "EnergyLib.Storage.arbitrarily_low_unitCost_iff": {
+    "family": "Renewable site planning",
+    "statement": "With nonzero load, arbitrarily cheap plant and unlimited sites can approach zero unit cost exactly when dark storage, shared curvature and site fees vanish."
+  },
   "EnergyLib.Grid.Kirchhoff.physical_iff_dcLineFlow": {
     "family": "Line outages",
     "statement": "A flow is physical exactly when every line follows the DC angle formula with susceptance one over reactance."

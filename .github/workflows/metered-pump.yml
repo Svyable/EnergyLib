@@ -1,0 +1,81 @@
+name: Replay MeteredPump
+on:
+  pull_request:
+    paths: ['tests/MeteredPump.lean', '.github/workflows/metered-pump.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/WaveLib
+          ref: 580b1d6abe6c779d502ca6da42aadbf82a2ce32e
+          path: wave
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Svyable/AgriLib
+          ref: 251d6857dcc3a411f8fcab734630ae506f221659
+          path: farm
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile consumer
+        run: |
+          lake exe cache get
+          lake build +EnergyLib.Storage.BoxRefill
+          lake env bash -euo pipefail <<'BUILD'
+          out="$PWD/.lake/build/lib/lean"
+          mkdir -p "$out/WaveLib/Seed"
+          mkdir -p "$out/AgriLib"
+          lean -R farm -o "$out/AgriLib/WaterIrrigation.olean" farm/AgriLib/WaterIrrigation.lean
+          for m in Sampling Waveforms DriftRecovery RedundantDrift; do
+            lean -R wave -o "$out/WaveLib/Seed/$m.olean" "wave/WaveLib/Seed/$m.lean"
+          done
+          lean -R tests -DautoImplicit=false -DwarningAsError=true -o "$out/MeteredPump.olean" tests/MeteredPump.lean
+          BUILD
+      - name: Check proof terms and axioms
+        run: |
+          set -euo pipefail
+          cp tests/MeteredPump.lean /tmp/Receipt.lean
+          cat >> /tmp/Receipt.lean <<'EOF'
+          
+          set_option pp.proofs true
+          set_option pp.fullNames true
+          #print axioms EnergyLib.Storage.Irrigation.end_step
+          #print EnergyLib.Storage.Irrigation.end_step
+          #print axioms EnergyLib.Storage.Irrigation.cost_supported
+          #print EnergyLib.Storage.Irrigation.cost_supported
+          #print axioms EnergyLib.Storage.Irrigation.common_trace
+          #print EnergyLib.Storage.Irrigation.common_trace
+          #print axioms EnergyLib.Storage.Irrigation.price_iff
+          #print EnergyLib.Storage.Irrigation.price_iff
+          #print axioms EnergyLib.Storage.Irrigation.pump_premium_iff
+          #print EnergyLib.Storage.Irrigation.pump_premium_iff
+          EOF
+          lake env lean /tmp/Receipt.lean > /tmp/proofs || { head -80 /tmp/proofs; exit 1; }
+          python3 - <<'PY'
+          import re
+          s = open('/tmp/proofs').read()
+          rows = re.findall(r'depends on axioms: \[([^\]]*)\]', s)
+          assert len(rows) == 5, s[:500]
+          for row in rows:
+              print(row)
+              assert set(row.replace(',', ' ').split()) <= {'propext', 'Classical.choice', 'Quot.sound'}
+          for donor in ["robust_refill_iff","maxDrawdown_attained","cost_supported","common_trace","price_iff","redundant_iff"]:
+              assert donor in s, donor
+              print("Proof reference:", donor)
+          PY
+      - name: Fresh kernel replay
+        run: lake env leanchecker --fresh MeteredPump

@@ -7,6 +7,16 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/JointPlanningAudit.lean'
+      - 'tests/NetworkAudit.lean'
+      - 'scripts/network_certificate.py'
+      - 'tests/RenewableSitesAudit.lean'
+      - 'tests/check_renewable_sites.py'
+      - 'scripts/renewable_sites.py'
+      - 'scripts/renewable_sizing.py'
+      - 'docs/research/renewable-sites.json'
+      - 'scripts/check-outage-panel.py'
+      - 'docs/research/outage-panel.json'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -17,6 +27,16 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/JointPlanningAudit.lean'
+      - 'tests/NetworkAudit.lean'
+      - 'scripts/network_certificate.py'
+      - 'tests/RenewableSitesAudit.lean'
+      - 'tests/check_renewable_sites.py'
+      - 'scripts/renewable_sites.py'
+      - 'scripts/renewable_sizing.py'
+      - 'docs/research/renewable-sites.json'
+      - 'scripts/check-outage-panel.py'
+      - 'docs/research/outage-panel.json'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -52,10 +72,26 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
-      - name: Audit grid declarations and recheck the exported dispatch witness
+      - name: Compare renewable designs with exact enumeration
+        run: |
+          python3 tests/check_renewable_sites.py
+          python3 scripts/renewable_sites.py < docs/research/renewable-sites.json
+      - name: Replay each renewable planning module against its imports
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/renewable-site-costs' }}
         run: |
           set -euo pipefail
-          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          for m in Sites Price Joint Twilight UnitCost; do
+            git hash-object "EnergyLib/Storage/Renewable$m.lean"
+            lake env leanchecker -v "EnergyLib.Storage.Renewable$m"
+          done
+      - name: Audit grid and renewable declarations and recheck the dispatch witness
+        run: |
+          set -euo pipefail
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/PriceRegretAudit.lean > verify-list
+          echo tests/RenewableSitesAudit.lean >> verify-list
+          echo tests/JointPlanningAudit.lean >> verify-list
+          echo tests/NetworkAudit.lean >> verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
@@ -75,6 +111,59 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Replay the sparse network certificate and check the exact benchmark
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/sparse-network-optimum' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git hash-object EnergyLib/Planning/{NetworkCertificate,NetworkExample}.lean
+          lake env leanchecker -v --fresh EnergyLib.Planning.NetworkExample
+          python3 scripts/network_certificate.py
+      - name: Fresh kernel replay of joint planning
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/joint-lossy-planning' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git hash-object EnergyLib/Planning/{BudgetProjection,JointGrid,JointOutages}.lean
+          lake env leanchecker -v --fresh EnergyLib.Planning.JointOutages
+      - name: Replay renewable price regret
+        run: lake env leanchecker --fresh EnergyLib.Storage.PriceRegret
+      - name: Check outage panel against independent flows
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          git hash-object EnergyLib/Grid/OutagePanel{,Sharp}.lean
+          python3 scripts/check-outage-panel.py
+          python3 scripts/check-outage-panel.py docs/research/outage-panel.json --reserve 2 --budget 3
+      - name: Replay both outage modules on the research branch
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/sharp-outage-panel' }}
+        run: |
+          set -euo pipefail
+          lake env leanchecker -v --fresh EnergyLib.Grid.OutagePanel
+          lake env leanchecker -v --fresh EnergyLib.Grid.OutagePanelSharp
+      - name: Audit complementary generation and replay the module
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/complementary-renewables' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git hash-object EnergyLib/Storage/Complementary.lean
+          lake env lean -DwarningAsError=true tests/ComplementaryAudit.lean | tee sizing.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          names = [l.split()[2] for l in Path('tests/ComplementaryAudit.lean').read_text().splitlines()
+                   if l.startswith('#print axioms ')]
+          assert len(names) == len(set(names)) == 6
+          log = Path('sizing.log').read_text()
+          for n in names:
+              m = re.search("'" + re.escape(n) + r"' depends on axioms:\s*\[([^\]]*)\]", log)
+              if m:
+                  assert {a.strip() for a in m[1].split(',')} <= {'propext','Classical.choice','Quot.sound'}, n
+              else:
+                  assert f"'{n}' does not depend on any axioms" in log, n
+          print('PASS', len(names), 'complementary generation declarations, standard axioms only')
+          PY
+          lake env leanchecker -v --fresh EnergyLib.Storage.Complementary
       - name: Audit renewable sizing and replay its imports
         if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/storage-floor' }}
         run: |

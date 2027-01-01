@@ -17,6 +17,12 @@ Raising plant size from 3/4 to 1 reduces the required battery from 5/2 to 2 kWh.
 Two consecutive dark slots prevent any further reduction. The general proof sizes a
 lossless store and a scalable source for every order of a finite menu of day profiles.
 
+[How many sites should share a battery?](docs/research/renewable-sites.md)
+On these same profiles with site fees and quadratic costs, changing the plant,
+battery and site count together cuts a synthetic bill from 21 to 20.75. The
+[exact calculator](scripts/renewable_sites.py) returns the least cost and the
+costs at adjacent counts. The proof covers every positive site count.
+
 ## Which line can you least afford to lose?
 
 [Open Line Trip Desk](https://svyable.github.io/EnergyLib/linetrip/) · [Worked examples and proof guide](docs/research/line-outages.md) · [Lean proof](EnergyLib/Grid/Kirchhoff/Redundancy.lean)
@@ -32,6 +38,20 @@ Give each line a redundancy between 0 (a bridge) and 1. On a connected grid with
 West has 8 kWh in the first hour and East needs 8 kWh in the second. With storage limits of 3 and 2 kWh, only 5 kWh can move forward in time. The desk returns a schedule that delivers 5 and a cut proving no schedule can deliver more. Change the limits or load another grid, then export the numerical certificate or a small instance for Lean.
 
 The native library treats arbitrary finite directed transport networks. It covers all shortage thresholds with one balanced flow, bounds the effect of forecast errors at each node, and gives an exact cut test for redispatch after up to *k* known events. This is a lossless planning model with independent line ratings and full knowledge of the horizon.
+
+[Open the Outage Panel simulator](https://svyable.github.io/EnergyLib/outage-panel/) · [Which outages determine the reserve requirement?](docs/research/outage-panel.md) On a fixed grid with n vertices, at most n realized contingencies decide the full shortage curve. The exact [calculator](scripts/check-outage-panel.py) also returns the least uniform reserve for a specified shortage budget. Finding the list still enumerates regions.
+
+## Is this project list close to the best one?
+
+[Statement, example and limits](docs/research/price-certificate.md) · [Lean proof](EnergyLib/Planning/PriceCertificate.lean) · [Exact calculator](scripts/price_certificate.py)
+
+Projects are done or not done and must fit several budgets at once. A price on each budget gives a bound that anyone can check by adding up. Some affordable list always comes within (number of budgets) × (largest project value) of every other, however many projects there are, and no smaller multiple works. In the example, prices of 1/2 and 1 prove that a list of four retrofits is the best of all.
+
+## Can line flow be followed from two bus angles?
+
+[Statement, example and limits](Bridges/PhasorAngle.md) · [Lean bridge to WaveLib](Bridges/PhasorAngle.lean) · [Exact check](tests/phasor_angle.py)
+
+Phasor units report bus angles only up to whole turns. With frequency within Δ Hz of nominal, R reports per second and angle error ε, both records together follow the flow for ever exactly when Δ/R + ε/π < 1/2. Subtracting the raw readings first halves that limit. At one report per second, 0.3 Hz and 1.8 degrees, unwrapping each end works and no method based on the raw difference does.
 
 ## Reserve procurement under correlated outages
 
