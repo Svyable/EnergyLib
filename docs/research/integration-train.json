@@ -1,7 +1,7 @@
 {
   "scope": "Pending exact verification; no new verified receipt claimed",
   "base": "4b88124db74f3715659bd88ad273df5440abecf5",
-  "trainingHead": "fb1ef57b4b5a51b6330a42ed1fac74d40b4a39ab",
+  "trainingHead": "f937aa8705c4fb9acc1010fa11d403835a3d96e9",
   "merges": [
     {
       "n": 35,
@@ -355,10 +355,26 @@
         "EnergyLib/Storage/SharedStart.lean (exact original theorem/proof, extracted to preserve SpillCapacity closure)",
         "EnergyLib.lean"
       ]
+    },
+    {
+      "n": 2,
+      "prior": "fb75282f4e6dfb4475e4a4faa1429d9eb987a134",
+      "merge": "f937aa8705c4fb9acc1010fa11d403835a3d96e9",
+      "files": [
+        {
+          "path": "EnergyLib/Storage/PrefixCapacity.lean",
+          "sha": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+          "status": "Already migrated; retain current narrower native imports. Historical old source 2335cf1fb480e729c0425ddc72d1fe4774c08816"
+        }
+      ],
+      "reconciled": [
+        "docs/receipts/prefix-capacity-module.md (historical original note preserved byte-for-byte after explicit archive banner)",
+        "Current catalog generator, UI, receipt schema, source, tests retained; no historical source result promoted to current evidence"
+      ]
     }
   ],
   "notes": [
-    "#2 excluded: the native PrefixCapacity migration is already present with narrower imports; old historical artifact is not a current-source receipt. Preserve current catalog policy.",
+    "#2 incorporated as an exact ancestry merge with historical receipt archive only. The former module migration is superseded by the current native source; no current verification inference or stale catalog policy.",
     "#70 excluded: actual exact native Lean CI remained in progress when preparing the integration.",
     "#46 uses exact theorem/proof in separate SharedStart module to preserve every prior replayInputs dependency.",
     "#51 retains current byte-identical ParallelRating; its separate verifier checks are consolidated into this workflow, not reintroduced as a second cold build.",
