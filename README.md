@@ -17,6 +17,12 @@ Raising plant size from 3/4 to 1 reduces the required battery from 5/2 to 2 kWh.
 Two consecutive dark slots prevent any further reduction. The general proof sizes a
 lossless store and a scalable source for every order of a finite menu of day profiles.
 
+[How many sites should share a battery?](docs/research/renewable-sites.md)
+On these same profiles with site fees and quadratic costs, changing the plant,
+battery and site count together cuts a synthetic bill from 21 to 20.75. The
+[exact calculator](scripts/renewable_sites.py) returns the least cost and the
+costs at adjacent counts. The proof covers every positive site count.
+
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)

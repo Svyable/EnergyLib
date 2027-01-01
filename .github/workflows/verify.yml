@@ -7,6 +7,11 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/RenewableSitesAudit.lean'
+      - 'tests/check_renewable_sites.py'
+      - 'scripts/renewable_sites.py'
+      - 'scripts/renewable_sizing.py'
+      - 'docs/research/renewable-sites.json'
       - 'scripts/check-outage-panel.py'
       - 'docs/research/outage-panel.json'
       - 'EnergyLib/**'
@@ -19,6 +24,11 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/RenewableSitesAudit.lean'
+      - 'tests/check_renewable_sites.py'
+      - 'scripts/renewable_sites.py'
+      - 'scripts/renewable_sizing.py'
+      - 'docs/research/renewable-sites.json'
       - 'scripts/check-outage-panel.py'
       - 'docs/research/outage-panel.json'
       - 'EnergyLib/**'
@@ -56,10 +66,24 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
-      - name: Audit grid declarations and recheck the exported dispatch witness
+      - name: Compare renewable designs with exact enumeration
+        run: |
+          python3 tests/check_renewable_sites.py
+          python3 scripts/renewable_sites.py < docs/research/renewable-sites.json
+      - name: Replay each renewable planning module against its imports
+        if: ${{ github.event_name == 'pull_request' && github.head_ref == 'research/renewable-site-costs' }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          for m in Sites Price Joint Twilight UnitCost; do
+            git hash-object "EnergyLib/Storage/Renewable$m.lean"
+            lake env leanchecker -v "EnergyLib.Storage.Renewable$m"
+          done
+      - name: Audit grid and renewable declarations and recheck the dispatch witness
         run: |
           set -euo pipefail
           printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/PriceRegretAudit.lean > verify-list
+          echo tests/RenewableSitesAudit.lean >> verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
