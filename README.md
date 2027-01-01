@@ -6,6 +6,14 @@ energy systems and energy economics. The goal is to connect ideal models, exact 
 and existing verification libraries, while clearly separating proved mathematics from empirical
 engineering claims.
 
+## What can run on otherwise curtailed power?
+
+[Worked example and proof guide](docs/research/firm-surplus.md) · [Exact calculator](scripts/firm_surplus.py) · [Lean model](EnergyLib/Storage/FirmSurplus.lean) · [Upgrade theorem](EnergyLib/Storage/SplitSurplus.lean)
+
+Two renewable profiles each average 3 kW. Either repeated alone can support 2 kW in the example. If their order can change, two dark hours can meet at a boundary. With 3 usable kWh the firm limit drops to 1.5 kW. Doubling generation cannot fix that gap. One additional usable kWh does.
+
+The model proves when a steady load needs no imports, with direct supply, conversion losses, power limits and optional curtailment. The calculator identifies the limiting hours. No claim about real weather or zero total cost follows.
+
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)

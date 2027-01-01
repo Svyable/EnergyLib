@@ -280,6 +280,21 @@ theorem optimal [Nonempty ι] (v : Valid b) (hd : 0 < day)
   exact ⟨m, ⟨hm, upper⟩, fun _ =>
     ⟨fun h => ⟨h.1, upper h⟩, fun h => ok.lower h.1 h.2⟩⟩
 
+/-- Negative control. Dropping passivity admits a fictitious perpetual 1 kW
+on a zero-generation bus. The impossible charge factor doubles each unit. -/
+theorem nonpassive_control :
+    let bad : Battery := ⟨0, 1, 2, 2, 1⟩
+    ¬ Valid bad ∧ Firm bad 1 (fun (_ : Unit) _ => 0) 1 := by
+  dsimp only
+  constructor
+  · intro h
+    have hh := h.charge_le
+    norm_num at hh
+  · refine ⟨by norm_num, fun σ => ⟨fun _ => 0, fun _ => 1, fun _ => 2,
+      fun _ => ?_, fun _ => ?_⟩⟩
+    · norm_num [storageBounds]
+    · norm_num [chargeLimit, dischargeLimit, dayTrace, storedIncrement]
+
 end
 
 end EnergyLib.Storage.FirmSurplus

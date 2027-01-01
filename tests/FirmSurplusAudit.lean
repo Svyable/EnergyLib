@@ -19,9 +19,16 @@ import EnergyLib.Storage.SplitSurplus
 #print axioms EnergyLib.Storage.FirmSurplus.Firm.energy_le
 #print axioms EnergyLib.Storage.FirmSurplus.firm_windows_iff
 #print axioms EnergyLib.Storage.FirmSurplus.optimal
+#print axioms EnergyLib.Storage.FirmSurplus.nonpassive_control
 #print axioms EnergyLib.Storage.FirmSurplus.splitProfile
 #print axioms EnergyLib.Storage.FirmSurplus.split_orders_iff
 #print axioms EnergyLib.Storage.FirmSurplus.pulse_balance_iff
 #print axioms EnergyLib.Storage.FirmSurplus.splitLimit
 #print axioms EnergyLib.Storage.FirmSurplus.split_firm_iff
+#print axioms EnergyLib.Storage.FirmSurplus.Design
+#print axioms EnergyLib.Storage.FirmSurplus.resized
+#print axioms EnergyLib.Storage.FirmSurplus.required
+#print axioms EnergyLib.Storage.FirmSurplus.split_design_iff
+#print axioms EnergyLib.Storage.FirmSurplus.least_upgrade
+#print axioms EnergyLib.Storage.FirmSurplus.least_upgrade_cost
 #print axioms EnergyLib.Storage.FirmSurplus.split_example

@@ -112,9 +112,9 @@ theorem split_firm_iff (v : Valid b) (hG : 0 ≤ G) :
     · intro h a i _
       have hn : 0 ≤ splitProfile G a i := by
         unfold splitProfile
-        split
-        · exact hG
-        · exact le_rfl
+        by_cases ht : i = (if a then 0 else 1)
+        · rwa [if_pos ht]
+        · rw [if_neg ht]
       exact h.trans (le_add_of_nonneg_left hn)
   have dark : fill b L 0 - draw b L 0 = -(L / b.discharge) := by
     rw [fill, draw, max_eq_left (sub_nonpos.mpr hL), min_eq_right v.input,
@@ -128,6 +128,64 @@ theorem split_firm_iff (v : Valid b) (hG : 0 ≤ G) :
     (div_nonneg hL v.discharge.le) dark, pulse_balance_iff v hG, cap, splitLimit,
     le_min_iff, le_min_iff, le_min_iff]
   exact and_congr_right fun _ => and_comm
+
+/-- A design lists the available pulse, usable stored energy, and input and output
+ratings, in that order. The product order compares all four coordinates. -/
+abbrev Design := ℝ × ℝ × ℝ × ℝ
+
+/-- Retain the two conversion efficiencies and replace the ratings. -/
+def resized (b : Battery) (z : Design) : Battery :=
+  { b with capacity := z.2.1, input := z.2.2.1, output := z.2.2.2 }
+
+/-- The four minimum ratings at a target load. -/
+def required (b : Battery) (L : ℝ) : Design :=
+  (L + L / (b.charge * b.discharge), 2 * L / b.discharge,
+    L / (b.charge * b.discharge), L)
+
+/-- Inverse sizing law. Larger storage cannot compensate for too little pulse
+energy, and a larger pulse cannot compensate for inadequate battery ratings. -/
+theorem split_design_iff (v : Valid b) (hG : 0 ≤ G) (hl : 0 ≤ L) :
+    Firm b 2 (splitProfile G) L ↔
+      required b L ≤ (G, b.capacity, b.input, b.output) := by
+  have he := mul_pos v.charge v.discharge
+  rw [split_firm_iff v hG, and_iff_right hl, splitLimit, le_min_iff, le_min_iff, le_min_iff]
+  change _ ↔ L + L / (b.charge * b.discharge) ≤ G ∧
+    2 * L / b.discharge ≤ b.capacity ∧ L / (b.charge * b.discharge) ≤ b.input ∧ L ≤ b.output
+  rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 2), le_div_iff₀ (add_pos zero_lt_one he),
+    ← le_sub_iff_add_le', div_le_iff₀ he, div_le_iff₀ v.discharge, div_le_iff₀ he]
+  constructor
+  · rintro ⟨ho, hc, hi, hg⟩
+    exact ⟨by linarith only [hg], by linarith only [hc], by linarith only [hi], ho⟩
+  · rintro ⟨hg, hc, hi, ho⟩
+    exact ⟨ho, by linarith only [hc], by linarith only [hi], by linarith only [hg]⟩
+
+/-- A retrofit can only increase installed ratings. The coordinatewise maximum
+with the required design is attainable and below every feasible retrofit. -/
+theorem least_upgrade (v : Valid b) (hG : 0 ≤ G) (hl : 0 ≤ L) :
+    IsLeast {z : Design | (G, b.capacity, b.input, b.output) ≤ z ∧
+      Firm (resized b z) 2 (splitProfile z.1) L}
+      ((G, b.capacity, b.input, b.output) ⊔ required b L) := by
+  let old : Design := (G, b.capacity, b.input, b.output)
+  have test (z : Design) (hz : old ≤ z) :
+      Firm (resized b z) 2 (splitProfile z.1) L ↔ required b L ≤ z := by
+    have vz : Valid (resized b z) :=
+      ⟨v.capacity.trans hz.2.1, v.input.trans hz.2.2.1, v.output.trans hz.2.2.2,
+       v.charge, v.discharge, v.charge_le, v.discharge_le⟩
+    exact split_design_iff vz (hG.trans hz.1) hl
+  exact ⟨⟨le_sup_left, (test _ le_sup_left).mpr le_sup_right⟩,
+    fun z hz => sup_le hz.1 ((test z hz.1).mp hz.2)⟩
+
+/-- The least retrofit minimizes every cost that is nondecreasing in all ratings.
+Costs may include thresholds and interactions, with no linearity assumption. -/
+theorem least_upgrade_cost (v : Valid b) (hG : 0 ≤ G) (hl : 0 ≤ L)
+    (cost : Design → ℝ) (hc : Monotone cost) :
+    IsLeast (cost '' {z : Design | (G, b.capacity, b.input, b.output) ≤ z ∧
+      Firm (resized b z) 2 (splitProfile z.1) L})
+      (cost ((G, b.capacity, b.input, b.output) ⊔ required b L)) := by
+  have h := least_upgrade v hG hl
+  refine ⟨⟨_, h.1, rfl⟩, ?_⟩
+  rintro _ ⟨z, hz, rfl⟩
+  exact hc (h.2 hz)
 
 /-- The two consecutive dark hours limit firm supply to 1.5 kW even
 though the mean available power is 3 kW and the energy ceiling is 2 kW. -/
