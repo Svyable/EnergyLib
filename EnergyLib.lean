@@ -16,6 +16,8 @@ import EnergyLib.Storage.DailyRefill
 import EnergyLib.Storage.PeriodicRefill
 import EnergyLib.Storage.SwitchingDays
 import EnergyLib.Storage.SolarLift
+import EnergyLib.Storage.RenewableTwilight
+import EnergyLib.Storage.RenewableUnitCost
 import EnergyLib.Reliability.RingBlockRegression
 import EnergyLib.Reliability.Warnings
 import EnergyLib.Reliability.FleetSecurity
@@ -26,7 +28,6 @@ import EnergyLib.Reliability.SecureDispatch
 import EnergyLib.Reliability.NoisyWarning
 import EnergyLib.Grid
 import EnergyLib.Storage.RenewableExample
-import EnergyLib.Storage.RenewableTwilight
-import EnergyLib.Storage.RenewableUnitCost
+import EnergyLib.Storage.PriceRegret
 import EnergyLib.Storage.BoxRefill
 import EnergyLib.Storage.Complementary
