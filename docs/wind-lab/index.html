@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wind Lab · EnergyLib</title>
+<meta name="description" content="Change the wind record while keeping three statistics fixed. Compare two ways to estimate ideal turbine output.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#123448;background:#f4f6f2;font:17px/1.55 system-ui,sans-serif}main,nav,footer{width:min(1010px,92%);margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav,footer{padding:22px 0;font-size:15px}a{color:#006852;text-underline-offset:4px}nav a{text-decoration:none;font-weight:700}.tag{font-size:12px;text-transform:uppercase;letter-spacing:.13em;font-weight:750;color:#006852}header{margin:4vh 0 26px}h1,h2{line-height:1.07;letter-spacing:-.04em;margin:.28em 0}h1{font-size:clamp(37px,6.5vw,70px)}h2{font-size:clamp(28px,4vw,40px)}p{max-width:72ch;margin:12px 0}section{background:white;border:1px solid #cee1db;border-radius:20px;padding:clamp(16px,3vw,32px);margin-bottom:24px}.pair{display:grid;grid-template-columns:1.1fr 1fr;gap:4%}.stats{display:flex;gap:20px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid #c6d9d9}small,.note{font-size:14px;color:#43616b}.stats b{display:block;font-size:24px}output,b{font-variant-numeric:tabular-nums}#chart{display:flex;height:205px;gap:6%;padding:0 4%;background:repeating-linear-gradient(to top,#dce8e6 0px,#dce8e6 1px,transparent 1px,transparent 25%);border-bottom:1px solid #43616b}.bar{width:22%;display:flex;align-items:center;justify-content:end;flex-direction:column;font-weight:700;font-size:14px}.bar i{width:100%;background:#087a64;border-radius:6px 6px 0 0}.bar:last-child i{background:#ba551a}.labels{display:flex;gap:6%;padding:0 4%;margin-top:6px}.labels span{width:22%;text-align:center;font-size:14px}.reading{background:#11394b;color:white;padding:22px;border-radius:13px;margin-top:15px}.reading small{color:#b4d5de}.reading strong{display:block;font-size:clamp(48px,6vw,68px);line-height:1.16;color:#89efcd;letter-spacing:-.04em}.rail{height:8px;background:#476272;border-radius:12px;position:relative;margin:15px 0 4px}.rail i{display:block;width:30%;height:100%;background:#88eacd;margin-left:50%}.rail b{position:absolute;top:-5px;width:5px;height:18px;background:white;border-radius:3px}input{width:100%;accent-color:#087a64;cursor:pointer;height:34px;margin:4px 0}button{font:inherit;font-size:15px;border-radius:20px;border:1px solid #087a64;background:white;color:#075c4b;padding:8px 16px;cursor:pointer}button[aria-pressed=true]{background:#075c4b;color:white}.formula{padding:12px;background:#e9f6f1;border-radius:8px;font-size:19px;text-align:center}.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.meter div{padding:14px;background:#ecf3f6;border-radius:10px}.meter b{display:block;font-size:24px}summary{cursor:pointer;font-weight:650}details{margin-top:20px}footer a{display:inline-flex;align-items:center;min-height:44px}footer{border-top:1px solid #c6d9d9;justify-content:start;gap:20px}
+@media(max-width:700px){.pair,.meter{grid-template-columns:1fr;gap:8px}.stats{gap:14px}.stats b{font-size:20px}.meter div{display:flex;justify-content:space-between;align-items:center}.meter b{font-size:19px}.reading{margin:4px 0 12px}.bar{font-size:12px}header{margin-top:12px}}
+</style></head>
+<body>
+<nav><a href="../">← EnergyLib</a><a href="https://github.com/Svyable/EnergyLib/blob/main/EnergyLib/Generation/WindMoments.lean">Read the Lean proof ↗</a></nav>
+<main><header><div class="tag">Wind Lab · Synthetic records</div>
+<h1>Same wind statistics.<br>Different electricity.</h1>
+<p>Take a turbine that reaches rated power at 12 m/s. Its output follows the cube of wind speed up to that point and then stays flat. How much energy can three familiar statistics hide?</p></header>
+<section>
+<div class="stats"><small>Mean speed<b>12 m/s</b></small><small>Variance<b>48 m²/s²</b></small><small>Maximum<b>20 m/s</b></small></div>
+<div class="pair">
+<div><p><b>Share of time at each speed</b></p>
+<div id="chart" role="img"></div>
+<div class="labels"><span>0</span><span>6</span><span>12</span><span>20</span></div>
+<div style="text-align:center"><small>Wind speed (m/s)</small></div></div>
+<div class="reading" aria-live="polite"><small>Average output / rated power</small>
+<strong id="power"></strong><div id="energy"></div>
+<div class="rail"><i></i><b id="marker"></b></div><div class="row"><small>0%</small><small>Possible range 50–80%</small><small>100%</small></div>
+<p>The orange bar is above rated speed. Every hour at 20 m/s produces the same modeled energy as an hour at 12 m/s.</p></div>
+</div>
+<label for="mix"><b>Mix the two extreme records</b></label>
+<input id="mix" type="range" min="0" max="100" value="0" step="1">
+<div class="row"><button id="low">Lowest output</button><button id="high">Highest output</button></div>
+<p class="note">All four time shares change together. The three statistics above stay exact before rounding. Every intermediate output is possible. No record with those statistics lies outside the highlighted range.</p>
+</section>
+<section>
+<div class="tag">Choosing what to record</div>
+<h2>Two counters with a sharp guarantee</h2>
+<p>Divide each reading by 12 m/s and cap the result at 1. Call it z. Keep the mean m of z and the mean s of z². For any nonnegative wind record in this model, the following estimate is within <b>3.125 percentage points</b> of rated power.</p>
+<div class="formula">1.5 s − 0.5625 m + 0.03125</div>
+<div class="row"><button id="live" aria-pressed="true">Slider record</button><button id="a" aria-pressed="false">Test A</button><button id="b" aria-pressed="false">Test B</button></div>
+<div id="record" class="note" style="margin-top:12px"></div>
+<div class="meter" aria-live="polite"><div>Estimate<b id="est"></b></div><div>Modeled output<b id="actual"></b></div><div>Absolute error<b id="error"></b></div></div>
+<p>Test A and Test B have identical counters. Their outputs differ by 6.25 percentage points, so every estimator using only these counters misses by at least 3.125 points on one of them.</p>
+<details><summary>What should a meter actually save?</summary>
+<p>If you know the turbine curve and only want its modeled mean power, average z³ directly. One counter suffices. The two-moment guarantee is useful when a reporting system preserves a mean and second moment but discards individual readings. Actual electricity requires a power meter.</p>
+<p>The estimator is a quadratic approximation to z³. Its error reaches alternating extreme values at 0, ¼, ¾ and 1. The proof uses exact real arithmetic. This page rounds displayed numbers.</p></details>
+</section>
+<p class="note">The model assumes constant density and extraction, instantaneous response, and no cut-in, shutdown, wakes, curtailment or downtime. The examples are illustrative. The guarantee concerns averaging error inside the model, not prediction error on a real turbine.</p>
+</main>
+<footer><a href="https://github.com/Svyable/EnergyLib">Repository</a><a href="https://github.com/Svyable/EnergyLib/pull/70">Verification</a><a href="https://github.com/Svyable">Sven Hardy Benson</a><a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
+<script>
+const el=id=>document.getElementById(id), speeds=[0,6,12,20];
+let mode='live';
+function render(){
+ const a=Number(el('mix').value)/100,w=[a/5,(1-a)*4/7,a/2,(1-a)*3/7+a*3/10];
+ const current=.5+.3*a;
+ el('power').textContent=(100*current).toFixed(1)+'%';
+ el('energy').textContent=(24*current).toFixed(3)+' MWh per day for a 1 MW turbine';
+ el('marker').style.left=100*current+'%';
+ el('chart').innerHTML=w.map(t=>'<div class="bar">'+(100*t).toFixed(1)+'%<i style="height:'+t*125+'%"></i></div>').join('');
+ el('chart').setAttribute('aria-label',speeds.map((v,i)=>v+' m/s for '+(100*w[i]).toFixed(2)+' percent of the time').join(', '));
+ const v=mode==='live'?speeds:mode==='a'?[0,9]:[12,3],weights=mode==='live'?w:[1/3,2/3];
+ const moment=k=>v.reduce((s,x,i)=>s+weights[i]*Math.min(1,x/12)**k,0);
+ const m=moment(1),s=moment(2),exact=moment(3),e=1.5*s-.5625*m+.03125;
+ el('record').textContent=(mode==='live'?'Current mix':'⅓ of the time at '+v[0]+' m/s, ⅔ at '+v[1]+' m/s')+' · m = '+m.toFixed(4)+' · s = '+s.toFixed(4);
+ el('est').textContent=(100*e).toFixed(3)+'%';el('actual').textContent=(100*exact).toFixed(3)+'%';
+ el('error').textContent=(100*Math.abs(e-exact)).toFixed(3)+' points';
+ for(const id of ['live','a','b'])el(id).setAttribute('aria-pressed',String(mode===id));
+}
+el('mix').oninput=()=>{mode='live';render()};
+for(const id of ['low','high'])el(id).onclick=()=>{el('mix').value=id==='low'?0:100;mode='live';render()};
+for(const id of ['live','a','b'])el(id).onclick=()=>{mode=id;render()};
+render();
+</script></body></html>

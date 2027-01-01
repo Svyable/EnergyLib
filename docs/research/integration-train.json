@@ -263,7 +263,9 @@
         "docs/index.html",
         "docs/theorem-metadata.json"
       ],
-      "merge": "477a02b25f347ef56cacfd7209b28b6ef7b826cb"
+      "merge": "477a02b25f347ef56cacfd7209b28b6ef7b826cb",
+      "currentHead": "98a40331f5b7473e4336465b34884ef1847bbdf5",
+      "refreshMerge": "aa53175591690061040869f8daee9346f5b5d218"
     },
     {
       "n": 50,
@@ -375,11 +377,13 @@
   ],
   "notes": [
     "#2 incorporated as an exact ancestry merge with historical receipt archive only. The former module migration is superseded by the current native source; no current verification inference or stale catalog policy.",
-    "#70 excluded: actual exact native Lean CI remained in progress when preparing the integration.",
+    "#70 independently merged before this refreshed train; native build and fresh replay succeeded on exact ad4e2a13 (run53210597691/job164778320342). Current main wind source, audit, lab, browser test and native verification step retained; no double credit.",
     "#46 uses exact theorem/proof in separate SharedStart module to preserve every prior replayInputs dependency.",
     "#51 retains current byte-identical ParallelRating; its separate verifier checks are consolidated into this workflow, not reintroduced as a second cold build.",
     "All previous proof-receipts records retained; existing 72 receipt rows and their replayInputs source hashes all match where supplied. Historical mismatched non-closure receipt entries remain historical.",
-    "Preserve original PR authors by using their exact heads as merge parents. This is a detached proposal, not yet tested or landed."
+    "Preserve original PR authors by using their exact heads as merge parents. This is a detached proposal, not yet tested or landed.",
+    "#43 current head98a40331 incorporates old main only, with identical substantive added proof and test/doc blobs and identical shared patch additions. Exact refreshed head is an ancestry parent, no repeated proof credit.",
+    "New #72 MeterRollover is a separate post-train source and is not included in this refreshed integration."
   ],
   "exactNewSourceBlobs": {
     "EnergyLib/Storage/FirmSurplus.lean": "38468b25d3ee44415fbf5ea9119a1863e36aaa60",
@@ -426,6 +430,47 @@
       "EnergyLib/Grid/Fractional.lean",
       "EnergyLib/Grid/OutageSearch.lean",
       "EnergyLib/Storage/SharedStart.lean"
+    ]
+  },
+  "currentBase": "412ae5651d76b2be43047adb294d78fbcdda8782",
+  "currentLineOutageHead": "98a40331f5b7473e4336465b34884ef1847bbdf5",
+  "lineOutageRefreshMerge": "aa53175591690061040869f8daee9346f5b5d218",
+  "windMain": {
+    "commit": "412ae5651d76b2be43047adb294d78fbcdda8782",
+    "originalHead": "ad4e2a13a04a214ccfa49d70507f86983696c418",
+    "sourceBlob": "ea56bef31e3b970ed1befd1c0e108afbb8225eca",
+    "run": 53210597691,
+    "job": 164778320342,
+    "status": "prior exact native build, named audit, fresh replay passed",
+    "files": [
+      [
+        ".github/workflows/verify.yml",
+        "7833116be8d1b619565d79ef1874dbd7c4aa93b2"
+      ],
+      [
+        "EnergyLib.lean",
+        "deba081070dd74fb982c789f6e224a67dfaca2ac"
+      ],
+      [
+        "EnergyLib/Generation/WindMoments.lean",
+        "ea56bef31e3b970ed1befd1c0e108afbb8225eca"
+      ],
+      [
+        "docs/index.html",
+        "d2fd1b9d08ff305de98cc3a268d0bc710f71b056"
+      ],
+      [
+        "docs/wind-lab/index.html",
+        "d6b9ecc639da24f64b4a8cacd788f0eb1eb62b21"
+      ],
+      [
+        "tests/WindMomentsAudit.lean",
+        "52b1e20d1c05fbd44502c6b7fe33e1e25df4af6d"
+      ],
+      [
+        "tests/mobile-browser.cjs",
+        "1d77cad59c9643f39fba8ed952d6da6502ac84d3"
+      ]
     ]
   }
 }

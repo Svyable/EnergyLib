@@ -2,6 +2,7 @@
 import EnergyLib.Storage.PrefixCapacity
 import EnergyLib.Storage.SpillCapacity
 import EnergyLib.Foundations
+import EnergyLib.Generation.WindMoments
 import EnergyLib.Reliability.Contingency
 import EnergyLib.Reliability.Deliverability
 import EnergyLib.Reliability.Retirement
