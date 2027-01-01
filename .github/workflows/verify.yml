@@ -7,6 +7,8 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/FirmSurplusAudit.lean'
+      - 'scripts/*firm_surplus.py'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -17,6 +19,8 @@ on:
       - 'EnergyLib.lean'
       - 'tests/DispatchExample.lean'
       - 'tests/DirectedGridAudit.lean'
+      - 'tests/FirmSurplusAudit.lean'
+      - 'scripts/*firm_surplus.py'
       - 'EnergyLib/**'
       - 'lean-toolchain'
       - 'lakefile.toml'
@@ -52,10 +56,10 @@ jobs:
           echo "EXACT_HEAD=$(git rev-parse HEAD)"
           ! grep -REn '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib --include='*.lean'
           lake build EnergyLib
-      - name: Audit grid declarations and recheck the exported dispatch witness
+      - name: Audit grid and firm supply declarations and recheck the exported dispatch witness
         run: |
           set -euo pipefail
-          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean > verify-list
+          printf '%s\n' tests/DirectedGridAudit.lean tests/DispatchExample.lean tests/FirmSurplusAudit.lean > verify-list
           for audit in $(cat verify-list); do
             git hash-object "$audit"
             lake env lean -DwarningAsError=true "$audit" | tee "$audit.log"
@@ -75,6 +79,12 @@ jobs:
                       assert "'"+n+"' does not depend on any axioms" in log,n
               print(f,'PASS',len(names),'standard only')
           PY
+      - name: Check the exact firm supply calculator and replay its Lean model
+        run: |
+          set -euo pipefail
+          python3 scripts/test_firm_surplus.py -v
+          git hash-object EnergyLib/Storage/{FirmSurplus,SplitSurplus}.lean
+          lake env leanchecker --fresh EnergyLib.Storage.SplitSurplus
       - name: Reject a false two kWh witness
         run: |
           set -euo pipefail

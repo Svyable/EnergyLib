@@ -15,6 +15,8 @@ import EnergyLib.Storage.HeatPump
 import EnergyLib.Storage.DailyRefill
 import EnergyLib.Storage.PeriodicRefill
 import EnergyLib.Storage.SwitchingDays
+import EnergyLib.Storage.FirmSurplus
+import EnergyLib.Storage.SplitSurplus
 import EnergyLib.Storage.SolarLift
 import EnergyLib.Reliability.RingBlockRegression
 import EnergyLib.Reliability.Warnings
