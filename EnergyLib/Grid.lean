@@ -11,3 +11,5 @@ public import EnergyLib.Grid.Islands
 public import EnergyLib.Grid.OutagePanel
 public import EnergyLib.Grid.OutagePanelSharp
 public import EnergyLib.Grid.Stability
+public import EnergyLib.Grid.ParallelRating
+public import EnergyLib.Reliability.ExpansionRate
