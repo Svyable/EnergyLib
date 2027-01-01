@@ -67,6 +67,9 @@ strictly improves, every dark window already has slack above the floor, and
 the menu is finite. The result establishes a strict improvement without a
 uniform lower bound on its size. Continuous plant sizes and storage matter.
 
+The [power-limited extension](lossy-floor.md) gives the sharp storage floor
+for a constant load with separate charge and discharge efficiencies.
+
 ## Why testing a finite menu is a real assumption
 
 The Lean counterexample `faintYield_storage_iff` allows a first slot with any

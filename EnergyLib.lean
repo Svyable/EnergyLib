@@ -37,3 +37,4 @@ import EnergyLib.Planning.PriceCertificate
 import EnergyLib.Storage.FirmSurplus
 import EnergyLib.Storage.SplitSurplus
 import EnergyLib.Storage.SurplusLP
+import EnergyLib.Storage.LossyFloor
