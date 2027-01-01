@@ -20,13 +20,49 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream')
  fs.createReadStream(f).pipe(res)
 })
+
+// One-shot decorative motion; computed style avoids timing-sensitive waits.
+const checkOnce=async (loc,expected)=>{
+ const css=await loc.evaluate(e=>{const c=getComputedStyle(e);return {name:c.animationName,duration:c.animationDuration,iterations:c.animationIterationCount}})
+ assert.equal(css.name,expected)
+ assert.equal(css.iterations,'1')
+ assert.ok(parseFloat(css.duration)>0&&parseFloat(css.duration)<5,JSON.stringify(css))
+}
+const checkOff=async loc=>assert.equal(await loc.evaluate(e=>getComputedStyle(e).animationName),'none')
+async function checkHomeMotion(page,width){
+ const mark=page.locator('.brand .mark')
+ assert.ok(await mark.isVisible())
+ assert.ok(await mark.evaluate(e=>e.complete&&e.naturalWidth>0))
+ const art=page.locator(wave?'.intro-signal':'.hero-flow')
+ const trace=page.locator(wave?'.signal-trace':'.hero-flow-trace')
+ assert.equal(await art.isVisible(),!wave||width>=1100)
+ if(!wave||width>=1100)await checkOnce(trace,wave?'signal-sweep':'energy-flow-trace')
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await checkOff(trace)
+ assert.equal(await art.isVisible(),!wave||width>=1100)
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ await page.emulateMedia({reducedMotion:'no-preference'})
+}
+async function checkMarkMotion(browser,origin){
+ const markPage=await browser.newPage()
+ try{
+  await markPage.emulateMedia({reducedMotion:'no-preference'})
+  await markPage.goto(origin+'mark.svg',{waitUntil:'load'})
+  const trace=markPage.locator(wave?'.crest':'.flow-light')
+  await checkOnce(trace,wave?'crest-signal':'flow-trace')
+  await markPage.emulateMedia({reducedMotion:'reduce'})
+  await checkOff(trace)
+  assert.equal(await markPage.locator('svg').count(),1)
+ }finally{await markPage.close()}
+}
 ;(async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  const origin='http://127.0.0.1:'+server.address().port+'/'+lib+'/'
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--no-sandbox']})
  const failures=[]
  try{
- const page=await browser.newPage({viewport:{width:320,height:900}})
+ await checkMarkMotion(browser,origin)
+ const page=await browser.newPage({viewport:{width:320,height:900},reducedMotion:'no-preference'})
  await page.route('**/*',route=>route.request().url().startsWith(origin)?route.continue():route.abort())
  const catalog=wave?'#catalog-grid .theorem-card':'#catalogGrid .proof-card'
  const tasks=wave?'#tasks .task':'#cards .card'
@@ -38,10 +74,10 @@ const server=http.createServer((req,res)=>{
    page.on('pageerror',onerror)
    try{
     await page.goto(origin+name,{waitUntil:'load'})
-    if(name==='')await page.locator(catalog).first().waitFor()
+    if(name===''){await page.locator(catalog).first().waitFor();await checkHomeMotion(page,width)}
     if(name==='tasks/')await page.locator(tasks).first().waitFor()
     const result=await page.evaluate(()=>{
-     const foot=document.querySelector('footer a.liblib-link'),r=foot?.getBoundingClientRect()
+     const foot=document.querySelector('footer .project-links a[href="https://svyable.github.io/LibLib/galaxy/"]')||document.querySelector('footer a.liblib-link'),r=foot?.getBoundingClientRect()
      const overflow=document.documentElement.scrollWidth
      const offenders=[...document.querySelectorAll('body *')].filter(e=>{
       const b=e.getBoundingClientRect()
@@ -49,8 +85,17 @@ const server=http.createServer((req,res)=>{
      }).slice(0,10).map(e=>[e.tagName,e.id,String(e.className),Math.round(e.getBoundingClientRect().right)])
      return {overflow,offenders,footer:foot?.textContent.trim(),href:foot?.href,width:r?.width,height:r?.height}
     })
-    assert.equal(result.footer,'Explore LibLib')
-    assert.equal(result.href,'https://svyable.github.io/LibLib/')
+    if(name===''){
+     assert.equal(result.footer,'Explore the Svyable galaxy')
+     assert.equal(result.href,'https://svyable.github.io/LibLib/galaxy/')
+     const links=page.locator('footer .project-links a')
+     assert.deepEqual(await links.allTextContents(),['Source','Sven Hardy Benson','Explore the Svyable galaxy'])
+     assert.deepEqual(await links.evaluateAll(nodes=>nodes.map(a=>a.href)),['https://github.com/Svyable/'+lib,'https://github.com/Svyable','https://svyable.github.io/LibLib/galaxy/'])
+     assert.ok(await links.evaluateAll(nodes=>nodes.every(a=>a.getBoundingClientRect().height>=44)))
+    }else{
+     assert.equal(result.footer,'Explore LibLib')
+     assert.equal(result.href,'https://svyable.github.io/LibLib/')
+    }
     assert.ok(result.width>0&&result.height>=44)
     assert.ok(result.overflow<=width+1,JSON.stringify(result))
     assert.deepEqual(errors,[])
@@ -175,8 +220,8 @@ const server=http.createServer((req,res)=>{
      assert.deepEqual(errors,[])
     }
     // Footer is actually reachable and its visible target retains the exact URL.
-    await page.getByRole('link',{name:'Explore LibLib',exact:true}).scrollIntoViewIfNeeded()
-    assert.ok(await page.getByRole('link',{name:'Explore LibLib',exact:true}).isVisible())
+    await page.getByRole('link',{name:name===''?'Explore the Svyable galaxy':'Explore LibLib',exact:true}).scrollIntoViewIfNeeded()
+    assert.ok(await page.getByRole('link',{name:name===''?'Explore the Svyable galaxy':'Explore LibLib',exact:true}).isVisible())
     console.log('PASS',lib,name||'home',width,'CSS px',result.overflow)
    }catch(err){failures.push([name,width,err.message]);console.error('FAIL',lib,name,width,err.message)}
    finally{page.off('pageerror',onerror)}
