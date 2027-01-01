@@ -79,6 +79,7 @@ theorem premium_iff (hd : ∀ k < n, 0 ≤ high k) (hr : ∀ k < n, 0 ≤ low k)
     have hi := cap _ ((safe s _ hs).mpr le_rfl)
     rw [show (2 * (f a b c - reserve) - W) / (2 * D) - s =
         (2 * (f a b c - reserve) - W - s * (2 * D)) / (2 * D) by
+          symm
           rw [sub_div, mul_div_cancel_right₀ _ h2.ne'],
         abs_div, abs_of_pos h2, div_le_div_iff_of_pos_right h2, abs_le]
     constructor <;> linarith
