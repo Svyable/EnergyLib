@@ -29,3 +29,4 @@ public import EnergyLib.Grid.ResidualMultiplicity
 public import EnergyLib.Grid.SeparableResponse
 public import EnergyLib.Grid.SpectralMoments
 public import EnergyLib.Grid.Stability
+public import EnergyLib.Reliability.ExpansionRate

@@ -2243,5 +2243,13 @@
   "EnergyLib.Grid.Kirchhoff.Examples.triangle_transport_iff": {
     "family": "Line outages",
     "statement": "Without the angle law, the same lines appear to deliver up to 14."
+  },
+  "EnergyLib.Grid.topUp_iff": {
+    "family": "Parallel corridor",
+    "statement": "The positive line gaps are the least upgrades for a common phase drop."
+  },
+  "EnergyLib.Grid.schedule_cost_iff": {
+    "family": "Parallel corridor",
+    "statement": "A signed transfer is affordable exactly when the budget covers its priced line gaps."
   }
 }
