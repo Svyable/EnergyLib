@@ -65,3 +65,9 @@ import EnergyLib.Grid
 #print axioms EnergyLib.Grid.residual_shift
 #print axioms EnergyLib.Grid.balanced_shift
 #print axioms EnergyLib.Grid.forecast_bound
+#print axioms EnergyLib.Grid.residualChange
+#print axioms EnergyLib.Grid.arcCorrection
+#print axioms EnergyLib.Grid.arcCorrection_nonneg
+#print axioms EnergyLib.Grid.forecast_square_identity
+#print axioms EnergyLib.Grid.forecast_square_bound
+#print axioms EnergyLib.Grid.forecast_square_eq_iff
