@@ -120,18 +120,31 @@ theorem Rows.least_uniformReserve (h : Rows d C shock loss k A E)
     (hC : ∀ F : Finset J, F.card ≤ k → 0 ≤ postC C loss F) {L : ℝ} (hL : 0 ≤ L) :
     IsLeast {b : ℝ | 0 ≤ b ∧ ∀ F : Finset J, F.card ≤ k → Meets d C shock loss F b L}
       (uniformReserve d C shock loss A E L) := by
-  have test (b : ℝ) : uniformReserve d C shock loss A E L ≤ b ↔
-      0 ≤ b ∧ ∀ F : Finset J, F.card ≤ k → Meets d C shock loss F b L := by
-    rw [h.budget_iff hC, and_iff_right hL]
-    rw [uniformReserve, max'_le_iff, forall_mem_insert]
-    refine and_congr_right fun _ => ?_
-    rw [Finset.forall_mem_image]
-    simp only [mem_univ, true_implies]
-    refine forall_congr' fun r => ?_
+  let required (r : Fin (Fintype.card ι)) :=
+    (gap (postD d shock (E r)) (postC C loss (E r)) 0 (A r) - L) / ((r.val : ℝ) + 1)
+  let rates : Finset ℝ := insert 0 (univ.image required)
+  have hz : (0 : ℝ) ∈ rates := mem_insert_self _ _
+  have hn : rates.Nonempty := ⟨0, hz⟩
+  have line (b : ℝ) (r : Fin (Fintype.card ι)) : required r ≤ b ↔
+      gap (postD d shock (E r)) (postC C loss (E r)) 0 (A r) - ((r.val : ℝ) + 1) * b ≤ L := by
     have hp : 0 < (r.val : ℝ) + 1 := add_pos_of_nonneg_of_pos (Nat.cast_nonneg _) zero_lt_one
+    unfold required
     rw [div_le_iff₀ hp, mul_comm b]
     constructor <;> intro hb <;> linarith only [hb]
-  exact ⟨(test _).mp le_rfl, fun b hb => (test b).mpr hb⟩
+  change IsLeast {b : ℝ | 0 ≤ b ∧ ∀ F : Finset J, F.card ≤ k → Meets d C shock loss F b L}
+    (rates.max' hn)
+  constructor
+  · refine ⟨rates.le_max' 0 hz, (h.budget_iff hC (rates.max' hn) L).mpr ⟨hL, fun r => ?_⟩⟩
+    exact (line (rates.max' hn) r).mp (rates.le_max' (required r)
+      (mem_insert_of_mem (mem_image_of_mem required (mem_univ r))))
+  · intro b hb
+    have bound := ((h.budget_iff hC b L).mp hb.2).2
+    apply rates.max'_le hn b
+    intro y hy
+    rcases mem_insert.mp hy with hzero | hpos
+    · exact hzero.le.trans hb.1
+    · obtain ⟨r, _, rfl⟩ := mem_image.mp hpos
+      exact (line b r).mpr (bound r)
 
 /-- Deduplicating the event sets preserves the whole redispatch test. -/
 theorem Rows.exactPanel [DecidableEq J] (h : Rows d C shock loss k A E)
