@@ -10,4 +10,5 @@ public import EnergyLib.Grid.IntegerWitness
 public import EnergyLib.Grid.Islands
 public import EnergyLib.Grid.OutagePanel
 public import EnergyLib.Grid.OutagePanelSharp
+public import EnergyLib.Grid.OutageSearch
 public import EnergyLib.Grid.Stability
