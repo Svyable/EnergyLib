@@ -2279,5 +2279,77 @@
   "EnergyLib.Grid.Fractional.refute_bid": {
     "family": "Contingencies",
     "statement": "Below the capacity floor, a nonempty region and a stress with at most one fractional event defeat every feasible dispatch at the proposed nonnegative capacity."
+  },
+  "EnergyLib.Grid.Contingencies.Search.oracle_of_dispatch": {
+    "family": "Grid outage screening",
+    "statement": "A dispatch matching the gap of the returned cut certifies a maximizing oracle."
+  },
+  "EnergyLib.Grid.Contingencies.Search.oracle_exists": {
+    "family": "Grid outage screening",
+    "statement": "Nonnegative directed ratings admit a maximizing cut at every allowance."
+  },
+  "EnergyLib.Grid.Contingencies.Search.shift_gap": {
+    "family": "Grid outage screening",
+    "statement": "As the allowance increases, a smaller cut preserves its advantage over a larger one."
+  },
+  "EnergyLib.Grid.Contingencies.Search.shift_back": {
+    "family": "Grid outage screening",
+    "statement": "As the allowance decreases, a larger cut preserves its advantage over a smaller one."
+  },
+  "EnergyLib.Grid.Contingencies.Search.crossing_eq": {
+    "family": "Grid outage screening",
+    "statement": "Cuts of different sizes agree at their computed crossing."
+  },
+  "EnergyLib.Grid.Contingencies.Search.split_size": {
+    "family": "Grid outage screening",
+    "statement": "A strict improvement at a crossing has size strictly between the two supported endpoints."
+  },
+  "EnergyLib.Grid.Contingencies.Search.scan_spec": {
+    "family": "Grid outage screening",
+    "statement": "Search covers every intermediate cut at every allowance in at most twice the size difference minus one queries."
+  },
+  "EnergyLib.Grid.Contingencies.Search.scan_budget": {
+    "family": "Grid outage screening",
+    "statement": "At most twice the vertex count minus one queries decide all allowance and budget pairs on a nonempty grid."
+  },
+  "EnergyLib.Grid.Contingencies.Search.robust_scan": {
+    "family": "Grid outage screening",
+    "statement": "The searched cuts of each admissible scenario suffice for robust redispatch."
+  },
+  "EnergyLib.Grid.Contingencies.Search.isolated": {
+    "family": "Grid outage screening",
+    "statement": "On an isolated grid the only feasible dispatch is zero, so the excess test is exact."
+  },
+  "EnergyLib.Grid.Contingencies.Search.additive": {
+    "family": "Grid outage screening",
+    "statement": "When each isolated vertex is hit by at most one event, the aggregate excess is additive in the event gains."
+  },
+  "EnergyLib.Grid.Contingencies.Search.separate_iff": {
+    "family": "Grid outage screening",
+    "statement": "For separate events a single cutoff and a matching set certify the worst shortage at a fixed allowance."
+  },
+  "EnergyLib.Grid.Contingencies.Search.at_most_two": {
+    "family": "Grid outage screening",
+    "statement": "Every pair bus can be hit only by its two endpoints."
+  },
+  "EnergyLib.Grid.Contingencies.Search.pair_count": {
+    "family": "Grid outage screening",
+    "statement": "The isolated graph instance counts the selected diagonal and adjacent ordered pairs exactly."
+  },
+  "EnergyLib.Grid.Contingencies.Search.clique_iff_violation": {
+    "family": "Grid outage screening",
+    "statement": "A graph contains a clique of the requested size exactly when the constructed outage budget fails."
+  },
+  "EnergyLib.Grid.Contingencies.Search.graphCap_nonneg": {
+    "family": "Grid outage screening",
+    "statement": "The graph instance has nonnegative zero-one ratings."
+  },
+  "EnergyLib.Grid.Contingencies.Search.internal_count": {
+    "family": "Grid outage screening",
+    "statement": "With needs equal to inward ratings, the cut gap counts all selected ordered edges including the diagonal."
+  },
+  "EnergyLib.Grid.Contingencies.Search.prescribed_iff": {
+    "family": "Grid outage screening",
+    "statement": "A clique exists exactly when a cut of prescribed cardinality attains the square of that size, even with no events."
   }
 }
