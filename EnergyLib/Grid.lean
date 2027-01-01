@@ -8,4 +8,6 @@ public import EnergyLib.Grid.Equalize
 public import EnergyLib.Grid.Frontier
 public import EnergyLib.Grid.IntegerWitness
 public import EnergyLib.Grid.Islands
+public import EnergyLib.Grid.OutagePanel
+public import EnergyLib.Grid.OutagePanelSharp
 public import EnergyLib.Grid.Stability
