@@ -45,6 +45,12 @@ Projects are done or not done and must fit several budgets at once. A price on e
 
 Phasor units report bus angles only up to whole turns. With frequency within Δ Hz of nominal, R reports per second and angle error ε, both records together follow the flow for ever exactly when Δ/R + ε/π < 1/2. Subtracting the raw readings first halves that limit. At one report per second, 0.3 Hz and 1.8 degrees, unwrapping each end works and no method based on the raw difference does.
 
+## How often must a meter that rolls over be read?
+
+[Statement, example and limits](Bridges/MeterRollover.md) · [Lean bridge to WaveLib](Bridges/MeterRollover.lean) · [Exact check](tests/meter_rollover.py)
+
+A register that starts again after P kWh, read every h hours within ε kWh, gives the energy for ever exactly when (B − A)h + 4ε < P, where the power lies between A and B kW. Beyond that, a closed formula gives the energy per reading that no method can recover. A 16-bit watt-hour register on a load of up to 100 kW works every half hour. Every hour, any method can be wrong by 32.768 kWh per hour.
+
 ## Reserve procurement under correlated outages
 
 [Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)
