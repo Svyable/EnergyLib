@@ -33,6 +33,12 @@ The native library treats arbitrary finite directed transport networks. It cover
 
 [Open the Outage Panel simulator](https://svyable.github.io/EnergyLib/outage-panel/) · [Which outages determine the reserve requirement?](docs/research/outage-panel.md) On a fixed grid with n vertices, at most n realized contingencies decide the full shortage curve. The exact [calculator](scripts/check-outage-panel.py) also returns the least uniform reserve for a specified shortage budget. Finding the list still enumerates regions.
 
+## Can line flow be followed from two bus angles?
+
+[Statement, example and limits](Bridges/PhasorAngle.md) · [Lean bridge to WaveLib](Bridges/PhasorAngle.lean) · [Exact check](tests/phasor_angle.py)
+
+Phasor units report bus angles only up to whole turns. With frequency within Δ Hz of nominal, R reports per second and angle error ε, both records together follow the flow for ever exactly when Δ/R + ε/π < 1/2. Subtracting the raw readings first halves that limit. At one report per second, 0.3 Hz and 1.8 degrees, unwrapping each end works and no method based on the raw difference does.
+
 ## Reserve procurement under correlated outages
 
 [Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)
