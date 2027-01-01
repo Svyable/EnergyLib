@@ -32,3 +32,4 @@ import EnergyLib.Storage.PriceRegret
 import EnergyLib.Storage.BoxRefill
 import EnergyLib.Storage.Complementary
 import EnergyLib.Planning.JointOutages
+import EnergyLib.Planning.NetworkExample
