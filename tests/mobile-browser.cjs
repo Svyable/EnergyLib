@@ -117,6 +117,19 @@ const server=http.createServer((req,res)=>{
      assert.equal(await resultText(),'55 kW')
      assert.deepEqual(errors,[])
     }
+    if(!wave&&name==='outage-panel/'){
+     const total=()=>page.locator('#total').innerText()
+     assert.equal(await total(),'3')
+     await page.locator('[data-b="3.5"]').click()
+     assert.equal(await total(),'0.5')
+     await page.locator('#budget').press('Home')
+     await page.locator('#apply').click()
+     assert.equal(await total(),'0')
+     assert.equal(await page.locator('#bout').innerText(),'4 kW')
+     await page.locator('summary').click()
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+     assert.deepEqual(errors,[])
+    }
     if(!wave&&name==='dispatch/'){
      const shortage=()=>page.locator('#minimum').textContent()
      assert.equal(await shortage(),'3')
