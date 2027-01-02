@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # How far apart can phasor units be?
 
-The bridge imports WaveLib's `Sampling.UnwrapNetwork` and EnergyLib's `dcLineFlow` through `check-placement.sh`. It adds no package to the default library build. Prepared with Claude assistance.
+The two bridge files import WaveLib's `Sampling.UnwrapNetwork` and `Sampling.NetworkError` and EnergyLib's `dcLineFlow` through `check-placement.sh`. They add no package to the default library build. Prepared with Claude assistance.
 
 ## Model
 
@@ -25,9 +25,22 @@ Take at most 30 degrees across any line and angles read within one degree. Units
 
 `tests/phasor_placement.py` groups the units of a given placement and, where a placement fails, writes out the two states.
 
+## What a placement that fails costs
+
+[`PlacementError.lean`](PlacementError.lean) gives the best error that any method can guarantee for the angle between two units, for every placement (`isLeast_pairError`). It is a shortest path computation in which each route acts by a map instead of adding a length. With units at two buses only, at 30 degrees a line and one degree of reading error:
+
+| Lines between the two units | Best guaranteed error |
+| --- | --- |
+| 5 | 2 degrees (`isLeast_pairError_five_lines`) |
+| 6 | 180 degrees, as with no units at all (`isLeast_pairError_six_lines`) |
+| 7 to 11 | 182 degrees (`tests/placement_error.py`) |
+| any number, with one more unit within five lines of both | 2 degrees (`isLeast_pairError_relay`) |
+
+Whenever the total limit between two lone units is within 2ε of half a turn, ignoring both reports is as good as any method (`isLeast_pairError_of_near_pi`).
+
 ## What is new here and what is not
 
-Taking the nearest angle difference between neighbors is standard. The necessity for every method, also one that uses all reports at once, comes from [`WaveLib.Sampling.UnwrapNetwork`](https://github.com/Svyable/WaveLib/blob/bd0c5ea36f604e2037ab2f380c70d8eaacb44e8a/WaveLib/Sampling/UnwrapNetwork.lean), where the sources are listed. Placement of phasor units for observability of the full state is a different and well studied question. This one only concerns whole turns. No claim of priority is made.
+Taking the nearest angle difference between neighbors is standard. The necessity for every method, also one that uses all reports at once, comes from [`WaveLib.Sampling.UnwrapNetwork`](https://github.com/Svyable/WaveLib/blob/ca825f68bc30f3d121b3f7f1cf8eb2a6ff0dd8d6/WaveLib/Sampling/UnwrapNetwork.lean), where the sources are listed. The exact error of a failing placement comes from [`WaveLib.Sampling.NetworkError`](https://github.com/Svyable/WaveLib/blob/ca825f68bc30f3d121b3f7f1cf8eb2a6ff0dd8d6/WaveLib/Sampling/NetworkError.lean), which credits Knuth's generalization of Dijkstra's algorithm (1977). Placement of phasor units for observability of the full state is a different and well studied question. This one only concerns whole turns. No claim of priority is made.
 
 ## Limits of the model
 
@@ -44,9 +57,10 @@ lake update
 lake exe cache get
 lake build EnergyLib.Foundations.Transmission
 git clone https://github.com/Svyable/WaveLib .wave
-git -C .wave checkout bd0c5ea36f604e2037ab2f380c70d8eaacb44e8a
+git -C .wave checkout ca825f68bc30f3d121b3f7f1cf8eb2a6ff0dd8d6
 lake env bash Bridges/check-placement.sh .wave
 python3 -I tests/phasor_placement.py
+python3 -I tests/placement_error.py
 ```
 
-The script compiles the bridge with warnings as errors, withdraws each WaveLib theorem that it uses in turn and requires the unchanged bridge to fail on the missing name, withdraws an unrelated theorem and requires it to pass, restores the donor, makes six edits that must then fail, audits the axioms of every declaration and replays the bridge in a fresh kernel.
+The script compiles both files with warnings as errors, withdraws four WaveLib theorems that they use in turn and requires the unchanged file to fail on the missing name, withdraws two unrelated theorems and requires both to pass, restores the donors, makes twelve edits that must then fail, audits the axioms of every declaration and replays both files in a fresh kernel.
