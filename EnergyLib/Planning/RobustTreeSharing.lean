@@ -51,7 +51,7 @@ theorem robustTreeCapacity_nonneg (D : Finset K) (hD : D.Nonempty)
     split_ifs
     · exact hb k hk i
     · exact le_rfl
-  exact hnon.trans (T.below_demand_le_robust D hD S b e hk)
+  exact hnon.trans (T.below_demand_le_robust D ⟨k, hk⟩ S b e hk)
 
 variable [Fintype V] [DecidableEq V]
 
@@ -127,7 +127,9 @@ theorem shockBill_nonneg (b d : I → ℝ) (hb : ∀ i, 0 ≤ b i)
 /-- Deleting shocks that do not split this cut preserves its demand exactly. -/
 theorem cutDemand_shock_filter (S : I → Finset V) (b d : I → ℝ)
     (A : Set V) (T : Finset I) :
-    cutDemand S (shockBill b d (by classical; exact T.filter (fun i => Splits (S i) A))) A =
+    cutDemand S (shockBill b d (by
+      classical
+      exact T.filter (fun i => Splits (S i) A))) A =
       cutDemand S (shockBill b d T) A := by
   classical
   unfold cutDemand
