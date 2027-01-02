@@ -1,0 +1,32 @@
+-- SPDX-License-Identifier: 0BSD
+import EnergyLib.Planning.FairShares
+
+#print axioms EnergyLib.FairShares.IsProportionallyFair
+#print axioms EnergyLib.FairShares.IsEqualShare
+#print axioms EnergyLib.FairShares.IsProportionallyFair.best_le
+#print axioms EnergyLib.FairShares.IsProportionallyFair.unique
+#print axioms EnergyLib.FairShares.IsProportionallyFair.isMaxOn
+#print axioms EnergyLib.FairShares.isProportionallyFair_of_isMaxOn
+#print axioms EnergyLib.FairShares.isProportionallyFair_iff_isMaxOn
+#print axioms EnergyLib.FairShares.exists_isProportionallyFair
+#print axioms EnergyLib.FairShares.single_plant_bound
+#print axioms EnergyLib.FairShares.IsProportionallyFair.total_ge
+#print axioms EnergyLib.FairShares.IsEqualShare.one_le_mul
+#print axioms EnergyLib.FairShares.equalShare_total_ge
+#print axioms EnergyLib.FairShares.equal_guarantee_le
+#print axioms EnergyLib.FairShares.Deliverable
+#print axioms EnergyLib.FairShares.convex_deliverable
+#print axioms EnergyLib.FairShares.isCompact_deliverable
+#print axioms EnergyLib.FairShares.deliverable_of_le
+#print axioms EnergyLib.FairShares.single_mem_deliverable
+#print axioms EnergyLib.FairShares.exists_fair_curtailment
+#print axioms EnergyLib.FairShares.four_equal_plants
+#print axioms EnergyLib.FairShares.segmentLoad
+#print axioms EnergyLib.FairShares.Segments
+#print axioms EnergyLib.FairShares.segment_sum
+#print axioms EnergyLib.FairShares.segment_alone
+#print axioms EnergyLib.FairShares.indicator_mem_segments
+#print axioms EnergyLib.FairShares.sum_ite_mem
+#print axioms EnergyLib.FairShares.proportional_sharp
+#print axioms EnergyLib.FairShares.equal_sharp
+#print axioms EnergyLib.FairShares.no_guarantee_without_convexity
