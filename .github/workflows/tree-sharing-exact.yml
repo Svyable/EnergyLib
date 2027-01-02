@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: 0BSD
+name: Exact least shared capacity on trees
+on:
+  push:
+    branches: [research/tree-sharing-exact-gate]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Exact source, donor and native lock pins
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          test "$(git rev-parse HEAD^)" = '5487422e3de377e97557b99008015c4ceebe6ded'
+          test "$(git rev-parse HEAD^^)" = '40a8b7bcb187bedc8d37bd2f97bd00d38c694c8a'
+          test "$(git hash-object EnergyLib/Planning/TreeSharing.lean)" = '14cb308eab0af6cafc4985c87f8792d35bebd321'
+          test "$(git hash-object EnergyLib/Planning/SliceBound.lean)" = '508fcd920e48d43f4cdd473bfb239171330fbb33'
+          test "$(git hash-object tests/tree_sharing.py)" = '29e993cccdfbe529d23fe63657fb4e225af3899b'
+          test "$(git hash-object docs/research/tree-sharing.md)" = 'cf6b0474a4e23617c128f3a77406c997991d600d'
+          test "$(git hash-object lean-toolchain)" = '00f848359b1cdaf7c12cd6b7acc5b4364752e154'
+          test "$(git hash-object lakefile.toml)" = '0aac66cf35e86753ed34f921bb24fda8a5e34037'
+          ! grep -En '\b(sorry|admit|native_decide|sorryAx|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)[[:space:]]' EnergyLib/Planning/TreeSharing.lean
+      - name: Independent exact tree controls
+        run: |
+          set -euo pipefail
+          python3 -I tests/tree_sharing.py | tee "$RUNNER_TEMP/controls.txt"
+          python3 -I -O tests/tree_sharing.py | tee "$RUNNER_TEMP/controls-opt.txt"
+          cmp "$RUNNER_TEMP/controls.txt" "$RUNNER_TEMP/controls-opt.txt"
+          grep -Fx '20 38736 604224 59732' "$RUNNER_TEMP/controls.txt"
+      - name: Install exact native Lean
+        run: |
+          set -euo pipefail
+          curl --retry 4 -fsSL https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Focused pinned dependency and leaf build
+        run: |
+          set -euo pipefail
+          lean --version | grep -F '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
+          lake update
+          python3 - <<'PY'
+          import json
+          m=json.load(open("lake-manifest.json"))
+          assert [p["rev"] for p in m["packages"] if p["name"]=="mathlib"]==["fc4f59e577feb1a4956671bc04ac18aaaf8cd842"]
+          PY
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+          test "$(git hash-object .lake/packages/mathlib/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean)" = 'a3c05acd8da0536104b7c76ad79c25ed0dfe2647'
+          test "$(git hash-object .lake/packages/mathlib/Mathlib/Combinatorics/SimpleGraph/Connectivity/Connected.lean)" = '22a3c279b5e6cf9769af812a720323d753150456'
+          lake exe cache get Mathlib.Analysis.InnerProductSpace.Basic Mathlib.Algebra.Order.BigOperators.Group.Finset Mathlib.Combinatorics.SimpleGraph.Acyclic
+          lake build EnergyLib.Planning.TreeSharing
+      - name: Strict native leaf and nineteen named standard-only audits
+        run: |
+          set -euo pipefail
+          lake env lean -DautoImplicit=false -DwarningAsError=true EnergyLib/Planning/SliceBound.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true EnergyLib/Planning/TreeSharing.lean
+          cat > "$RUNNER_TEMP/TreeSharingAudit.lean" <<'LEAN'
+          module
+          import EnergyLib.Planning.TreeSharing
+          #print axioms EnergyLib.SliceBound.fundamentalCut
+          #print axioms EnergyLib.SliceBound.treeCapacity
+          #print axioms EnergyLib.SliceBound.CoversEdges
+          #print axioms EnergyLib.SliceBound.fundamental_crosses_iff
+          #print axioms EnergyLib.SliceBound.fundamental_cutCapacity
+          #print axioms EnergyLib.SliceBound.split_has_fundamental_crossing
+          #print axioms EnergyLib.SliceBound.treeCapacity_nonneg
+          #print axioms EnergyLib.SliceBound.treeCapacity_feasible
+          #print axioms EnergyLib.SliceBound.tree_feasible_iff
+          #print axioms EnergyLib.SliceBound.tree_isLeast_cost
+          #print axioms EnergyLib.SliceBound.Crosses
+          #print axioms EnergyLib.SliceBound.Splits
+          #print axioms EnergyLib.SliceBound.cutCapacity
+          #print axioms EnergyLib.SliceBound.cutDemand
+          #print axioms EnergyLib.SliceBound.CutFeasible
+          #print axioms SimpleGraph.isAcyclic_iff_forall_adj_isBridge
+          #print axioms SimpleGraph.isBridge_iff
+          #print axioms SimpleGraph.Walk.IsTrail.notMem_edges_of_not_reachable
+          #print axioms SimpleGraph.Reachable.exists_isPath
+          LEAN
+          lake env lean -DwarningAsError=true "$RUNNER_TEMP/TreeSharingAudit.lean" | tee "$RUNNER_TEMP/audit.log"
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          expected=set(["EnergyLib.SliceBound.fundamentalCut","EnergyLib.SliceBound.treeCapacity","EnergyLib.SliceBound.CoversEdges","EnergyLib.SliceBound.fundamental_crosses_iff","EnergyLib.SliceBound.fundamental_cutCapacity","EnergyLib.SliceBound.split_has_fundamental_crossing","EnergyLib.SliceBound.treeCapacity_nonneg","EnergyLib.SliceBound.treeCapacity_feasible","EnergyLib.SliceBound.tree_feasible_iff","EnergyLib.SliceBound.tree_isLeast_cost","EnergyLib.SliceBound.Crosses","EnergyLib.SliceBound.Splits","EnergyLib.SliceBound.cutCapacity","EnergyLib.SliceBound.cutDemand","EnergyLib.SliceBound.CutFeasible","SimpleGraph.isAcyclic_iff_forall_adj_isBridge","SimpleGraph.isBridge_iff","SimpleGraph.Walk.IsTrail.notMem_edges_of_not_reachable","SimpleGraph.Reachable.exists_isPath"])
+          log=(Path(os.environ["RUNNER_TEMP"])/"audit.log").read_text()
+          rows=re.findall(r"'([\w.]+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log)
+          assert len(rows)==19 and {n for n,_ in rows}==expected,rows
+          assert all({a.strip() for a in axs.split(",") if a.strip()}<={"propext","Classical.choice","Quot.sound"} for _,axs in rows),rows
+          print("19 named standard-only audits")
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          lake env leanchecker --verbose --fresh EnergyLib.Planning.TreeSharing
+      - name: Final exact source and donor verification
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object EnergyLib/Planning/TreeSharing.lean)" = '14cb308eab0af6cafc4985c87f8792d35bebd321'
+          test "$(git hash-object EnergyLib/Planning/SliceBound.lean)" = '508fcd920e48d43f4cdd473bfb239171330fbb33'
+          test "$(git hash-object tests/tree_sharing.py)" = '29e993cccdfbe529d23fe63657fb4e225af3899b'
+          test "$(git hash-object docs/research/tree-sharing.md)" = 'cf6b0474a4e23617c128f3a77406c997991d600d'
+          git diff --exit-code
