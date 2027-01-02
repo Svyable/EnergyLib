@@ -46,6 +46,7 @@ private theorem bridge_of_adj (hG : G.IsTree) {u v : V} (h : G.Adj u v) :
     G.IsBridge s(u, v) :=
   (SimpleGraph.isAcyclic_iff_forall_adj_isBridge.mp hG.isAcyclic) h
 
+omit [Fintype E] in
 /-- A fundamental cut crosses exactly the corresponding tree edge. -/
 theorem fundamental_crosses_iff (hG : G.IsTree) (hadj : ∀ e, G.Adj (src e) (dst e))
     (hinj : Function.Injective (fun e => s(src e, dst e))) (e f : E) :
@@ -84,8 +85,9 @@ theorem fundamental_cutCapacity (hG : G.IsTree)
     cutCapacity src dst c (fundamentalCut G src dst e) = c e := by
   classical
   simp only [cutCapacity, fundamental_crosses_iff G src dst hG hadj hinj]
-  rw [Finset.sum_ite_eq', if_pos (mem_univ e)]
+  rw [Finset.sum_ite_eq', ite_eq_left (mem_univ e)]
 
+omit [Fintype E] in
 private theorem walk_crosses (hcover : CoversEdges G src dst)
     {u v : V} (p : G.Walk u v) (A : Set V) (ha : u ∈ A) (hb : v ∉ A) :
     ∃ e, s(src e, dst e) ∈ p.edges ∧ Crosses src dst A e := by
@@ -103,6 +105,7 @@ private theorem walk_crosses (hcover : CoversEdges G src dst)
         · simp [he.1, he.2, Sym2.eq_swap]
         · simp [Crosses, he.1, he.2, ha, hw]
 
+omit [Fintype E] in
 /-- A tree path containing an edge has endpoints on opposite sides of the
 fundamental cut. This uses the native no-crossing-twice lemma for trails. -/
 private theorem path_splits_fundamental (hG : G.IsTree)
@@ -149,6 +152,7 @@ theorem split_has_fundamental_crossing (hG : G.IsTree)
   · exact ⟨⟨u, hu, h.1⟩, v, hv, h.2⟩
   · exact ⟨⟨v, hv, h.1⟩, u, hu, h.2⟩
 
+omit [Fintype E] in
 theorem treeCapacity_nonneg (S : I → Finset V) (b : I → ℝ)
     (hb : ∀ i, 0 ≤ b i) (e : E) : 0 ≤ treeCapacity G src dst S b e := by
   classical
@@ -180,10 +184,10 @@ theorem treeCapacity_feasible (hG : G.IsTree)
       by_cases hs : Splits (S i) A
       · obtain ⟨e, hc, hf⟩ := split_has_fundamental_crossing G src dst hG hadj hcover
           (S i) A hs
-        rw [if_pos hs]
+        rw [ite_eq_left hs]
         have h := Finset.single_le_sum (fun e _ => hnon e) (mem_univ e)
-        simpa only [if_pos hc, if_pos hf] using h
-      · rw [if_neg hs]
+        simpa only [ite_eq_left hc, ite_eq_left hf] using h
+      · rw [ite_eq_right hs]
         exact Finset.sum_nonneg fun e _ => hnon e
     _ = cutCapacity src dst (treeCapacity G src dst S b) A := by
       rw [Finset.sum_comm]
