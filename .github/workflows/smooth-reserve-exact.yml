@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: 0BSD
+name: Exact smooth-history reserve bridge
+on:
+  push:
+    branches: [research/smooth-reserve-exact-gate]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Svyable/WaveLib
+          ref: c23af2242f9ad407b8c7c67e2b91689c511cf1d8
+          path: .wave
+          persist-credentials: false
+      - name: Exact native pins and immutable donor
+        run: |
+          set -euxo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          test "$(git rev-parse HEAD^)" = 'fd5161997df45d39d830e1b247131ed40df266f7'
+          test "$(git rev-parse HEAD^^)" = '51da270c40ca00b2a8c29ed366847fb9086f7c89'
+          test "$(git hash-object 'EnergyLib/Storage/RampSurprise.lean')" = '53a5188813f398f215c084d87a1def84facd49a6'
+          test "$(git hash-object 'tests/RampSurpriseAudit.lean')" = '4e0522d1cbc663356ce9c949be4f050f01529b7b'
+          test "$(git hash-object 'scripts/check-ramp-surprise.mjs')" = '3cfb9ea8cce61a87d4b97fcbac77c71334308d5d'
+          test "$(git hash-object 'Bridges/SmoothReserve.lean')" = '2725d78b79c184000b29ac2686182deb4fae3eae'
+          test "$(git hash-object 'Bridges/check-smooth-reserve.sh')" = '07f3b68321f14a8501720d898b3a01e0037acf58'
+          test "$(git hash-object 'docs/research/ramp-surprise.md')" = '305e4aa14b7a6592191622ef34f43b74c4b18aec'
+          test "$(git hash-object EnergyLib/Storage/SpillCapacity.lean)" = 302ecbcad2a6d445f8c76313676886bc2bf82e8a
+          test "$(git hash-object EnergyLib/Storage/PrefixCapacity.lean)" = 85f1f3403c54d3a76807c43746d6f7726e7593bf
+          test "$(git hash-object lean-toolchain)" = 00f848359b1cdaf7c12cd6b7acc5b4364752e154
+          test "$(git hash-object lakefile.toml)" = 0aac66cf35e86753ed34f921bb24fda8a5e34037
+          test "$(git -C .wave rev-parse HEAD)" = c23af2242f9ad407b8c7c67e2b91689c511cf1d8
+          test "$(git -C .wave hash-object WaveLib/Forecasting/SmoothHorizon.lean)" = ea1fa8e6ddf5a7b20d05ac1e62b498ec613bb5a7
+          cmp lean-toolchain .wave/lean-toolchain
+          ! grep -En '\b(sorry|admit|native_decide|sorryAx|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)[[:space:]]' EnergyLib/Storage/RampSurprise.lean tests/RampSurpriseAudit.lean Bridges/SmoothReserve.lean
+      - name: Exact arithmetic controls
+        run: |
+          node scripts/check-ramp-surprise.mjs | tee "$RUNNER_TEMP/controls.log"
+          grep -Fx '{"traces":2140,"tailChecks":30876,"robustChecks":38,"envelopeSums":7293,"strictWitnesses":3168}' "$RUNNER_TEMP/controls.log"
+      - name: Install native Lean
+        run: |
+          set -euo pipefail
+          curl --retry 4 -fsSL https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Focused native dependency and reserve build
+        run: |
+          set -euo pipefail
+          lean --version | grep -F '611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9'
+          lake update
+          python3 - <<'PY'
+          import json
+          m=json.load(open("lake-manifest.json"))
+          assert [p["rev"] for p in m["packages"] if p["name"]=="mathlib"]==["fc4f59e577feb1a4956671bc04ac18aaaf8cd842"]
+          PY
+          lake exe cache get Mathlib.Tactic Mathlib.Analysis.SpecialFunctions.SmoothTransition Mathlib.Analysis.Calculus.ContDiff.Deriv Mathlib.Analysis.Calculus.Deriv.MeanValue Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+          lake build EnergyLib.Storage.RampSurprise
+          lake env lean -DautoImplicit=false -DwarningAsError=true EnergyLib/Storage/RampSurprise.lean
+      - name: Optional bridge compile, actual donor withdrawal and restore, audits and fresh replay
+        run: lake env bash Bridges/check-smooth-reserve.sh .wave
+      - name: Final exact source and native dependency pins
+        run: |
+          set -euxo pipefail
+          test "$(git hash-object 'EnergyLib/Storage/RampSurprise.lean')" = '53a5188813f398f215c084d87a1def84facd49a6'
+          test "$(git hash-object 'tests/RampSurpriseAudit.lean')" = '4e0522d1cbc663356ce9c949be4f050f01529b7b'
+          test "$(git hash-object 'scripts/check-ramp-surprise.mjs')" = '3cfb9ea8cce61a87d4b97fcbac77c71334308d5d'
+          test "$(git hash-object 'Bridges/SmoothReserve.lean')" = '2725d78b79c184000b29ac2686182deb4fae3eae'
+          test "$(git hash-object 'Bridges/check-smooth-reserve.sh')" = '07f3b68321f14a8501720d898b3a01e0037acf58'
+          test "$(git hash-object 'docs/research/ramp-surprise.md')" = '305e4aa14b7a6592191622ef34f43b74c4b18aec'
+          test "$(git hash-object EnergyLib/Storage/SpillCapacity.lean)" = 302ecbcad2a6d445f8c76313676886bc2bf82e8a
+          test "$(git hash-object EnergyLib/Storage/PrefixCapacity.lean)" = 85f1f3403c54d3a76807c43746d6f7726e7593bf
+          test "$(git hash-object lean-toolchain)" = 00f848359b1cdaf7c12cd6b7acc5b4364752e154
+          test "$(git hash-object lakefile.toml)" = 0aac66cf35e86753ed34f921bb24fda8a5e34037
+          git diff --exit-code HEAD -- EnergyLib Bridges tests scripts docs/research lean-toolchain lakefile.toml
+          git -C .wave diff --exit-code HEAD -- WaveLib lean-toolchain lakefile.toml
