@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -25,12 +25,14 @@ jobs:
         run: |
           set -euxo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.sha }}"
-          test "$(git rev-parse HEAD^)" = 'fd5161997df45d39d830e1b247131ed40df266f7'
-          test "$(git rev-parse HEAD^^)" = '51da270c40ca00b2a8c29ed366847fb9086f7c89'
+          test "$(git rev-parse HEAD^1)" = 'fd26d052777caeafc3e604529f3b3e7a595904de'
+          test "$(git rev-parse HEAD^2)" = '36291e9ed7efbcc9e959e3f42217348492ad5ee1'
+          test "$(git rev-parse HEAD^2^)" = 'fd5161997df45d39d830e1b247131ed40df266f7'
+          test "$(git rev-parse HEAD^2^^)" = '51da270c40ca00b2a8c29ed366847fb9086f7c89'
           test "$(git hash-object 'EnergyLib/Storage/RampSurprise.lean')" = '53a5188813f398f215c084d87a1def84facd49a6'
           test "$(git hash-object 'tests/RampSurpriseAudit.lean')" = '4e0522d1cbc663356ce9c949be4f050f01529b7b'
           test "$(git hash-object 'scripts/check-ramp-surprise.mjs')" = '3cfb9ea8cce61a87d4b97fcbac77c71334308d5d'
-          test "$(git hash-object 'Bridges/SmoothReserve.lean')" = '2725d78b79c184000b29ac2686182deb4fae3eae'
+          test "$(git hash-object 'Bridges/SmoothReserve.lean')" = '5c0c8fbbf989317d5e056563b44540df41d61654'
           test "$(git hash-object 'Bridges/check-smooth-reserve.sh')" = '07f3b68321f14a8501720d898b3a01e0037acf58'
           test "$(git hash-object 'docs/research/ramp-surprise.md')" = '305e4aa14b7a6592191622ef34f43b74c4b18aec'
           test "$(git hash-object EnergyLib/Storage/SpillCapacity.lean)" = 302ecbcad2a6d445f8c76313676886bc2bf82e8a
@@ -73,7 +75,7 @@ jobs:
           test "$(git hash-object 'EnergyLib/Storage/RampSurprise.lean')" = '53a5188813f398f215c084d87a1def84facd49a6'
           test "$(git hash-object 'tests/RampSurpriseAudit.lean')" = '4e0522d1cbc663356ce9c949be4f050f01529b7b'
           test "$(git hash-object 'scripts/check-ramp-surprise.mjs')" = '3cfb9ea8cce61a87d4b97fcbac77c71334308d5d'
-          test "$(git hash-object 'Bridges/SmoothReserve.lean')" = '2725d78b79c184000b29ac2686182deb4fae3eae'
+          test "$(git hash-object 'Bridges/SmoothReserve.lean')" = '5c0c8fbbf989317d5e056563b44540df41d61654'
           test "$(git hash-object 'Bridges/check-smooth-reserve.sh')" = '07f3b68321f14a8501720d898b3a01e0037acf58'
           test "$(git hash-object 'docs/research/ramp-surprise.md')" = '305e4aa14b7a6592191622ef34f43b74c4b18aec'
           test "$(git hash-object EnergyLib/Storage/SpillCapacity.lean)" = 302ecbcad2a6d445f8c76313676886bc2bf82e8a
