@@ -2351,5 +2351,257 @@
   "EnergyLib.Grid.Contingencies.Search.prescribed_iff": {
     "family": "Grid outage screening",
     "statement": "A clique exists exactly when a cut of prescribed cardinality attains the square of that size, even with no events."
+  },
+  "EnergyLib.Reliability.Dependence.joint_independent": {
+    "family": "Unknown dependence",
+    "statement": "Independent sources form a joint law with the given marginals."
+  },
+  "EnergyLib.Reliability.Dependence.Joint.total": {
+    "family": "Unknown dependence",
+    "statement": "A joint law has total mass one."
+  },
+  "EnergyLib.Reliability.Dependence.eventMass_not": {
+    "family": "Unknown dependence",
+    "statement": "The complement of an event carries the rest of the mass."
+  },
+  "EnergyLib.Reliability.Dependence.telescope": {
+    "family": "Unknown dependence",
+    "statement": "Increments of any function along cumulative masses telescope."
+  },
+  "EnergyLib.Reliability.Dependence.before_nonneg": {
+    "family": "Unknown dependence",
+    "statement": "Cumulative mass below an outcome is nonnegative."
+  },
+  "EnergyLib.Reliability.Dependence.before_add_le": {
+    "family": "Unknown dependence",
+    "statement": "Cumulative mass through an outcome is at most the mass below any later outcome."
+  },
+  "EnergyLib.Reliability.Dependence.before_add_le_total": {
+    "family": "Unknown dependence",
+    "statement": "Cumulative mass through an outcome is at most the total."
+  },
+  "EnergyLib.Reliability.Dependence.cell_row": {
+    "family": "Unknown dependence",
+    "statement": "Cell masses in a row telescope to a boundary difference."
+  },
+  "EnergyLib.Reliability.Dependence.cell_col": {
+    "family": "Unknown dependence",
+    "statement": "Cell masses in a column telescope to a boundary difference."
+  },
+  "EnergyLib.Reliability.Dependence.joint_cell": {
+    "family": "Unknown dependence",
+    "statement": "A cumulative function with uniform marginals and nonnegative second differences gives a joint law."
+  },
+  "EnergyLib.Reliability.Dependence.posPart_supermodular": {
+    "family": "Unknown dependence",
+    "statement": "The positive part of a sum has nonnegative second differences."
+  },
+  "EnergyLib.Reliability.Dependence.twoBlock_zero": {
+    "family": "Unknown dependence",
+    "statement": "The two-block function vanishes at zero."
+  },
+  "EnergyLib.Reliability.Dependence.twoBlock_one": {
+    "family": "Unknown dependence",
+    "statement": "The two-block function has uniform marginals."
+  },
+  "EnergyLib.Reliability.Dependence.twoBlock_comm": {
+    "family": "Unknown dependence",
+    "statement": "The two-block function is symmetric."
+  },
+  "EnergyLib.Reliability.Dependence.joint_twoBlock": {
+    "family": "Unknown dependence",
+    "statement": "The two-block construction is a joint law with both marginals."
+  },
+  "EnergyLib.Reliability.Dependence.lowBlock_cell_zero": {
+    "family": "Unknown dependence",
+    "statement": "The low block gives no mass to cells past its corner."
+  },
+  "EnergyLib.Reliability.Dependence.le_eventMass_twoBlock": {
+    "family": "Unknown dependence",
+    "statement": "If every cut costs at least M, the two-block law gives the event mass at least M."
+  },
+  "EnergyLib.Reliability.Dependence.eventMass_le_cut": {
+    "family": "Unknown dependence",
+    "statement": "Every cut bounds the mass of a downward event under every joint law."
+  },
+  "EnergyLib.Reliability.Dependence.eventMass_le_one": {
+    "family": "Unknown dependence",
+    "statement": "Event mass is at most one."
+  },
+  "EnergyLib.Reliability.Dependence.outputOrder_le": {
+    "family": "Unknown dependence",
+    "statement": "The output order respects output levels."
+  },
+  "EnergyLib.Reliability.Dependence.outputOrder_lt": {
+    "family": "Unknown dependence",
+    "statement": "Strictly lower output comes earlier in the output order."
+  },
+  "EnergyLib.Reliability.Dependence.worst_nonneg": {
+    "family": "Unknown dependence",
+    "statement": "The cheapest cut is nonnegative."
+  },
+  "EnergyLib.Reliability.Dependence.worst_le_cut": {
+    "family": "Unknown dependence",
+    "statement": "The cheapest cut is at most each cut."
+  },
+  "EnergyLib.Reliability.Dependence.eventMass_le_worst": {
+    "family": "Unknown dependence",
+    "statement": "The cheapest cut bounds every joint law."
+  },
+  "EnergyLib.Reliability.Dependence.worst_isGreatest": {
+    "family": "Unknown dependence",
+    "statement": "The cheapest cut is the largest mass of a downward event over all joint laws, and it is attained."
+  },
+  "EnergyLib.Reliability.Dependence.best_isLeast": {
+    "family": "Unknown dependence",
+    "statement": "One minus the cheapest cut of the complement is the least mass over all joint laws, and it is attained."
+  },
+  "EnergyLib.Reliability.Dependence.robust_iff": {
+    "family": "Unknown dependence",
+    "statement": "Every joint law keeps the event within a tolerance below one exactly when some cut does."
+  },
+  "EnergyLib.Reliability.Dependence.worst_sq_le": {
+    "family": "Unknown dependence",
+    "statement": "The worst case squared is at most twice the mass under independence."
+  },
+  "EnergyLib.Reliability.Dependence.robust_of_independent": {
+    "family": "Unknown dependence",
+    "statement": "An independent study at half the squared tolerance guarantees the tolerance under every joint law."
+  },
+  "EnergyLib.Reliability.Dependence.hidden_le_half": {
+    "family": "Unknown dependence",
+    "statement": "Independence understates event mass by at most one half."
+  },
+  "EnergyLib.Reliability.Dependence.shortage_eq": {
+    "family": "Unknown dependence",
+    "statement": "Shortage is the positive part of demand less both outputs."
+  },
+  "EnergyLib.Reliability.Dependence.splitShortage_eq": {
+    "family": "Unknown dependence",
+    "statement": "The split bound is an average over any joint law."
+  },
+  "EnergyLib.Reliability.Dependence.expectedShortage_le_split": {
+    "family": "Unknown dependence",
+    "statement": "Every split of demand bounds expected shortage under every joint law."
+  },
+  "EnergyLib.Reliability.Dependence.joint_min": {
+    "family": "Unknown dependence",
+    "statement": "The comonotone construction is a joint law with both marginals."
+  },
+  "EnergyLib.Reliability.Dependence.cell_min_chain": {
+    "family": "Unknown dependence",
+    "statement": "Cells with mass in the comonotone law form a chain."
+  },
+  "EnergyLib.Reliability.Dependence.shortage_duality": {
+    "family": "Unknown dependence",
+    "statement": "The largest expected shortage over joint laws equals the least total over splits of demand, and both are attained."
+  },
+  "EnergyLib.Reliability.Dependence.masses_pool": {
+    "family": "Unknown dependence",
+    "statement": "Pooling regimes gives valid masses."
+  },
+  "EnergyLib.Reliability.Dependence.joint_pool": {
+    "family": "Unknown dependence",
+    "statement": "Regime joint laws average to a joint law of the pooled marginals."
+  },
+  "EnergyLib.Reliability.Dependence.regimeMass_eq": {
+    "family": "Unknown dependence",
+    "statement": "Regime event mass is the event mass of the averaged law."
+  },
+  "EnergyLib.Reliability.Dependence.regime_isGreatest": {
+    "family": "Unknown dependence",
+    "statement": "With recorded regimes, the exact worst case is the weighted average of regime worst cases."
+  },
+  "EnergyLib.Reliability.Dependence.regime_isLeast": {
+    "family": "Unknown dependence",
+    "statement": "With recorded regimes, the exact best case is the weighted average of regime best cases."
+  },
+  "EnergyLib.Reliability.Dependence.regime_le_pooled": {
+    "family": "Unknown dependence",
+    "statement": "Recording the regime never raises the worst case."
+  },
+  "EnergyLib.Reliability.Dependence.constant_source": {
+    "family": "Unknown dependence",
+    "statement": "If one source is constant, every joint law gives the event the same mass."
+  },
+  "EnergyLib.Reliability.Dependence.downward_short": {
+    "family": "Unknown dependence",
+    "statement": "Falling short of demand is a downward event."
+  },
+  "EnergyLib.Reliability.Dependence.masses_even": {
+    "family": "Unknown dependence",
+    "statement": "Equal masses are valid masses."
+  },
+  "EnergyLib.Reliability.Dependence.short_level": {
+    "family": "Unknown dependence",
+    "statement": "On whole levels, shortfall is a comparison of integers."
+  },
+  "EnergyLib.Reliability.Dependence.sum_even_lt": {
+    "family": "Unknown dependence",
+    "statement": "The first m of n equal levels carry mass m / n."
+  },
+  "EnergyLib.Reliability.Dependence.cut_even": {
+    "family": "Unknown dependence",
+    "statement": "Cuts of equal levels have a closed form."
+  },
+  "EnergyLib.Reliability.Dependence.worst_even": {
+    "family": "Unknown dependence",
+    "statement": "For n equal levels and demand m at most n, the worst shortfall probability is m / n."
+  },
+  "EnergyLib.Reliability.Dependence.independent_even": {
+    "family": "Unknown dependence",
+    "statement": "For n equal levels and demand m at most n, independence gives m(m + 1) / (2n^2)."
+  },
+  "EnergyLib.Reliability.Dependence.two_is_sharp": {
+    "family": "Unknown dependence",
+    "statement": "No constant below two works in the square-root law."
+  },
+  "EnergyLib.Reliability.Dependence.half_is_sharp": {
+    "family": "Unknown dependence",
+    "statement": "No bound below one half holds for the gap hidden by independence."
+  },
+  "EnergyLib.Reliability.Dependence.eventMass_mono": {
+    "family": "Unknown dependence",
+    "statement": "A larger event has at least as much mass."
+  },
+  "EnergyLib.Reliability.Dependence.same_marginals_zero_or_twelve": {
+    "family": "Unknown dependence",
+    "statement": "Two systems with equal wind and solar marginals need reserves of 0 and 12 at the same one percent tolerance."
+  },
+  "EnergyLib.Reliability.Dependence.diagonal_independent": {
+    "family": "Unknown dependence",
+    "statement": "Equal levels coincide with probability 1 / n under independence."
+  },
+  "EnergyLib.Reliability.Dependence.diagonal_coupled": {
+    "family": "Unknown dependence",
+    "statement": "A joint law with the same marginals makes equal levels coincide always."
+  },
+  "EnergyLib.Reliability.Dependence.regime_example": {
+    "family": "Unknown dependence",
+    "statement": "Pooled records allow shortfall from 5 to 50 percent. Regime labels leave 5 to 10 percent."
+  },
+  "EnergyLib.Reliability.Dependence.sum_scenario": {
+    "family": "Unknown dependence",
+    "statement": "Summing over listed scenarios equals summing over pairs."
+  },
+  "EnergyLib.Reliability.Dependence.shortage_pos_iff": {
+    "family": "Unknown dependence",
+    "statement": "Shortage is positive exactly when output is strictly below demand."
+  },
+  "EnergyLib.Reliability.Dependence.lossOfLoad_scenario": {
+    "family": "Unknown dependence",
+    "statement": "The library loss-of-load weight is the shortfall event mass."
+  },
+  "EnergyLib.Reliability.Dependence.eue_scenario": {
+    "family": "Unknown dependence",
+    "statement": "The library expected unserved energy is the expected shortage."
+  },
+  "EnergyLib.Reliability.Dependence.lossOfLoad_robust_iff": {
+    "family": "Unknown dependence",
+    "statement": "Loss of load stays within tolerance for every dependence exactly when one cut does."
+  },
+  "EnergyLib.Reliability.Dependence.riskBudget_robust_iff": {
+    "family": "Unknown dependence",
+    "statement": "A risk budget holds for every dependence exactly when one split of demand meets it."
   }
 }

@@ -21,6 +21,7 @@ import EnergyLib.Storage.RenewableTwilight
 import EnergyLib.Storage.RenewableUnitCost
 import EnergyLib.Reliability.RingBlockRegression
 import EnergyLib.Reliability.Warnings
+import EnergyLib.Reliability.Dependence.Adequacy
 import EnergyLib.Reliability.FleetSecurity
 import EnergyLib.Dispatch.RampTree
 import EnergyLib.Reliability.ReserveQuantile
