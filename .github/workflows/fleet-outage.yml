@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: 0BSD
+name: Fleet outage bridge
+on:
+  push:
+    branches: [main]
+    paths: &paths ['Bridges/FleetOutage*', 'Bridges/check-fleet.sh', 'EnergyLib/Foundations/Reliability.lean', 'tests/fleet_outage.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/fleet-outage.yml']
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [controls, fresh-replay]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: Svyable/CancerLib
+          ref: 4455f05a91b1949d81fe1949bc9fd32f9a62e621
+          path: .cancer
+          persist-credentials: false
+      - name: Exact-fraction control
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python3 -I tests/fleet_outage.py
+      - name: Build the reliability module
+        shell: bash
+        run: |
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          lake exe cache get
+          lake build EnergyLib.Foundations.Reliability
+      - name: Build, audit, withdraw the donor and replay
+        run: lake env bash Bridges/check-fleet.sh .cancer ${{ matrix.part }}

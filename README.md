@@ -100,6 +100,12 @@ A register that starts again after P kWh, read every h hours within ε kWh, give
 
 One snapshot gives each bus angle only up to whole turns. The true differences between the units can be recovered exactly when the units are linked by steps, from unit to unit, whose total angle limit along the best route is less than 180 degrees minus twice the reading error. At 30 degrees a line and angles read within one degree, that is at most five lines per step. Two units six lines apart are already too few.
 
+## Do average outage rates hide blackout risk?
+
+[Statement, example and limits](Bridges/FleetOutage.md) · [Lean bridge to CancerLib](Bridges/FleetOutage.lean) · [Exact check](tests/fleet_outage.py)
+
+Often only the average outage rate of a class of power plants is known, and every plant is given that average. A finite check in whole numbers decides whether that is the worst case for a given fleet and demand. For six 400 MW units at 10% and ten 100 MW units at 5%, it is at 2000 MW. At 2200 MW the average gives a 0.71% chance of a shortage, and other rates with the same averages give more than 0.85%.
+
 ## Reserve procurement under correlated outages
 
 [Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)
