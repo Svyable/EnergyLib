@@ -41,11 +41,12 @@ variable {V E : Type*}
 theorem eq_or_eq_of_crosses_singleton {src dst : E → V} {v : V} {e : E}
     (h : Crosses src dst {v} e) : v = src e ∨ v = dst e := by
   by_contra hne
-  push_neg at hne
+  push Not at hne
   have h1 : src e ∉ ({v} : Set V) := fun h' => hne.1 (Set.mem_singleton_iff.mp h').symm
   have h2 : dst e ∉ ({v} : Set V) := fun h' => hne.2 (Set.mem_singleton_iff.mp h').symm
   exact h1 (h.mpr h2)
 
+open Classical in
 /-- Adding the cuts of single sites counts each edge at most twice. -/
 theorem sum_cutCapacity_singleton_le [Fintype V] [DecidableEq V] [Fintype E] (src dst : E → V)
     (c : E → ℝ) (hc : ∀ e, 0 ≤ c e) :
@@ -57,20 +58,20 @@ theorem sum_cutCapacity_singleton_le [Fintype V] [DecidableEq V] [Fintype E] (sr
       (if v = src e then c e else 0) + (if v = dst e then c e else 0) := by
     intro v
     by_cases h : Crosses src dst {v} e
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       rcases eq_or_eq_of_crosses_singleton h with h1 | h1
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         split_ifs <;> linarith [hc e]
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         split_ifs <;> linarith [hc e]
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       split_ifs <;> linarith [hc e]
   calc ∑ v, (if Crosses src dst {v} e then c e else 0)
       ≤ ∑ v, ((if v = src e then c e else 0) + (if v = dst e then c e else 0)) :=
         Finset.sum_le_sum fun v _ => key v
     _ = 2 * c e := by
-        rw [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq', if_pos (mem_univ _),
-          if_pos (mem_univ _)]
+        rw [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq', ite_eq_left (mem_univ _),
+          ite_eq_left (mem_univ _)]
         ring
 
 /-- If every single site needs capacity `1`, the total is at least half the number of sites. -/
@@ -87,7 +88,7 @@ theorem half_card_le_sum [Fintype V] [DecidableEq V] [Fintype E] {src dst : E �
 theorem cutDemand_all_singleton [Fintype V] {v w : V} (hw : w ≠ v) :
     cutDemand (fun _ : Unit => (univ : Finset V)) (fun _ => (1 : ℝ)) {v} = 1 := by
   unfold cutDemand
-  rw [Fintype.sum_unique, if_pos ⟨⟨v, mem_univ v, Set.mem_singleton v⟩, w, mem_univ w,
+  rw [Fintype.sum_unique, ite_eq_left ⟨⟨v, mem_univ v, Set.mem_singleton v⟩, w, mem_univ w,
     Set.mem_singleton_iff.not.mpr hw⟩]
 
 /-- **Fractional bound.** Sharing one unit object across `n ≥ 2` sites needs total capacity at
@@ -123,11 +124,11 @@ theorem card_le_sum_add_one [Fintype V] [DecidableEq V] [Fintype E] {src dst : E
     have hdem : cutDemand (fun _ : Unit => (univ : Finset V)) (fun _ => (1 : ℝ))
         {w | (supportGraph src dst c).Reachable u w} = 1 := by
       unfold cutDemand
-      rw [Fintype.sum_unique, if_pos hsplit]
+      rw [Fintype.sum_unique, ite_eq_left hsplit]
     obtain ⟨e, hcross, hce⟩ : ∃ e, Crosses src dst {w | (supportGraph src dst c).Reachable u w} e ∧
         c e ≠ 0 := by
       by_contra hne
-      push_neg at hne
+      push Not at hne
       have h0 : cutCapacity src dst (fun e => (c e : ℝ))
           {w | (supportGraph src dst c).Reachable u w} = 0 :=
         Finset.sum_eq_zero fun e _ => by
@@ -172,11 +173,12 @@ theorem card_le_sum_add_one [Fintype V] [DecidableEq V] [Fintype E] {src dst : E
 
 /-! ### The complete network -/
 
+open Fin.NatCast in
 /-- Going round `Fin n` from a site in `A` to a site outside `A`, some step leaves `A`. -/
 theorem exists_leave {n : ℕ} [NeZero n] {A : Set (Fin n)} {a b : Fin n} (ha : a ∈ A)
     (hb : b ∉ A) : ∃ i, i ∈ A ∧ i + 1 ∉ A := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hall : ∀ m : ℕ, a + (m : Fin n) ∈ A := by
     intro m
     induction m with
@@ -195,6 +197,7 @@ theorem cycleCapacity_nonneg (n : ℕ) [NeZero n] (p : Fin n × Fin n) : 0 ≤ c
   unfold cycleCapacity
   split_ifs <;> norm_num
 
+open Classical in
 /-- Every cut that splits the sites crosses the cycle twice. -/
 theorem cycle_feasible (n : ℕ) [NeZero n] :
     CutFeasible Prod.fst Prod.snd (cycleCapacity n) (fun _ : Unit => (univ : Finset (Fin n)))
@@ -215,11 +218,11 @@ theorem cycle_feasible (n : ℕ) [NeZero n] :
     have hpair : (i, i + 1) ≠ (j, j + 1) := fun h => hij (congrArg Prod.fst h)
     have hci : (if Crosses Prod.fst Prod.snd A (i, i + 1) then cycleCapacity n (i, i + 1) else 0)
         = 1 / 2 := by
-      rw [if_pos (show Crosses Prod.fst Prod.snd A (i, i + 1) from iff_of_true hi hi1)]
+      rw [ite_eq_left (show Crosses Prod.fst Prod.snd A (i, i + 1) from iff_of_true hi hi1)]
       simp [cycleCapacity]
     have hcj : (if Crosses Prod.fst Prod.snd A (j, j + 1) then cycleCapacity n (j, j + 1) else 0)
         = 1 / 2 := by
-      rw [if_pos (show Crosses Prod.fst Prod.snd A (j, j + 1) from
+      rw [ite_eq_left (show Crosses Prod.fst Prod.snd A (j, j + 1) from
         iff_of_false hj (not_not.mpr (not_not.mp hj1)))]
       simp [cycleCapacity]
     unfold cutCapacity
@@ -235,7 +238,7 @@ theorem sum_cycleCapacity (n : ℕ) [NeZero n] : ∑ p, cycleCapacity n p = n / 
   have h1 : ∀ i : Fin n, ∑ j : Fin n, cycleCapacity n (i, j) = 1 / 2 := by
     intro i
     dsimp only [cycleCapacity]
-    rw [Finset.sum_ite_eq', if_pos (mem_univ _)]
+    rw [Finset.sum_ite_eq', ite_eq_left (mem_univ _)]
   rw [Fintype.sum_prod_type, Finset.sum_congr rfl fun i _ => h1 i, Finset.sum_const,
     Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
@@ -269,6 +272,7 @@ theorem exists_crossing_of_splits {m : ℕ} {A : Set (Fin (m + 1))} {a b : Fin (
 def pathCapacity (m : ℕ) (p : Fin (m + 1) × Fin (m + 1)) : ℕ :=
   if p.2 = p.1 + 1 ∧ p.1 ≠ Fin.last m then 1 else 0
 
+open Classical in
 theorem path_feasible (m : ℕ) :
     CutFeasible Prod.fst Prod.snd (fun p => (pathCapacity m p : ℝ))
       (fun _ : Unit => (univ : Finset (Fin (m + 1)))) (fun _ => 1) := by
@@ -285,10 +289,10 @@ theorem path_feasible (m : ℕ) :
     obtain ⟨i, hi⟩ := exists_crossing_of_splits ha hb
     have hone : pathCapacity m (i.castSucc, i.succ) = 1 := by
       unfold pathCapacity
-      exact if_pos ⟨Fin.coeSucc_eq_succ.symm, Fin.castSucc_ne_last i⟩
+      exact ite_eq_left ⟨Fin.coeSucc_eq_succ.symm, Fin.castSucc_ne_last i⟩
     calc (1 : ℝ) = (if Crosses Prod.fst Prod.snd A (i.castSucc, i.succ) then
           (pathCapacity m (i.castSucc, i.succ) : ℝ) else 0) := by
-          rw [if_pos (show Crosses Prod.fst Prod.snd A (i.castSucc, i.succ) from hi), hone,
+          rw [ite_eq_left (show Crosses Prod.fst Prod.snd A (i.castSucc, i.succ) from hi), hone,
             Nat.cast_one]
       _ ≤ cutCapacity Prod.fst Prod.snd (fun p => (pathCapacity m p : ℝ)) A :=
           Finset.single_le_sum (fun p _ => hterm p) (mem_univ _)
@@ -299,7 +303,7 @@ theorem sum_pathCapacity (m : ℕ) : ∑ p, pathCapacity m p = m := by
     intro i
     dsimp only [pathCapacity]
     simp only [ite_and]
-    rw [Finset.sum_ite_eq', if_pos (mem_univ _)]
+    rw [Finset.sum_ite_eq', ite_eq_left (mem_univ _)]
   rw [Fintype.sum_prod_type, Finset.sum_congr rfl fun i _ => h1 i, ← Finset.card_filter,
     Finset.filter_ne', Finset.card_erase_of_mem (mem_univ _), Finset.card_univ, Fintype.card_fin]
   simp
@@ -340,8 +344,7 @@ theorem collinear_slices_lt_cuts :
       s = ∑ p, c p} (3 / 2) := by
   refine ⟨fun lam hlam h => mul_width_le_of_forall _ hlam zero_le_one fun u _ v _ => h u v, ?_⟩
   have := isLeast_complete 3 (by norm_num)
-  norm_num at this
-  exact this
+  rwa [show ((3 : ℕ) : ℝ) / 2 = 3 / 2 by norm_num] at this
 
 end
 
