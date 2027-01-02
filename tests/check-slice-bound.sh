@@ -33,7 +33,7 @@ if [ "$part" != fresh-replay ]; then
   try '/^theorem dual_value_le/,/:= by/s/    (hy : ∀ k, 0 ≤ y k) (hc : ∀ e, 0 ≤ c e)/    (hc : ∀ e, 0 ≤ c e)/'
   try '/^theorem dual_value_le/,/:= by/s/    (hy : ∀ k, 0 ≤ y k) (hc : ∀ e, 0 ≤ c e)/    (hy : ∀ k, 0 ≤ y k)/'
   try '/^theorem triangle_feasible/,/:= by/s|(fun _ => 1 / 2)|(fun _ => 1 / 3)|'
-  try '/^theorem triangle_sum_eq_width/,/:= by/s|1 / 2 \* |t e|1 / 3 * |t e|'
+  try '/^theorem triangle_sum_eq_width/,/:= by/s%1 / 2 \* |t e%1 / 3 * |t e%'
   try '/^theorem three_abs_le/,/:= by/s/≤ 2 \* W := by/≤ W := by/'
 
   lean -DwarningAsError=true tests/SliceBoundAudit.lean | tee "$out/audit.log"
