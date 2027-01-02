@@ -39,6 +39,7 @@ import EnergyLib.Planning.JointOutages
 import EnergyLib.Planning.PriceCertificate
 import EnergyLib.Planning.FairShares
 import EnergyLib.Planning.SliceBound
+import EnergyLib.Planning.SharingGap
 import EnergyLib.Storage.FirmSurplus
 import EnergyLib.Storage.SplitSurplus
 import EnergyLib.Storage.SurplusLP
