@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repo": "Svyable/EnergyLib",
+    "head": "a4f38e0bf522aac9fa40eeb740fb190ffbf92c90",
+    "path": "EnergyLib/Storage/RenewableExample.lean",
+    "blob": "d6badb8456596bc83bfa9dc00f1cca2256fbca8a",
+    "declarations": [
+      "EnergyLib.Storage.twilight_iff",
+      "EnergyLib.Storage.twilight_unique"
+    ]
+  },
+  "translation": {
+    "variables": {
+      "x": "integer hundredths of plant size",
+      "b": "integer hundredths of usable kWh"
+    },
+    "original": [
+      "3 ≤ 4 * x_real",
+      "2 ≤ B_real",
+      "4 ≤ 2 * x_real + B_real"
+    ],
+    "scaling": "x_real=x/100, B_real=b/100; multiply each inequality by 100",
+    "constraints": [
+      "300 ≤ 4*x",
+      "200 ≤ b",
+      "400 ≤ 2*x+b"
+    ],
+    "domain": {
+      "xMin": "75",
+      "xMax": "200",
+      "bMin": "0",
+      "bMaxSearch": "400"
+    },
+    "objective": "least b for given x; illustrative cost numerator x+b"
+  },
+  "runtime": {
+    "path": "docs/storage-floor/index.html",
+    "blob": "3f3a23d41dc1ca75334192b225018ae05997d838"
+  },
+  "distinction": "The core reference proves integer arithmetic and checks the finite table. The native real theorem is a pinned source dependency for the statement, not imported or replayed in this lightweight gate."
+}
