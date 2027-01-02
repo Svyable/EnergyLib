@@ -23,6 +23,22 @@ battery and site count together cuts a synthetic bill from 21 to 20.75. The
 [exact calculator](scripts/renewable_sites.py) returns the least cost and the
 costs at adjacent counts. The proof covers every positive site count.
 
+## What can run on otherwise curtailed power?
+
+[Worked example and proof guide](docs/research/firm-surplus.md) · [Exact calculator](scripts/firm_surplus.py) · [Lean model](EnergyLib/Storage/FirmSurplus.lean) · [Upgrade theorem](EnergyLib/Storage/SplitSurplus.lean)
+
+Two renewable profiles each average 3 kW. Either repeated alone can support 2 kW in the example. If their order can change, two dark hours can meet at a boundary. With 3 usable kWh the firm limit drops to 1.5 kW. Doubling generation cannot fix that gap. One additional usable kWh does.
+
+The model proves when a steady load needs no imports, with direct supply, conversion losses, power limits and optional curtailment. The calculator identifies the limiting hours. No claim about real weather or zero total cost follows.
+
+## Which line can you least afford to lose?
+
+[Open Line Trip Desk](https://svyable.github.io/EnergyLib/linetrip/) · [Worked examples and proof guide](docs/research/line-outages.md) · [Lean proof](EnergyLib/Grid/Kirchhoff/Redundancy.lean)
+
+Power follows bus angles, so a dispatcher cannot pick each line's flow. Add a direct 4 MW line beside a 10 MW path, all with equal reactance, and deliverable power falls from 10 to 6 MW. A transport model reports 14.
+
+Give each line a redundancy between 0 (a bridge) and 1. On a connected grid with *n* buses and *m* lines, redundancies total *m* − *n* + 1 whatever the reactances. Losing a line raises reactance-weighted energy by that line's own energy divided by its redundancy. These are linear DC power-flow results with fixed injections.
+
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)
@@ -44,6 +60,12 @@ Projects are done or not done and must fit several budgets at once. A price on e
 [Statement, example and limits](Bridges/PhasorAngle.md) · [Lean bridge to WaveLib](Bridges/PhasorAngle.lean) · [Exact check](tests/phasor_angle.py)
 
 Phasor units report bus angles only up to whole turns. With frequency within Δ Hz of nominal, R reports per second and angle error ε, both records together follow the flow for ever exactly when Δ/R + ε/π < 1/2. Subtracting the raw readings first halves that limit. At one report per second, 0.3 Hz and 1.8 degrees, unwrapping each end works and no method based on the raw difference does.
+
+## Least capital for renewable service
+
+[Worked example and proof](docs/research/renewable-design.md) · [Lean theorem](EnergyLib/Grid/RenewableDesign.lean)
+
+Two projects can expand generation, storage or transmission. For a finite set of weather traces, the same investment must work in every trace. Each trace gets its own lossless dispatch. One or two grid cuts certify any positive feasible minimum, and a deficient cut with no return from either project proves impossibility. In the two-hour example, combining generation and storage reduces capital from 8 to 3.8 hypothetical units. All energy still comes from the generator.
 
 ## How often must a meter that rolls over be read?
 

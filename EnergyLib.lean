@@ -35,3 +35,9 @@ import EnergyLib.Storage.Complementary
 import EnergyLib.Planning.NetworkExample
 import EnergyLib.Planning.JointOutages
 import EnergyLib.Planning.PriceCertificate
+import EnergyLib.Storage.FirmSurplus
+import EnergyLib.Storage.SplitSurplus
+import EnergyLib.Storage.SurplusLP
+import EnergyLib.Storage.LossyFloor
+import EnergyLib.Reliability.MarginalOutage
+import EnergyLib.Storage.SharedStart

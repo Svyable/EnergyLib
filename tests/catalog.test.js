@@ -81,3 +81,30 @@ test('landed carbon and heat-pump receipt overlays are bound to exact theorem-on
  assert.equal(buildCatalog(inputs,ledger,metadata,sha,{}).theorems
    .filter(t=>files.includes(t.source)&&t.evidence).length,0);
 });
+
+test('firm supply evidence follows all local imports and both pins',()=>{
+ const fs=require('node:fs');
+ const read=p=>fs.readFileSync(p,'utf8');
+ const files=['FirmSurplus','SplitSurplus','SurplusLP'].map(f=>'EnergyLib/Storage/'+f+'.lean');
+ const ledger=JSON.parse(read('proof-receipts.json'));
+ const meta=JSON.parse(read('docs/theorem-metadata.json'));
+ const sources={},pins={};
+ for(const path of files){
+  const row=ledger.find(r=>r.source===path && r.blobSha===blobHash(read(path)) && r.replayInputs);
+  assert.ok(row,path);
+  for(const p of Object.keys(row.replayInputs.sourceBlobs))sources[p]=read(p);
+  for(const p of Object.keys(row.replayInputs.pinBlobs))pins[p]=read(p);
+ }
+ const active=(src,env)=>buildCatalog(src,ledger,meta,sha,env).theorems
+  .filter(t=>files.includes(t.source)&&t.evidence);
+ const current=active(sources,pins);
+ assert.equal(current.length,24);
+ assert.ok(current.every(t=>meta[t.name]?.statement));
+ for(const p of Object.keys(sources)){
+  const rest=p===files[1]?17:p===files[2]?20:0;
+  assert.equal(active({...sources,[p]:sources[p]+'\n'},pins).length,rest,p);
+ }
+ for(const p of ['lean-toolchain','lakefile.toml']){
+  assert.equal(active(sources,{...pins,[p]:pins[p]+'\n'}).length,0,p);
+ }
+});
