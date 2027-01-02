@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: 0BSD
+name: Robust shared tree scenario capacity
+on:
+  push:
+    branches: [main]
+    paths: &paths ['EnergyLib/Planning/RobustTreeSharing.lean', 'EnergyLib/Planning/TreeExact.lean', 'EnergyLib/Planning/SharingGap.lean', 'EnergyLib/Planning/SliceBound.lean', 'tests/RobustTreeSharingAudit.lean', 'tests/robust_tree_sharing.py', 'docs/research/robust-tree-sharing.md', 'EnergyLib.lean', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/robust-tree-sharing.yml']
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Exact source and native pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          grep -Fx "import EnergyLib.Planning.RobustTreeSharing" EnergyLib.lean
+          test "$(git hash-object 'EnergyLib/Planning/RobustTreeSharing.lean')" = '895dba92e81a9804afc64bea33f0f4d5b67f95cf'
+          test "$(git hash-object 'tests/RobustTreeSharingAudit.lean')" = 'bcede7026a64efacac79aeaade4df68456009c38'
+          test "$(git hash-object 'tests/robust_tree_sharing.py')" = 'd1ad90ec90b79c376614685b03f28b41f897160e'
+          test "$(git hash-object 'docs/research/robust-tree-sharing.md')" = 'a74196af9390728f3327b46cc7046a5bc31ce275'
+          test "$(git hash-object 'EnergyLib/Planning/TreeExact.lean')" = 'fc52256289482c2788b778fe9af937cca19b9376'
+          test "$(git hash-object 'EnergyLib/Planning/SharingGap.lean')" = '6d61e85b73a037a5646595369394cc99001c476c'
+          test "$(git hash-object 'EnergyLib/Planning/SliceBound.lean')" = '508fcd920e48d43f4cdd473bfb239171330fbb33'
+          test "$(git hash-object 'lean-toolchain')" = '00f848359b1cdaf7c12cd6b7acc5b4364752e154'
+          test "$(git hash-object 'lakefile.toml')" = '0aac66cf35e86753ed34f921bb24fda8a5e34037'
+          if grep -nE '\b(sorry|admit|native_decide|unsafe|implemented_by|axiom)\b' EnergyLib/Planning/RobustTreeSharing.lean tests/RobustTreeSharingAudit.lean; then exit 1; fi
+          python3 -I tests/robust_tree_sharing.py
+          python3 -I -O tests/robust_tree_sharing.py
+      - name: Native setup
+        run: |
+          set -euo pipefail
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          lake env lean --version | grep -F '4.36.0'
+          lake exe cache get
+      - name: Native focused strict source and regression
+        run: |
+          set -euo pipefail
+          cp tests/RobustTreeSharingAudit.lean EnergyLib/Planning/RobustTreeSharingAudit.lean
+          lake build EnergyLib.Planning.RobustTreeSharingAudit
+          for p in EnergyLib/Planning/TreeExact.lean EnergyLib/Planning/RobustTreeSharing.lean tests/RobustTreeSharingAudit.lean; do
+            lake env lean -DautoImplicit=false -DwarningAsError=true "$p"
+          done
+      - name: Named kernel dependency audit
+        run: |
+          set -euo pipefail
+          cat > /tmp/RobustAudit.lean <<'EOF'
+          import EnergyLib.Planning.RobustTreeSharingAudit
+          #print axioms EnergyLib.SliceBound.RootedTree.below
+          #print axioms EnergyLib.SliceBound.RootedTree.mem_below_self
+          #print axioms EnergyLib.SliceBound.RootedTree.mem_below_of_parent
+          #print axioms EnergyLib.SliceBound.RootedTree.parent_mem_below
+          #print axioms EnergyLib.SliceBound.RootedTree.depth_parent_le
+          #print axioms EnergyLib.SliceBound.RootedTree.depth_iterate_le
+          #print axioms EnergyLib.SliceBound.RootedTree.depth_lt_of_mem_below
+          #print axioms EnergyLib.SliceBound.RootedTree.eq_root_of_depth_eq_zero
+          #print axioms EnergyLib.SliceBound.RootedTree.mem_below_root
+          #print axioms EnergyLib.SliceBound.RootedTree.parent_not_mem_below
+          #print axioms EnergyLib.SliceBound.RootedTree.Edge
+          #print axioms EnergyLib.SliceBound.RootedTree.crosses_below_iff
+          #print axioms EnergyLib.SliceBound.RootedTree.cutCapacity_below
+          #print axioms EnergyLib.SliceBound.RootedTree.cutDemand_below_le
+          #print axioms EnergyLib.SliceBound.RootedTree.exists_crossing
+          #print axioms EnergyLib.SliceBound.RootedTree.below_feasible
+          #print axioms EnergyLib.SliceBound.RootedTree.isLeast_below
+          #print axioms EnergyLib.SliceBound.RootedTree.isLeast_tree_cost
+          #print axioms EnergyLib.SliceBound.RootedTree.tree_cost_eq
+          #print axioms EnergyLib.SliceBound.Realizes
+          #print axioms EnergyLib.SliceBound.not_realizes_cycle
+          #print axioms EnergyLib.SliceBound.fin_two_of_splits
+          #print axioms EnergyLib.SliceBound.single_feasible
+          #print axioms EnergyLib.SliceBound.realizes_two
+          #print axioms EnergyLib.SliceBound.RootedTree.robustTreeCapacity
+          #print axioms EnergyLib.SliceBound.RootedTree.below_demand_le_robust
+          #print axioms EnergyLib.SliceBound.RootedTree.robustTreeCapacity_nonneg
+          #print axioms EnergyLib.SliceBound.RootedTree.robust_tree_feasible_iff
+          #print axioms EnergyLib.SliceBound.RootedTree.robust_tree_isLeast_cost
+          #print axioms EnergyLib.SliceBound.shockSets
+          #print axioms EnergyLib.SliceBound.mem_shockSets
+          #print axioms EnergyLib.SliceBound.shockSets_nonempty
+          #print axioms EnergyLib.SliceBound.shockBill
+          #print axioms EnergyLib.SliceBound.shockBill_nonneg
+          #print axioms EnergyLib.SliceBound.cutDemand_shock_filter
+          #print axioms EnergyLib.SliceBound.exists_split_shock_maximizer
+          #print axioms EnergyLib.SliceBound.RootedTree.exists_tree_shock_maximizer
+          #print axioms EnergyLib.SliceBound.RootedTree.budget_tree_feasible_iff
+          #print axioms EnergyLib.SliceBound.RobustExample.left
+          #print axioms EnergyLib.SliceBound.RobustExample.right
+          #print axioms EnergyLib.SliceBound.RobustExample.sites
+          #print axioms EnergyLib.SliceBound.RobustExample.bill
+          #print axioms EnergyLib.SliceBound.RobustExample.split_iff_cross
+          #print axioms EnergyLib.SliceBound.RobustExample.adaptive_feasible
+          #print axioms EnergyLib.SliceBound.RobustExample.adaptive_cost
+          #print axioms EnergyLib.SliceBound.RobustExample.static_feasible
+          #print axioms EnergyLib.SliceBound.RobustExample.static_cost_ge_two
+          #print axioms EnergyLib.SliceBound.RobustExample.static_cost
+          EOF
+          lake env lean -DwarningAsError=true /tmp/RobustAudit.lean | tee /tmp/robust-audit.log
+          python3 -I - <<'PY'
+          import pathlib,re
+          names = {m.group(1) for m in re.finditer(r"^#print axioms (.+)$",pathlib.Path("/tmp/RobustAudit.lean").read_text(),re.M)}
+          rows = re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",pathlib.Path("/tmp/robust-audit.log").read_text())
+          if len(names)!=48 or len(rows)!=48 or {n for n,_ in rows}!=names: raise ValueError("audit coverage")
+          for n,a in rows:
+              if not set(filter(None,map(str.strip,a.split(",")))) <= {"propext","Classical.choice","Quot.sound"}: raise ValueError((n,a))
+          print("48 named declarations; standard axioms only")
+          PY
+      - name: Independent fresh kernel replay
+        run: |
+          set -euo pipefail
+          for m in TreeExact RobustTreeSharing RobustTreeSharingAudit; do
+            lake env leanchecker --fresh "EnergyLib.Planning.$m" > "/tmp/$m.fresh.log" 2>&1 || { tail -50 "/tmp/$m.fresh.log"; exit 1; }
+            tail -3 "/tmp/$m.fresh.log"
+            echo "$m fresh_rc=0"
+          done
+      - name: Actual donor withdrawal and restoration
+        run: |
+          set -euo pipefail
+          donor=EnergyLib/Planning/TreeExact.lean
+          cp "$donor" /tmp/TreeExact.original
+          trap 'cp /tmp/TreeExact.original "$donor"' EXIT
+          for decl in cutDemand_below_le below_feasible; do
+            cp /tmp/TreeExact.original "$donor"
+            sed -i -E "s/\b$decl\b/withdrawn_${decl}/g" "$donor"
+            if cmp -s /tmp/TreeExact.original "$donor"; then exit 1; fi
+            lake build EnergyLib.Planning.TreeExact
+            code=0
+            lake env lean -DautoImplicit=false -DwarningAsError=true EnergyLib/Planning/RobustTreeSharing.lean > "/tmp/withdraw-$decl.log" 2>&1 || code=$?
+            test "$code" = 1
+            grep -F "$decl" "/tmp/withdraw-$decl.log"
+          done
+          cp /tmp/TreeExact.original "$donor"
+          cmp /tmp/TreeExact.original "$donor"
+          lake build EnergyLib.Planning.RobustTreeSharingAudit
+          lake env lean -DautoImplicit=false -DwarningAsError=true EnergyLib/Planning/RobustTreeSharing.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true tests/RobustTreeSharingAudit.lean
+          rm EnergyLib/Planning/RobustTreeSharingAudit.lean
+          test "$(git hash-object 'EnergyLib/Planning/RobustTreeSharing.lean')" = '895dba92e81a9804afc64bea33f0f4d5b67f95cf'
+          test "$(git hash-object 'tests/RobustTreeSharingAudit.lean')" = 'bcede7026a64efacac79aeaade4df68456009c38'
+          test "$(git hash-object 'tests/robust_tree_sharing.py')" = 'd1ad90ec90b79c376614685b03f28b41f897160e'
+          test "$(git hash-object 'docs/research/robust-tree-sharing.md')" = 'a74196af9390728f3327b46cc7046a5bc31ce275'
+          test "$(git hash-object 'EnergyLib/Planning/TreeExact.lean')" = 'fc52256289482c2788b778fe9af937cca19b9376'
+          test "$(git hash-object 'EnergyLib/Planning/SharingGap.lean')" = '6d61e85b73a037a5646595369394cc99001c476c'
+          test "$(git hash-object 'EnergyLib/Planning/SliceBound.lean')" = '508fcd920e48d43f4cdd473bfb239171330fbb33'
+          test "$(git hash-object 'lean-toolchain')" = '00f848359b1cdaf7c12cd6b7acc5b4364752e154'
+          test "$(git hash-object 'lakefile.toml')" = '0aac66cf35e86753ed34f921bb24fda8a5e34037'
