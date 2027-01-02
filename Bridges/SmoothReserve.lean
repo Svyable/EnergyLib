@@ -57,7 +57,7 @@ theorem cell_upper {L step : ℝ} {f : ℝ → ℝ} (hf : Admissible L f)
     push_cast
     nlinarith
   have hlin : Continuous (fun t : ℝ => L*t) := continuous_const.mul continuous_id
-  have h := intervalIntegral.integral_mono_on hab
+  have h := intervalIntegral.integral_mono_on (μ := volume) hab
     (hf.1.continuous.intervalIntegrable _ _) (hlin.intervalIntegrable _ _)
     (fun t ht => point_upper hf (ha.trans ht.1))
   unfold cellLoad rampCell
@@ -93,9 +93,9 @@ theorem integral_near {L h b : ℝ} (hL : 0 ≤ L) (hh : 0 ≤ h)
       linarith only [hgmin,hgap,hs]
     have hc : Continuous (fun t : ℝ => L*t-e) :=
       (continuous_const.mul continuous_id).sub continuous_const
-    have hi := intervalIntegral.integral_mono_on hh (hc.intervalIntegrable _ _)
+    have hi := intervalIntegral.integral_mono_on (μ := volume) hh (hc.intervalIntegrable _ _)
       (hf.1.continuous.intervalIntegrable _ _) hlow
-    rw [intervalIntegral.integral_sub
+    rw [intervalIntegral.integral_sub (μ := volume)
       ((continuous_const.mul continuous_id).intervalIntegrable _ _)
       (continuous_const.intervalIntegrable _ _), intervalIntegral.integral_const_mul,
       integral_id, intervalIntegral.integral_const] at hi
