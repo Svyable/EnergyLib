@@ -100,6 +100,12 @@ A register that starts again after P kWh, read every h hours within ε kWh, give
 
 One snapshot gives each bus angle only up to whole turns. The true differences between the units can be recovered exactly when the units are linked by steps, from unit to unit, whose total angle limit along the best route is less than 180 degrees minus twice the reading error. At 30 degrees a line and angles read within one degree, that is at most five lines per step. Two units six lines apart are already too few: the best guaranteed error jumps from 2 degrees to 180, as large as with no units. The [exact error](Bridges/PlacementError.lean) is known for every placement.
 
+## How many meters can a line flow use?
+
+[Statement, example and limits](Bridges/FlowMeters.md) · [Lean bridge to WaveLib](Bridges/FlowMeters.lean) · [Exact check](tests/flow_meters.py)
+
+Fewer than there are buses. Each meter on a line or at a bus reads within its own known error, and the lines stay within their limits. Whatever guarantee all the meters together can give for the flow on one line, a weighted sum of fewer meters than buses gives it too. On a chain of lines none of them can be left out. Further meters still help to find one that is badly wrong, which this worst case leaves out.
+
 ## Do average outage rates hide blackout risk?
 
 [Statement, example and limits](Bridges/FleetOutage.md) · [Lean bridge to CancerLib](Bridges/FleetOutage.lean) · [Exact check](tests/fleet_outage.py)
