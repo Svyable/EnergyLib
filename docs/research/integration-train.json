@@ -1,0 +1,476 @@
+{
+  "scope": "Pending exact verification; no new verified receipt claimed",
+  "base": "4b88124db74f3715659bd88ad273df5440abecf5",
+  "trainingHead": "f937aa8705c4fb9acc1010fa11d403835a3d96e9",
+  "merges": [
+    {
+      "n": 35,
+      "prior": "06f21c0e594a19f7f12c3afa4dea6bdd8f31a365",
+      "files": [
+        {
+          "path": "EnergyLib/Storage/FirmSurplus.lean",
+          "sha": "38468b25d3ee44415fbf5ea9119a1863e36aaa60",
+          "status": "new exact blob"
+        },
+        {
+          "path": "EnergyLib/Storage/SplitSurplus.lean",
+          "sha": "4ae77b74955b9e0a24487359a73671d37ca89fc2",
+          "status": "new exact blob"
+        },
+        {
+          "path": "EnergyLib/Storage/SurplusLP.lean",
+          "sha": "d2604f70f79a58bdec1b155634d16ebfaccf6b5f",
+          "status": "new exact blob"
+        },
+        {
+          "path": "docs/research/firm-surplus.md",
+          "sha": "60e350eee69e7faf0ec73c304e070bd8891326f3",
+          "status": "new exact blob"
+        },
+        {
+          "path": "scripts/firm_surplus.py",
+          "sha": "45d675d4d5817dc84e192ecc0c25a7ad06389c07",
+          "status": "new exact blob"
+        },
+        {
+          "path": "scripts/test_firm_surplus.py",
+          "sha": "964c8da38273afde9a9407d57c89aff6e43b79ca",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/FirmSurplusAudit.lean",
+          "sha": "7a2d9a16288eff88a9d4d72a2e9a032b1dcaacc1",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib.lean",
+        "README.md",
+        "docs/theorem-metadata.json",
+        "proof-receipts.json",
+        "tests/catalog.test.js"
+      ],
+      "merge": "ec51b298d3c56703b51bedd692ae0f8ada541cb7"
+    },
+    {
+      "n": 39,
+      "prior": "dd5a6e2041596c9a64cfbff1e2f0c7ce2bce51fa",
+      "files": [
+        {
+          "path": "EnergyLib/Storage/FirmSurplus.lean",
+          "sha": "38468b25d3ee44415fbf5ea9119a1863e36aaa60",
+          "status": "already identical"
+        },
+        {
+          "path": "EnergyLib/Storage/LossyFloor.lean",
+          "sha": "d92ee170440b65ef00d332bacac30c3cbb17cf8a",
+          "status": "new exact blob"
+        },
+        {
+          "path": "docs/research/lossy-floor.md",
+          "sha": "3400a93e407d916858d662853d53f9df5501bbd9",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/LossyFloorAudit.lean",
+          "sha": "7334b5db9b567a5fa75e42e8c8f422e7d7735a93",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/check_lossy_floor.py",
+          "sha": "bb90349231d704597311252374a8f2754f0162fe",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib.lean",
+        "docs/research/renewable-sizing.md",
+        "docs/theorem-metadata.json",
+        "proof-receipts.json"
+      ],
+      "merge": "efc12ead901fa764cdad357e2dd35d9da7b4267d"
+    },
+    {
+      "n": 36,
+      "prior": "d3b84b3c67f80a64fc7abd1722eca17467e59939",
+      "files": [
+        {
+          "path": "EnergyLib/Grid/RenewableDesign.lean",
+          "sha": "37d857e2325325ec0663f10ff7801a3a306f988b",
+          "status": "new exact blob"
+        },
+        {
+          "path": "EnergyLib/Grid/TwoProjects.lean",
+          "sha": "09320d6c4a921b3e2bf934d425a8bf4d1d660217",
+          "status": "new exact blob"
+        },
+        {
+          "path": "docs/research/renewable-design.md",
+          "sha": "6aa8e176b8b94730f45fcdc2526c093715e67625",
+          "status": "new exact blob"
+        },
+        {
+          "path": "scripts/check-renewable-design.py",
+          "sha": "e7de00e73d0b5a8c519ee4da535ce76eb571b961",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/RenewableDesignAudit.lean",
+          "sha": "47b478837ee3dfc87ddf1972da25c583d59c4cad",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib/Grid.lean",
+        "README.md",
+        "docs/theorem-metadata.json",
+        "proof-receipts.json",
+        "tests/DirectedGridAudit.lean"
+      ],
+      "merge": "e66940bf9bf2dd90ffc94df3c675b3cbdec26c14"
+    },
+    {
+      "n": 40,
+      "prior": "d0d04eae4b23498a9940adf53f324a81339845ea",
+      "files": [
+        {
+          "path": "EnergyLib/Grid/ResidualMultiplicity.lean",
+          "sha": "f14fdb9424c3e02a6d87ebc07bc1d83714efb652",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/check_residual_multiplicity.py",
+          "sha": "21f049d57f011bdc0258776cb2c74cf69c386eef",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib/Grid.lean",
+        "docs/theorem-metadata.json",
+        "tests/DirectedGridAudit.lean"
+      ],
+      "merge": "fdea456e009fa245c70d78f89fc492db66d23519"
+    },
+    {
+      "n": 45,
+      "prior": "3eabac6498d4f20121fd6ff4cc3f3369c587d1d2",
+      "files": [
+        {
+          "path": "EnergyLib/Grid/NoisyMultiplicity.lean",
+          "sha": "98a402ff73000d836a34e68da6726a47c37f8012",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/check_noisy_multiplicity.py",
+          "sha": "d691fbc40a86b3ff3b84a015d36ed1fa325f65f8",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib/Grid.lean",
+        "docs/theorem-metadata.json",
+        "tests/DirectedGridAudit.lean"
+      ],
+      "merge": "7c6ab1eecc3a9e2ea7898f1f31331a1bb9adbb3b"
+    },
+    {
+      "n": 41,
+      "prior": "058c0599a3609845a5f9ad16e5ed9888873b596b",
+      "files": [
+        {
+          "path": "EnergyLib/Grid/ForecastSquares.lean",
+          "sha": "0d2813800d947b2654d5a83eabad1f0c0a25d02b",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/check_forecast_squares.py",
+          "sha": "5627ba1dc989a293620f504d07fcb46861667e72",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib/Grid.lean",
+        "docs/theorem-metadata.json",
+        "tests/DirectedGridAudit.lean"
+      ],
+      "merge": "edb7a71e41fb50eaef6a9b981768fdea9ed6dacd"
+    },
+    {
+      "n": 43,
+      "prior": "60df3fbce9a985ee903c45ee447b89554c09909b",
+      "files": [
+        {
+          "path": "EnergyLib/Grid/Kirchhoff/Examples.lean",
+          "sha": "8b5e2707e7c6a4e0343ff2422dcfa3fcead7f8af",
+          "status": "new exact blob"
+        },
+        {
+          "path": "EnergyLib/Grid/Kirchhoff/Flow.lean",
+          "sha": "03a039164db95fb4b4ae973d6da00242ac2b8bbb",
+          "status": "new exact blob"
+        },
+        {
+          "path": "EnergyLib/Grid/Kirchhoff/Outage.lean",
+          "sha": "29467c72aff36a39eed882cd70b607e5424462c5",
+          "status": "new exact blob"
+        },
+        {
+          "path": "EnergyLib/Grid/Kirchhoff/Redundancy.lean",
+          "sha": "c80aa546d0644808ae741a4782f633b47cb22c03",
+          "status": "new exact blob"
+        },
+        {
+          "path": "docs/linetrip/index.html",
+          "sha": "423fd6feb87743d71941bdbb1e248d2cb32fc718",
+          "status": "new exact blob"
+        },
+        {
+          "path": "docs/linetrip/solve.js",
+          "sha": "2d84c284e1889bdadf435adbeb0c12ab44f1ed5e",
+          "status": "new exact blob"
+        },
+        {
+          "path": "docs/research/line-outages.md",
+          "sha": "4d20a99d949901f16180105e8cea87e5f5197d83",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/KirchhoffAudit.lean",
+          "sha": "00051f4361ffd341e0930ad6f989523ae54bc45b",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/check_line_outage.py",
+          "sha": "801fb9077ec6e10686ac6bd279ea7d4057c80722",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/linetrip.test.js",
+          "sha": "c54755f5976b6ddde7efe0be11cff8caf45d9e2e",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib/Grid.lean",
+        "README.md",
+        "docs/index.html",
+        "docs/theorem-metadata.json"
+      ],
+      "merge": "477a02b25f347ef56cacfd7209b28b6ef7b826cb",
+      "currentHead": "98a40331f5b7473e4336465b34884ef1847bbdf5",
+      "refreshMerge": "aa53175591690061040869f8daee9346f5b5d218"
+    },
+    {
+      "n": 50,
+      "prior": "f6110847dc2fa7a8666f9a999530d7f341d89305",
+      "files": [
+        {
+          "path": "EnergyLib/Reliability/MarginalOutage.lean",
+          "sha": "ee769b5a9c9d27949fcea83b1c2bdd900685a03a",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        "EnergyLib.lean"
+      ],
+      "merge": "1e3bc3304ca1670d54606d29062ca56f55b65359"
+    },
+    {
+      "n": 51,
+      "prior": "8d614171cc5b6f47f5d8149a0467cbebbe9789f8",
+      "files": [
+        {
+          "path": "EnergyLib/Grid/ParallelRating.lean",
+          "sha": "58246efabe4cc1ceed238123dbd5bee448a391e4",
+          "status": "already identical"
+        },
+        {
+          "path": "EnergyLib/Reliability/ExpansionRate.lean",
+          "sha": "3d6ee5816f53f9f6700d0ca10e7c8adcfa7f81ba",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/corridor-retrofit.yml (consolidate checks final)",
+        "EnergyLib/Grid.lean",
+        "docs/theorem-metadata.json",
+        "tests/DirectedGridAudit.lean"
+      ],
+      "merge": "7995f059c94935b608981183f10283c28efe5572"
+    },
+    {
+      "n": 53,
+      "prior": "83eadab5e46b88a98b8b671c63d7f569191b988d",
+      "files": [
+        {
+          "path": "EnergyLib/Grid/Fractional.lean",
+          "sha": "2204e7e13b6637e8105114cab6e377f46ab1df05",
+          "status": "new exact blob"
+        },
+        {
+          "path": "tests/FractionalAudit.lean",
+          "sha": "c4b044ab7f45113047596bc924fd2535746ae68b",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib/Grid.lean",
+        "docs/theorem-metadata.json",
+        "tests/DirectedGridAudit.lean"
+      ],
+      "merge": "f03f2362d9c71f579f8b19122458e10dbd6eb20d"
+    },
+    {
+      "n": 55,
+      "prior": "cb071084495dbebcef70b7a1d1ea6ec20e51e5bb",
+      "files": [
+        {
+          "path": "EnergyLib/Grid/OutageSearch.lean",
+          "sha": "0346b35ec4a33bad2067856f0b2d546c3080c824",
+          "status": "new exact blob"
+        }
+      ],
+      "reconciled": [
+        ".github/workflows/verify.yml (consolidate checks final)",
+        "EnergyLib/Grid.lean",
+        "docs/research/outage-panel.md",
+        "docs/theorem-metadata.json",
+        "scripts/check-outage-panel.py",
+        "tests/DirectedGridAudit.lean"
+      ],
+      "merge": "b09154cb1386017e8bb89d9840905170c57d29af"
+    },
+    {
+      "n": 46,
+      "prior": "1d4da24376e2265e9cbc30a1a141bb8e619f7550",
+      "merge": "fb1ef57b4b5a51b6330a42ed1fac74d40b4a39ab",
+      "files": [],
+      "reconciled": [
+        "EnergyLib/Storage/SharedStart.lean (exact original theorem/proof, extracted to preserve SpillCapacity closure)",
+        "EnergyLib.lean"
+      ]
+    },
+    {
+      "n": 2,
+      "prior": "fb75282f4e6dfb4475e4a4faa1429d9eb987a134",
+      "merge": "f937aa8705c4fb9acc1010fa11d403835a3d96e9",
+      "files": [
+        {
+          "path": "EnergyLib/Storage/PrefixCapacity.lean",
+          "sha": "85f1f3403c54d3a76807c43746d6f7726e7593bf",
+          "status": "Already migrated; retain current narrower native imports. Historical old source 2335cf1fb480e729c0425ddc72d1fe4774c08816"
+        }
+      ],
+      "reconciled": [
+        "docs/receipts/prefix-capacity-module.md (historical original note preserved byte-for-byte after explicit archive banner)",
+        "Current catalog generator, UI, receipt schema, source, tests retained; no historical source result promoted to current evidence"
+      ]
+    }
+  ],
+  "notes": [
+    "#2 incorporated as an exact ancestry merge with historical receipt archive only. The former module migration is superseded by the current native source; no current verification inference or stale catalog policy.",
+    "#70 independently merged before this refreshed train; native build and fresh replay succeeded on exact ad4e2a13 (run53210597691/job164778320342). Current main wind source, audit, lab, browser test and native verification step retained; no double credit.",
+    "#46 uses exact theorem/proof in separate SharedStart module to preserve every prior replayInputs dependency.",
+    "#51 retains current byte-identical ParallelRating; its separate verifier checks are consolidated into this workflow, not reintroduced as a second cold build.",
+    "All previous proof-receipts records retained; existing 72 receipt rows and their replayInputs source hashes all match where supplied. Historical mismatched non-closure receipt entries remain historical.",
+    "Preserve original PR authors by using their exact heads as merge parents. This is a detached proposal, not yet tested or landed.",
+    "#43 current head98a40331 incorporates old main only, with identical substantive added proof and test/doc blobs and identical shared patch additions. Exact refreshed head is an ancestry parent, no repeated proof credit.",
+    "New #72 MeterRollover is a separate post-train source and is not included in this refreshed integration."
+  ],
+  "exactNewSourceBlobs": {
+    "EnergyLib/Storage/FirmSurplus.lean": "38468b25d3ee44415fbf5ea9119a1863e36aaa60",
+    "EnergyLib/Storage/SplitSurplus.lean": "4ae77b74955b9e0a24487359a73671d37ca89fc2",
+    "EnergyLib/Storage/SurplusLP.lean": "d2604f70f79a58bdec1b155634d16ebfaccf6b5f",
+    "EnergyLib/Storage/LossyFloor.lean": "d92ee170440b65ef00d332bacac30c3cbb17cf8a",
+    "EnergyLib/Grid/RenewableDesign.lean": "37d857e2325325ec0663f10ff7801a3a306f988b",
+    "EnergyLib/Grid/TwoProjects.lean": "09320d6c4a921b3e2bf934d425a8bf4d1d660217",
+    "EnergyLib/Grid/ResidualMultiplicity.lean": "f14fdb9424c3e02a6d87ebc07bc1d83714efb652",
+    "EnergyLib/Grid/NoisyMultiplicity.lean": "98a402ff73000d836a34e68da6726a47c37f8012",
+    "EnergyLib/Grid/ForecastSquares.lean": "0d2813800d947b2654d5a83eabad1f0c0a25d02b",
+    "EnergyLib/Grid/Kirchhoff/Examples.lean": "8b5e2707e7c6a4e0343ff2422dcfa3fcead7f8af",
+    "EnergyLib/Grid/Kirchhoff/Flow.lean": "03a039164db95fb4b4ae973d6da00242ac2b8bbb",
+    "EnergyLib/Grid/Kirchhoff/Outage.lean": "29467c72aff36a39eed882cd70b607e5424462c5",
+    "EnergyLib/Grid/Kirchhoff/Redundancy.lean": "c80aa546d0644808ae741a4782f633b47cb22c03",
+    "EnergyLib/Reliability/MarginalOutage.lean": "ee769b5a9c9d27949fcea83b1c2bdd900685a03a",
+    "EnergyLib/Reliability/ExpansionRate.lean": "3d6ee5816f53f9f6700d0ca10e7c8adcfa7f81ba",
+    "EnergyLib/Grid/Fractional.lean": "2204e7e13b6637e8105114cab6e377f46ab1df05",
+    "EnergyLib/Grid/OutageSearch.lean": "0346b35ec4a33bad2067856f0b2d546c3080c824",
+    "EnergyLib/Storage/SharedStart.lean": "c2c46fe942ba65017d2997e199e2a52115df5c11"
+  },
+  "freshReplay": {
+    "umbrella": "EnergyLib",
+    "explicit": [
+      "EnergyLib.Storage.SharedStart",
+      "EnergyLib.Reliability.MarginalOutage"
+    ],
+    "modules": [
+      "EnergyLib/Storage/FirmSurplus.lean",
+      "EnergyLib/Storage/SplitSurplus.lean",
+      "EnergyLib/Storage/SurplusLP.lean",
+      "EnergyLib/Storage/LossyFloor.lean",
+      "EnergyLib/Grid/RenewableDesign.lean",
+      "EnergyLib/Grid/TwoProjects.lean",
+      "EnergyLib/Grid/ResidualMultiplicity.lean",
+      "EnergyLib/Grid/NoisyMultiplicity.lean",
+      "EnergyLib/Grid/ForecastSquares.lean",
+      "EnergyLib/Grid/Kirchhoff/Examples.lean",
+      "EnergyLib/Grid/Kirchhoff/Flow.lean",
+      "EnergyLib/Grid/Kirchhoff/Outage.lean",
+      "EnergyLib/Grid/Kirchhoff/Redundancy.lean",
+      "EnergyLib/Reliability/MarginalOutage.lean",
+      "EnergyLib/Reliability/ExpansionRate.lean",
+      "EnergyLib/Grid/Fractional.lean",
+      "EnergyLib/Grid/OutageSearch.lean",
+      "EnergyLib/Storage/SharedStart.lean"
+    ]
+  },
+  "currentBase": "412ae5651d76b2be43047adb294d78fbcdda8782",
+  "currentLineOutageHead": "98a40331f5b7473e4336465b34884ef1847bbdf5",
+  "lineOutageRefreshMerge": "aa53175591690061040869f8daee9346f5b5d218",
+  "windMain": {
+    "commit": "412ae5651d76b2be43047adb294d78fbcdda8782",
+    "originalHead": "ad4e2a13a04a214ccfa49d70507f86983696c418",
+    "sourceBlob": "ea56bef31e3b970ed1befd1c0e108afbb8225eca",
+    "run": 53210597691,
+    "job": 164778320342,
+    "status": "prior exact native build, named audit, fresh replay passed",
+    "files": [
+      [
+        ".github/workflows/verify.yml",
+        "7833116be8d1b619565d79ef1874dbd7c4aa93b2"
+      ],
+      [
+        "EnergyLib.lean",
+        "deba081070dd74fb982c789f6e224a67dfaca2ac"
+      ],
+      [
+        "EnergyLib/Generation/WindMoments.lean",
+        "ea56bef31e3b970ed1befd1c0e108afbb8225eca"
+      ],
+      [
+        "docs/index.html",
+        "d2fd1b9d08ff305de98cc3a268d0bc710f71b056"
+      ],
+      [
+        "docs/wind-lab/index.html",
+        "d6b9ecc639da24f64b4a8cacd788f0eb1eb62b21"
+      ],
+      [
+        "tests/WindMomentsAudit.lean",
+        "52b1e20d1c05fbd44502c6b7fe33e1e25df4af6d"
+      ],
+      [
+        "tests/mobile-browser.cjs",
+        "1d77cad59c9643f39fba8ed952d6da6502ac84d3"
+      ]
+    ]
+  }
+}

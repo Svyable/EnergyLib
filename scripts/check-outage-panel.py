@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: 0BSD
-"""Exact outage panels for small lossless directed grids. Run with Python 3.
+"""Exact outage panels for lossless directed grids. Run with Python 3.
 
 Positive d[i] is net need, C[u][i] a directed rating. Each event is a pair
 (shock, loss) added to d and subtracted from C, respectively. Use one unit
-throughout. Selection enumerates cuts, not all event sets. The regression
-oracle separately enumerates event sets and solves directed flow problems.
+throughout. By default enumerate cuts and sort event exposures per cut.
+With --search, enumerate admissible event sets and solve ordinary flow
+problems at adaptively chosen allowances. Prefer this for small k.
 """
 
 import argparse
@@ -33,8 +34,7 @@ def _largest(values, k):
     return sorted(positive, reverse=True)[:k]
 
 
-def panel(d, C, events, k):
-    """Return one witness per nonempty cut size, in order. Indices start at 0."""
+def _validate(d, C, events, k):
     if isinstance(k, bool) or not isinstance(k, int) or k < 0:
         raise ValueError("event budget must be a nonnegative integer")
     n = len(d)
@@ -57,6 +57,15 @@ def panel(d, C, events, k):
             worst = _largest((lost[u][i] for _, lost in events), k)
             if sum(x for x, _ in worst) > C[u][i]:
                 raise ValueError("some admissible events leave a negative rating")
+
+    return d, C, events
+
+
+def panel(d, C, events, k):
+    """Return one witness per nonempty cut size, in order. Indices start at 0."""
+    d, C, events = _validate(d, C, events, k)
+    n = len(d)
+    buses = range(n)
 
     def row(cut):
         imports = [(u, i) for u in buses if u not in cut for i in cut]
@@ -84,8 +93,8 @@ def uniform_reserve(rows, limit):
     return max([Q(0)] + [(w.intercept - limit) / len(w.cut) for w in rows])
 
 
-def _dispatch(d, C, b):
-    """Independent oracle. Route surplus to deficits with augmenting paths."""
+def _dispatch(d, C, b, *, witness=False):
+    """Route surplus to deficits. The sink side of a minimum cut maximizes gap."""
     n = len(d)
     source, sink = n, n + 1
     residual = [list(row) + [0, 0] for row in C] + [[0] * (n + 2) for _ in range(2)]
@@ -102,7 +111,10 @@ def _dispatch(d, C, b):
                     parent[i] = u
                     queue.append(i)
         if sink not in parent:
-            return sum(residual[i][sink] for i in range(n))
+            value = sum(residual[i][sink] for i in range(n))
+            if witness:
+                return value, tuple(i for i in range(n) if i not in parent)
+            return value
         path, i = [], sink
         while i != source:
             path.append((parent[i], i))
@@ -113,8 +125,63 @@ def _dispatch(d, C, b):
             residual[v][u] += amount
 
 
+def search(d, C, events, k):
+    """All budgets and allowances, without cut enumeration.
+
+    Return at most one nonempty witness per size and the flow query count.
+    The envelope agrees with panel(). A size that never binds may be absent
+    or have a smaller intercept. Enumerating event subsets is costly for large k.
+    """
+    d, C, events = _validate(d, C, events, k)
+    n = len(d)
+    if not n:
+        return [], 0
+    best, calls = {}, 0
+    buses = range(n)
+
+    def retain(w):
+        r = len(w.cut)
+        if r not in best or w.intercept > best[r].intercept:
+            best[r] = w
+
+    def scan(F):
+        need = [d[i] + sum(events[j][0][i] for j in F) for i in buses]
+        cap = [[C[u][i] - sum(events[j][1][u][i] for j in F) for i in buses]
+               for u in buses]
+        full = Row(tuple(buses), F, sum(need))
+        retain(full)
+        todo = [(Row((), F, Q(0)), full)]
+        queries = 0
+        while todo:
+            left, right = todo.pop()
+            b = (right.intercept - left.intercept) / (len(right.cut) - len(left.cut))
+            value, cut = _dispatch(need, cap, b, witness=True)
+            queries += 1
+            outside = set(buses).difference(cut)
+            a = sum((need[i] - sum(cap[u][i] for u in outside) for i in cut), Q(0))
+            meeting = left.intercept - len(left.cut) * b
+            if value != a - len(cut) * b or value < meeting:
+                raise AssertionError(("invalid cut certificate", F, cut, b, value, a))
+            if value == meeting:
+                continue
+            if not len(left.cut) < len(cut) < len(right.cut):
+                raise AssertionError(("noninterior cut", left, right, cut))
+            mid = Row(cut, F, a)
+            retain(mid)
+            todo.extend([(left, mid), (mid, right)])
+        if queries > 2 * n - 1:
+            raise AssertionError(("query bound exceeded", F, queries))
+        return queries
+
+    for q in range(min(k, len(events)) + 1):
+        for F in combinations(range(len(events)), q):
+            calls += scan(F)
+    return [best[r] for r in sorted(best)], calls
+
+
 def _check(d, C, events, k):
     rows = panel(d, C, events, k)
+    found, calls = search(d, C, events, k)
     buses = range(len(d))
     cases = {}
     for q in range(min(k, len(events)) + 1):
@@ -123,7 +190,7 @@ def _check(d, C, events, k):
             cap = [[C[u][i] - sum(events[j][1][u][i] for j in F) for i in buses]
                    for u in buses]
             cases[F] = need, cap
-    for w in rows:
+    for w in rows + found:
         need, cap = cases[w.events]
         gap = sum(need[i] - sum(cap[u][i] for u in buses if u not in w.cut)
                   for i in w.cut)
@@ -136,13 +203,17 @@ def _check(d, C, events, k):
     tests = points + [(x + y) / 2 for x, y in zip(points, points[1:])]
     tests += [points[0] - 1, points[-1] + 1]
     for b in tests:
+        if shortage(found, b) != shortage(rows, b):
+            raise AssertionError(("search disagreement", b, found, rows))
         values = {F: _dispatch(need, cap, b) for F, (need, cap) in cases.items()}
         selected = max([Q(0)] + [values[w.events] for w in rows])
         if max(values.values()) != selected or selected != shortage(rows, b):
             raise AssertionError((d, C, events, k, rows, b, values))
-    solves = len(cases) * len(tests)
+    solves = len(cases) * len(tests) + calls
     for limit in [0, 1, Q(5, 3), 3, 10]:
         reserve = uniform_reserve(rows, limit)
+        if reserve != uniform_reserve(found, limit):
+            raise AssertionError(("reserve disagreement", limit, found, rows))
         if max(_dispatch(d, C, reserve) for d, C in cases.values()) > limit:
             raise AssertionError(("infeasible reserve", limit, reserve))
         solves += len(cases)
@@ -165,21 +236,116 @@ def _sharp(n):
             raise AssertionError((n, r, values))
 
 
+def separated_shortage(d, shocks, k, b):
+    """Exact worst event set for a single allowance on an isolated grid."""
+    b = _number(b)
+    if isinstance(k, bool) or not isinstance(k, int) or k < 0:
+        raise ValueError("event budget must be a nonnegative integer")
+    d = tuple(map(_number, d))
+    seen = set()
+    gains = []
+    for s in shocks:
+        if len(s) != len(d):
+            raise ValueError("inconsistent vector length")
+        gain = Q(0)
+        for i, delta in enumerate(map(_number, s)):
+            if delta:
+                if i in seen:
+                    raise ValueError("multiple possible events at one bus")
+                seen.add(i)
+                gain += max(0, d[i] + delta - b) - max(0, d[i] - b)
+        gains.append(gain)
+    hits = _largest(gains, k)
+    base = sum((max(0, x - b) for x in d), Q(0))
+    return base + sum(x for x, _ in hits), tuple(sorted(j for _, j in hits))
+
+
+def _frontier():
+    # Every slope is exposed. Equality of all demands instead takes one call.
+    n = 82
+    zero = [[0] * n for _ in range(n)]
+    rows, calls = search(list(range(n)), zero, [], 0)
+    if calls != 2 * n - 1 or len(rows) != n:
+        raise AssertionError((calls, len(rows)))
+    for i in range(n):
+        b = i - Q(1, 2)
+        if shortage(rows, b) != sum(max(0, j - b) for j in range(n)):
+            raise AssertionError(("missing slope", i))
+    if search([1] * n, zero, [], 0)[1] != 1:
+        raise AssertionError("tie should terminate")
+    print(f"PASS: {n} isolated buses, {calls} flow queries for all slopes, 1 for a tie")
+
+    # A multicell shock can contribute gains and losses at different buses.
+    d = [2, -2, 0, 4, 1, 8]
+    shocks = [[-1, 3, 0, 0, 0, 0], [0, 0, 4, 1, 0, 0], [0, 0, 0, 0, -2, -1]]
+    for k in range(5):
+        for b in [Q(-1), Q(1, 2), Q(3), Q(12)]:
+            def cost(F):
+                return sum(max(0, x + sum(shocks[j][i] for j in F) - b)
+                           for i, x in enumerate(d))
+            v, chosen = separated_shortage(d, shocks, k, b)
+            options = (F for q in range(k + 1) for F in combinations(range(3), q))
+            if len(chosen) > k or v != cost(chosen) or v != max(map(cost, options)):
+                raise AssertionError((k, b, v, chosen))
+    try:
+        separated_shortage([0], [[1], [1]], 2, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted overlapping events")
+
+    # All labeled simple graphs up to five vertices, including the empty graph.
+    checks = 0
+    for m in range(6):
+        vertices = range(m)
+        edges = list(combinations(vertices, 2))
+        pairs = [(u, v) for u in vertices for v in vertices]
+        subsets = [list(combinations(vertices, k)) for k in range(m + 1)]
+        for mask in range(1 << len(edges)):
+            graph = {e for i, e in enumerate(edges) if (mask >> i) & 1}
+            buses = [(u, v) for u, v in pairs if u == v or (min(u, v), max(u, v)) in graph]
+            # In the second encoding a bus is a vertex, and each inward
+            # rating contributes one to that vertex's need.
+            need = [sum(i == v for _, v in buses) for i in vertices]
+            shocks = [[(j == u) + (j == v) for u, v in buses] for j in vertices]
+            worst = 0
+            for k, sets in enumerate(subsets):
+                clique = any(all(e in graph for e in combinations(F, 2)) for F in sets)
+                for F in sets:
+                    cost = sum(max(0, sum(shocks[j][i] for j in F) - 1)
+                               for i in range(len(buses)))
+                    intercept = sum(need[i] for i in F) - sum(
+                        i in F and j not in F for j, i in buses)
+                    if cost != intercept:
+                        raise AssertionError(("two encodings disagree", graph, F))
+                    worst = max(worst, cost)
+                if clique != (worst > k * k - 1):
+                    raise AssertionError((m, graph, k, worst))
+                checks += 1
+    print(f"PASS: {checks} graph and budget pairs, separate gains and overlap rejection")
+
+
 def _evaluate():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--search", action="store_true",
+                        help="use event sets and max flow instead of listing cuts")
     parser.add_argument("grid", nargs="?", help="JSON input, or omit to run the regression suite")
     parser.add_argument("--reserve", action="append", default=[], type=Q, help="reserve per bus")
     parser.add_argument("--budget", action="append", default=[], type=Q, help="total shortage limit")
     args = parser.parse_args()
     if args.grid is None:
-        if args.reserve or args.budget:
+        if args.reserve or args.budget or args.search:
             parser.error("a grid file is required for queries")
         return False
     try:
         with open(args.grid, encoding="utf-8") as stream:
             data = json.load(stream, parse_float=Q)
         events = [(e["shock"], e["loss"]) for e in data["events"]]
-        rows = panel(data["d"], data["C"], events, data["k"])
+        if args.search:
+            rows, calls = search(data["d"], data["C"], events, data["k"])
+            print(f"{calls} flow queries, {len(rows)} nonempty cuts retained")
+        else:
+            rows = panel(data["d"], data["C"], events, data["k"])
         for w in rows:
             print(f"cut {w.cut}, events {w.events}: {w.intercept} - {len(w.cut)} b")
         for b in args.reserve:
@@ -198,6 +364,7 @@ def _evaluate():
 def main():
     if _evaluate():
         return
+    _frontier()
     # Three possible events, at most one realized. Synthetic kW.
     zero = [[0] * 3 for _ in range(3)]
     demand = [-6, 3, 3]

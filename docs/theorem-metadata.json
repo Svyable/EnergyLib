@@ -1,5 +1,157 @@
 {
   "__license": "CC0-1.0",
+  "EnergyLib.Dispatch.Foresight.total_zero": {
+    "family": "Forecast horizon",
+    "statement": "No change accumulates over zero periods."
+  },
+  "EnergyLib.Dispatch.Foresight.total_succ": {
+    "family": "Forecast horizon",
+    "statement": "One more period adds the last rate limit to the total."
+  },
+  "EnergyLib.Dispatch.Foresight.total_succ'": {
+    "family": "Forecast horizon",
+    "statement": "One more period adds the first rate limit to the total."
+  },
+  "EnergyLib.Dispatch.Foresight.total_add": {
+    "family": "Forecast horizon",
+    "statement": "Totals over adjacent spans add."
+  },
+  "EnergyLib.Dispatch.Foresight.mul_le_total": {
+    "family": "Forecast horizon",
+    "statement": "A floor on each rate limit gives a floor on the total."
+  },
+  "EnergyLib.Dispatch.Foresight.Follows.rise": {
+    "family": "Forecast horizon",
+    "statement": "A path rises by at most the accumulated upward limits."
+  },
+  "EnergyLib.Dispatch.Foresight.Follows.fall": {
+    "family": "Forecast horizon",
+    "statement": "A path falls by at most the accumulated downward limits."
+  },
+  "EnergyLib.Dispatch.Foresight.reach_le": {
+    "family": "Forecast horizon",
+    "statement": "The highest reachable value is at most any past ceiling plus the climb since."
+  },
+  "EnergyLib.Dispatch.Foresight.le_reach": {
+    "family": "Forecast horizon",
+    "statement": "Every admissible path lies below the highest reachable value."
+  },
+  "EnergyLib.Dispatch.Foresight.lo_le_barrier": {
+    "family": "Forecast horizon",
+    "statement": "The lower barrier covers the present requirement."
+  },
+  "EnergyLib.Dispatch.Foresight.barrier_step": {
+    "family": "Forecast horizon",
+    "statement": "The lower barrier never climbs faster than the path can."
+  },
+  "EnergyLib.Dispatch.Foresight.visible_unseen": {
+    "family": "Forecast horizon",
+    "statement": "A visible requirement never conflicts with the mirrored unseen one."
+  },
+  "EnergyLib.Dispatch.Foresight.barriers_ordered": {
+    "family": "Forecast horizon",
+    "statement": "The barriers leave room whenever combined movement over H + 1 periods covers the range."
+  },
+  "EnergyLib.Dispatch.Foresight.steer_works": {
+    "family": "Forecast horizon",
+    "statement": "The steering policy meets every rate limit and every band."
+  },
+  "EnergyLib.Dispatch.Foresight.squeeze_step": {
+    "family": "Forecast horizon",
+    "statement": "Clamping into an interval preserves one-sided step bounds."
+  },
+  "EnergyLib.Dispatch.Foresight.steer_congr": {
+    "family": "Forecast horizon",
+    "statement": "The steering policy reads only data within its foresight."
+  },
+  "EnergyLib.Dispatch.Foresight.best_foresees": {
+    "family": "Forecast horizon",
+    "statement": "The optimal policy uses only H periods of foresight."
+  },
+  "EnergyLib.Dispatch.Foresight.price_nonneg": {
+    "family": "Forecast horizon",
+    "statement": "The price of limited foresight is nonnegative."
+  },
+  "EnergyLib.Dispatch.Foresight.best_guarantees": {
+    "family": "Forecast horizon",
+    "statement": "The explicit policy misses by at most the price on every solvable task."
+  },
+  "EnergyLib.Dispatch.Foresight.surge_inClass": {
+    "family": "Forecast horizon",
+    "statement": "The full-output future is an allowed task."
+  },
+  "EnergyLib.Dispatch.Foresight.drop_inClass": {
+    "family": "Forecast horizon",
+    "statement": "The zero-output future is an allowed task."
+  },
+  "EnergyLib.Dispatch.Foresight.surge_solvable": {
+    "family": "Forecast horizon",
+    "statement": "Perfect foresight meets the full-output future."
+  },
+  "EnergyLib.Dispatch.Foresight.drop_solvable": {
+    "family": "Forecast horizon",
+    "statement": "Perfect foresight meets the zero-output future."
+  },
+  "EnergyLib.Dispatch.Foresight.surge_drop_sameView": {
+    "family": "Forecast horizon",
+    "statement": "H periods of foresight cannot tell the two futures apart at time zero."
+  },
+  "EnergyLib.Dispatch.Foresight.two_futures": {
+    "family": "Forecast horizon",
+    "statement": "Any finite mixture of policies has expected miss at least the price on one of two futures."
+  },
+  "EnergyLib.Dispatch.Foresight.mixture_miss": {
+    "family": "Forecast horizon",
+    "statement": "Randomizing over finitely many policies cannot beat the price."
+  },
+  "EnergyLib.Dispatch.Foresight.price_le": {
+    "family": "Forecast horizon",
+    "statement": "No policy has a worst-case miss below the price."
+  },
+  "EnergyLib.Dispatch.Foresight.price_isLeast": {
+    "family": "Forecast horizon",
+    "statement": "The least worst-case miss is max(0, (G - (p + q)(H + 1)) / 2), and it is attained."
+  },
+  "EnergyLib.Dispatch.Foresight.foresight_enough_iff": {
+    "family": "Forecast horizon",
+    "statement": "H periods of foresight match perfect foresight exactly when G is at most (p + q)(H + 1)."
+  },
+  "EnergyLib.Dispatch.Foresight.price_succ": {
+    "family": "Forecast horizon",
+    "statement": "While a miss remains after it, each extra period of foresight cuts the worst-case miss by exactly (p + q) / 2."
+  },
+  "EnergyLib.Dispatch.Foresight.WindowSolvable.gaps": {
+    "family": "Forecast horizon",
+    "statement": "A solvable window makes all its pairs of periods compatible."
+  },
+  "EnergyLib.Dispatch.Foresight.solvable_iff_gaps": {
+    "family": "Forecast horizon",
+    "statement": "A task is solvable forever exactly when every pair of periods is compatible."
+  },
+  "EnergyLib.Dispatch.Foresight.windows_certify_iff": {
+    "family": "Forecast horizon",
+    "statement": "Rolling windows of W steps certify every task exactly when G is at most p(W + 1) and q(W + 1)."
+  },
+  "EnergyLib.Dispatch.Foresight.operable_not_certifiable": {
+    "family": "Forecast horizon",
+    "statement": "If the quantity may be unable to rise, no rolling window certifies, but finite foresight still operates."
+  },
+  "EnergyLib.Dispatch.Foresight.follows_iff_ramp": {
+    "family": "Forecast horizon",
+    "statement": "Rate limits agree with the library one-step generator ramp test."
+  },
+  "EnergyLib.Dispatch.Foresight.batteryRuns_iff": {
+    "family": "Forecast horizon",
+    "statement": "A stored-energy path can be charged and discharged exactly when it obeys the battery rate limits."
+  },
+  "EnergyLib.Dispatch.Foresight.battery_foresight_iff": {
+    "family": "Forecast horizon",
+    "statement": "H periods of foresight suffice for a battery exactly when charging and discharging together cross its capacity in H + 1 periods."
+  },
+  "EnergyLib.Dispatch.Foresight.eight_two": {
+    "family": "Forecast horizon",
+    "statement": "For 8 MWh moving 2 MWh each way, one period of foresight operates and three-step windows certify. One fewer fails for each."
+  },
   "EnergyLib.Storage.prefix_zero": {
     "family": "Balance",
     "statement": "The cumulative stored-energy change before the first period is zero."
@@ -1776,156 +1928,580 @@
     "family": "Renewable site planning",
     "statement": "With nonzero load, arbitrarily cheap plant and unlimited sites can approach zero unit cost exactly when dark storage, shared curvature and site fees vanish."
   },
-  "EnergyLib.Dispatch.Foresight.total_zero": {
-    "family": "Forecast horizon",
-    "statement": "No change accumulates over zero periods."
+  "EnergyLib.Storage.FirmSurplus.draw_nonneg": {
+    "family": "Firm renewable supply",
+    "statement": "A positive discharge efficiency makes the required withdrawal nonnegative."
   },
-  "EnergyLib.Dispatch.Foresight.total_succ": {
-    "family": "Forecast horizon",
-    "statement": "One more period adds the last rate limit to the total."
+  "EnergyLib.Storage.FirmSurplus.fill_nonneg": {
+    "family": "Firm renewable supply",
+    "statement": "A nonnegative input rating and positive charging efficiency give nonnegative refill capacity."
   },
-  "EnergyLib.Dispatch.Foresight.total_succ'": {
-    "family": "Forecast horizon",
-    "statement": "One more period adds the first rate limit to the total."
+  "EnergyLib.Storage.FirmSurplus.increment_le": {
+    "family": "Firm renewable supply",
+    "statement": "No passive bus dispatch can increase stored energy more than serving demand directly and charging the remaining surplus up to the input rating. Simultaneous charging and discharging are allowed in the comparison."
   },
-  "EnergyLib.Dispatch.Foresight.total_add": {
-    "family": "Forecast horizon",
-    "statement": "Totals over adjacent spans add."
+  "EnergyLib.Storage.FirmSurplus.Operates.window": {
+    "family": "Firm renewable supply",
+    "statement": "Every interval's deficit under the best unconstrained stock increments must fit in usable storage, even for a dispatch with perfect foresight."
   },
-  "EnergyLib.Dispatch.Foresight.mul_le_total": {
-    "family": "Forecast horizon",
-    "statement": "A floor on each rate limit gives a floor on the total."
+  "EnergyLib.Storage.FirmSurplus.operate_of_supplies": {
+    "family": "Firm renewable supply",
+    "statement": "Convert any feasible stored-side refill plan into a bus dispatch obeying both power ratings when each shortfall fits the output rating."
   },
-  "EnergyLib.Dispatch.Foresight.Follows.rise": {
-    "family": "Forecast horizon",
-    "statement": "A path rises by at most the accumulated upward limits."
+  "EnergyLib.Storage.FirmSurplus.direct_first": {
+    "family": "Firm renewable supply",
+    "statement": "For any serviceable trace, a full initial stock and direct service followed by charging as much as fits achieve the same load without future observations."
   },
-  "EnergyLib.Dispatch.Foresight.Follows.fall": {
-    "family": "Forecast horizon",
-    "statement": "A path falls by at most the accumulated downward limits."
+  "EnergyLib.Storage.FirmSurplus.firm_iff": {
+    "family": "Firm renewable supply",
+    "statement": "A nonnegative constant load is firm exactly when each shortfall respects discharge power and an arbitrary-order refill plan exists for the converted profiles."
   },
-  "EnergyLib.Dispatch.Foresight.reach_le": {
-    "family": "Forecast horizon",
-    "statement": "The highest reachable value is at most any past ceiling plus the climb since."
+  "EnergyLib.Storage.FirmSurplus.firm_capacity_iff": {
+    "family": "Firm renewable supply",
+    "statement": "For a nonempty finite menu, firm service is equivalent to the slot power test, daily energy balance and the exact switching drawdown test after conversion losses."
   },
-  "EnergyLib.Dispatch.Foresight.le_reach": {
-    "family": "Forecast horizon",
-    "statement": "Every admissible path lies below the highest reachable value."
+  "EnergyLib.Storage.FirmSurplus.Firm.lower": {
+    "family": "Firm renewable supply",
+    "statement": "Spilling the difference serves any smaller nonnegative constant load on the same equipment."
   },
-  "EnergyLib.Dispatch.Foresight.lo_le_barrier": {
-    "family": "Forecast horizon",
-    "statement": "The lower barrier covers the present requirement."
+  "EnergyLib.Storage.FirmSurplus.Firm.energy_le": {
+    "family": "Firm renewable supply",
+    "statement": "Each allowed profile must supply at least the total load energy for one day. A finite initial stock cannot finance a permanent deficit."
   },
-  "EnergyLib.Dispatch.Foresight.barrier_step": {
-    "family": "Forecast horizon",
-    "statement": "The lower barrier never climbs faster than the path can."
+  "EnergyLib.Storage.FirmSurplus.firm_windows_iff": {
+    "family": "Firm renewable supply",
+    "statement": "For any menu, output limits and all interval deficit bounds characterize firm supply for a nonnegative load."
   },
-  "EnergyLib.Dispatch.Foresight.visible_unseen": {
-    "family": "Forecast horizon",
-    "statement": "A visible requirement never conflicts with the mirrored unseen one."
+  "EnergyLib.Storage.FirmSurplus.optimal": {
+    "family": "Firm renewable supply",
+    "statement": "For any nonempty menu of nonnegative generation profiles, even an infinite one, the feasible loads form a closed interval from zero to an attained maximum."
   },
-  "EnergyLib.Dispatch.Foresight.barriers_ordered": {
-    "family": "Forecast horizon",
-    "statement": "The barriers leave room whenever combined movement over H + 1 periods covers the range."
+  "EnergyLib.Storage.FirmSurplus.nonpassive_control": {
+    "family": "Firm renewable supply",
+    "statement": "An impossible charging efficiency of two permits a false 1 kW steady output with no generation. This exhibits the need for passivity."
   },
-  "EnergyLib.Dispatch.Foresight.steer_works": {
-    "family": "Forecast horizon",
-    "statement": "The steering policy meets every rate limit and every band."
+  "EnergyLib.Storage.FirmSurplus.split_orders_iff": {
+    "family": "Sizing renewable upgrades",
+    "statement": "For one pulse in either of two slots, a pulse must cover a dark slot and the store must cover two consecutive dark slots."
   },
-  "EnergyLib.Dispatch.Foresight.squeeze_step": {
-    "family": "Forecast horizon",
-    "statement": "Clamping into an interval preserves one-sided step bounds."
+  "EnergyLib.Storage.FirmSurplus.pulse_balance_iff": {
+    "family": "Sizing renewable upgrades",
+    "statement": "Net pulse gain covers one dark slot exactly when both the charge rating and the pulse energy meet their efficiency-adjusted bounds."
   },
-  "EnergyLib.Dispatch.Foresight.steer_congr": {
-    "family": "Forecast horizon",
-    "statement": "The steering policy reads only data within its foresight."
+  "EnergyLib.Storage.FirmSurplus.split_firm_iff": {
+    "family": "Sizing renewable upgrades",
+    "statement": "The firm power from an early or late pulse is bounded sharply by discharge power, stored energy for two dark hours, charge power and net available pulse energy."
   },
-  "EnergyLib.Dispatch.Foresight.best_foresees": {
-    "family": "Forecast horizon",
-    "statement": "The optimal policy uses only H periods of foresight."
+  "EnergyLib.Storage.FirmSurplus.split_design_iff": {
+    "family": "Sizing renewable upgrades",
+    "statement": "Invert the four firm-power ceilings to obtain necessary and sufficient component ratings for a target load."
   },
-  "EnergyLib.Dispatch.Foresight.price_nonneg": {
-    "family": "Forecast horizon",
-    "statement": "The price of limited foresight is nonnegative."
+  "EnergyLib.Storage.FirmSurplus.least_upgrade": {
+    "family": "Sizing renewable upgrades",
+    "statement": "For fixed conversion efficiencies, keeping the larger of the installed and required value of each rating is the least feasible upgrade for an early or late pulse."
   },
-  "EnergyLib.Dispatch.Foresight.best_guarantees": {
-    "family": "Forecast horizon",
-    "statement": "The explicit policy misses by at most the price on every solvable task."
+  "EnergyLib.Storage.FirmSurplus.least_upgrade_cost": {
+    "family": "Sizing renewable upgrades",
+    "statement": "The least feasible pulse retrofit minimizes every cost nondecreasing in the four ratings, including nonlinear costs."
   },
-  "EnergyLib.Dispatch.Foresight.surge_inClass": {
-    "family": "Forecast horizon",
-    "statement": "The full-output future is an allowed task."
+  "EnergyLib.Storage.FirmSurplus.split_example": {
+    "family": "Sizing renewable upgrades",
+    "statement": "With 6 kW pulses, 3 usable kWh, 4 kW input, 3 kW output and 50% round-trip efficiency, the firm interval is exactly zero through 1.5 kW."
   },
-  "EnergyLib.Dispatch.Foresight.drop_inClass": {
-    "family": "Forecast horizon",
-    "statement": "The zero-output future is an allowed task."
+  "EnergyLib.Storage.FirmSurplus.Boundary.interval": {
+    "family": "Linear planning for firm supply",
+    "statement": "The increase in a profile's certified stock between any two boundaries cannot exceed the sum of the allowed increments."
   },
-  "EnergyLib.Dispatch.Foresight.surge_solvable": {
-    "family": "Forecast horizon",
-    "statement": "Perfect foresight meets the full-output future."
+  "EnergyLib.Storage.FirmSurplus.common_boundary_iff": {
+    "family": "Linear planning for firm supply",
+    "statement": "Separate profile plans sharing one starting stock and restoring at least that stock characterize all within-day and cross-day deficit tests. The largest prefix deficit works."
   },
-  "EnergyLib.Dispatch.Foresight.drop_solvable": {
-    "family": "Forecast horizon",
-    "statement": "Perfect foresight meets the zero-output future."
+  "EnergyLib.Storage.FirmSurplus.step_iff": {
+    "family": "Linear planning for firm supply",
+    "statement": "Three linear inequalities exactly describe the stock increases no larger than the best passive increment, with fixed conversion efficiencies."
   },
-  "EnergyLib.Dispatch.Foresight.surge_drop_sameView": {
-    "family": "Forecast horizon",
-    "statement": "H periods of foresight cannot tell the two futures apart at time zero."
+  "EnergyLib.Storage.FirmSurplus.firm_linear_iff": {
+    "family": "Linear planning for firm supply",
+    "statement": "A linear program with one shared starting level and one stock variable per profile boundary characterizes firm service for every ordering of a finite nonempty menu."
   },
-  "EnergyLib.Dispatch.Foresight.two_futures": {
-    "family": "Forecast horizon",
-    "statement": "Any finite mixture of policies has expected miss at least the price on one of two futures."
+  "EnergyLib.Storage.scaleFloor_le_iff": {
+    "family": "Renewable sizing",
+    "statement": "A nonnegative size clears all positive-denominator ratio constraints exactly when it reaches their maximum with zero."
   },
-  "EnergyLib.Dispatch.Foresight.mixture_miss": {
-    "family": "Forecast horizon",
-    "statement": "Randomizing over finitely many policies cannot beat the price."
+  "EnergyLib.Storage.windowEnergy_nonneg": {
+    "family": "Renewable sizing",
+    "statement": "Nonnegative hourly values have nonnegative total in every sizing window."
   },
-  "EnergyLib.Dispatch.Foresight.price_le": {
-    "family": "Forecast horizon",
-    "statement": "No policy has a worst-case miss below the price."
+  "EnergyLib.Storage.dayTest_iff_windows": {
+    "family": "Renewable sizing",
+    "statement": "One family of inequalities tests recurring balance, within-day deficits and transitions between day types."
   },
-  "EnergyLib.Dispatch.Foresight.price_isLeast": {
-    "family": "Forecast horizon",
-    "statement": "The least worst-case miss is max(0, (G - (p + q)(H + 1)) / 2), and it is attained."
+  "EnergyLib.Storage.windowEnergy_surplus": {
+    "family": "Renewable sizing",
+    "statement": "The net energy in each window is scaled generation less demand."
   },
-  "EnergyLib.Dispatch.Foresight.foresight_enough_iff": {
-    "family": "Forecast horizon",
-    "statement": "H periods of foresight match perfect foresight exactly when G is at most (p + q)(H + 1)."
+  "EnergyLib.Storage.allOrders_plant_iff": {
+    "family": "Renewable sizing",
+    "statement": "With lossless storage, service in every order is equivalent to covering each window with generation and its allowed storage credit."
   },
-  "EnergyLib.Dispatch.Foresight.price_succ": {
-    "family": "Forecast horizon",
-    "statement": "While a miss remains after it, each extra period of foresight cuts the worst-case miss by exactly (p + q) / 2."
+  "EnergyLib.Storage.allOrders_minimumPlant_iff": {
+    "family": "Renewable sizing",
+    "statement": "Given usable storage, check zero-yield windows separately. The maximum remaining size ratio gives the least plant size."
   },
-  "EnergyLib.Dispatch.Foresight.WindowSolvable.gaps": {
-    "family": "Forecast horizon",
-    "statement": "A solvable window makes all its pairs of periods compatible."
+  "EnergyLib.Storage.zeroYield_iff": {
+    "family": "Renewable sizing",
+    "statement": "Zero-yield days must have no demand. The other zero-yield windows fix the usable storage floor."
   },
-  "EnergyLib.Dispatch.Foresight.solvable_iff_gaps": {
-    "family": "Forecast horizon",
-    "statement": "A task is solvable forever exactly when every pair of periods is compatible."
+  "EnergyLib.Storage.renewableSizing_iff": {
+    "family": "Renewable sizing",
+    "statement": "The exact design region combines the zero-yield day test, the dark storage floor and the plant size bound at the chosen capacity."
   },
-  "EnergyLib.Dispatch.Foresight.windows_certify_iff": {
-    "family": "Forecast horizon",
-    "statement": "Rolling windows of W steps certify every task exactly when G is at most p(W + 1) and q(W + 1)."
+  "EnergyLib.Storage.morePlant_saves_storage_iff": {
+    "family": "Renewable sizing",
+    "statement": "From a feasible design with a finite menu, every larger plant permits a smaller battery exactly when usable capacity exceeds the dark floor."
   },
-  "EnergyLib.Dispatch.Foresight.operable_not_certifiable": {
-    "family": "Forecast horizon",
-    "statement": "If the quantity may be unable to rise, no rolling window certifies, but finite foresight still operates."
+  "EnergyLib.Storage.twilight_iff": {
+    "family": "Renewable sizing",
+    "statement": "The two three-hour profiles require plant size x and storage B satisfying 4x ≥ 3, B ≥ 2 and 2x + B ≥ 4."
   },
-  "EnergyLib.Dispatch.Foresight.follows_iff_ramp": {
-    "family": "Forecast horizon",
-    "statement": "Rate limits agree with the library one-step generator ramp test."
+  "EnergyLib.Storage.twilight_budget_iff": {
+    "family": "Renewable sizing",
+    "statement": "With unit prices, the two twilight profiles admit a design exactly at budgets of three or more."
   },
-  "EnergyLib.Dispatch.Foresight.batteryRuns_iff": {
-    "family": "Forecast horizon",
-    "statement": "A stored-energy path can be charged and discharged exactly when it obeys the battery rate limits."
+  "EnergyLib.Storage.twilight_unique": {
+    "family": "Renewable sizing",
+    "statement": "The sole feasible twilight design costing at most three has one unit of plant and two usable kWh."
   },
-  "EnergyLib.Dispatch.Foresight.battery_foresight_iff": {
-    "family": "Forecast horizon",
-    "statement": "H periods of foresight suffice for a battery exactly when charging and discharging together cross its capacity in H + 1 periods."
+  "EnergyLib.Storage.faintYield_pos": {
+    "family": "Renewable sizing",
+    "statement": "Every slot has positive yield in the infinite menu with arbitrarily faint first slots."
   },
-  "EnergyLib.Dispatch.Foresight.eight_two": {
-    "family": "Forecast horizon",
-    "statement": "For 8 MWh moving 2 MWh each way, one period of foresight operates and three-step windows certify. One fewer fails for each."
+  "EnergyLib.Storage.faintYield_storage_iff": {
+    "family": "Renewable sizing",
+    "statement": "In the infinite faint-yield menu, every finite plant size of at least one needs exactly one usable kWh at minimum."
+  },
+  "EnergyLib.TwoProjects.peak_le_iff": {
+    "family": "Renewable investment",
+    "statement": "The maximum including zero fits a budget exactly when the budget is nonnegative and covers every entry."
+  },
+  "EnergyLib.TwoProjects.peak_attained": {
+    "family": "Renewable investment",
+    "statement": "A positive maximum is attained by one of the indexed entries."
+  },
+  "EnergyLib.TwoProjects.det_pos": {
+    "family": "Renewable investment",
+    "statement": "Opposite strict preferences between two nonnegative returns give a positive determinant."
+  },
+  "EnergyLib.TwoProjects.joint_le": {
+    "family": "Renewable investment",
+    "statement": "Two requirements that favor different projects give a budget lower bound independent of the investment split."
+  },
+  "EnergyLib.TwoProjects.single_le": {
+    "family": "Renewable investment",
+    "statement": "One requirement bounds total spending using its better return."
+  },
+  "EnergyLib.TwoProjects.necessary": {
+    "family": "Renewable investment",
+    "statement": "Every feasible investment passes the zero-return test and all single and paired price tests."
+  },
+  "EnergyLib.TwoProjects.row_le": {
+    "family": "Renewable investment",
+    "statement": "The single-row price and zero-return tests bound the requirement by the best achievable output at this budget."
+  },
+  "EnergyLib.TwoProjects.compatible": {
+    "family": "Renewable investment",
+    "statement": "The paired price test makes the lower spending limit from one row compatible with the upper limit from the other."
+  },
+  "EnergyLib.TwoProjects.allocate": {
+    "family": "Renewable investment",
+    "statement": "Choosing the largest required first-project spend gives a feasible split of any passing budget."
+  },
+  "EnergyLib.TwoProjects.budget_iff": {
+    "family": "Renewable investment",
+    "statement": "The zero-return test and a finite maximum characterize feasible budgets exactly."
+  },
+  "EnergyLib.TwoProjects.witness": {
+    "family": "Renewable investment",
+    "statement": "Every strictly positive price floor is attained by one row or a pair with opposing preferences."
+  },
+  "EnergyLib.TwoProjects.two_rows": {
+    "family": "Renewable investment",
+    "statement": "At most two original requirements rule out every split below the positive price floor."
+  },
+  "EnergyLib.Grid.RenewableDesign.rating_nonneg": {
+    "family": "Renewable investment",
+    "statement": "Nonnegative capital expenditures preserve nonnegative directed ratings."
+  },
+  "EnergyLib.Grid.RenewableDesign.gain_nonneg": {
+    "family": "Renewable investment",
+    "statement": "Each project adds a nonnegative amount of supply and import capability to every cut."
+  },
+  "EnergyLib.Grid.RenewableDesign.serves_iff": {
+    "family": "Renewable investment",
+    "statement": "A dispatch exists in one scenario exactly when the investments cover every cut in that scenario."
+  },
+  "EnergyLib.Grid.RenewableDesign.plan_iff": {
+    "family": "Renewable investment",
+    "statement": "One common investment plan with scenario-specific dispatch is equivalent to covering all scenario cuts."
+  },
+  "EnergyLib.Grid.RenewableDesign.design_iff": {
+    "family": "Renewable investment",
+    "statement": "A capital budget permits service in every scenario exactly when no deficient cut has zero gains and the budget meets the cut price."
+  },
+  "EnergyLib.Grid.RenewableDesign.attain": {
+    "family": "Renewable investment",
+    "statement": "When every deficient cut has positive gain from some project, a shared investment plan attains the computed cost."
+  },
+  "EnergyLib.Grid.RenewableDesign.two_scenarios": {
+    "family": "Renewable investment",
+    "statement": "At most two scenarios suffice to rule out all spending below the positive cut price."
+  },
+  "EnergyLib.TwoProjects.priced_le": {
+    "family": "Renewable investment",
+    "statement": "Two weighted rows give a lower bound on spending whenever each project earns at most one unit of weighted relief per unit of spend."
+  },
+  "EnergyLib.TwoProjects.prices_exist": {
+    "family": "Renewable investment",
+    "statement": "Every positive price floor admits a certificate using nonnegative weights on at most two rows."
+  },
+  "EnergyLib.Grid.RenewableDesign.optimal_iff": {
+    "family": "Renewable investment",
+    "statement": "A feasible positive-cost plan is optimal exactly when two weighted scenario cuts certify its total spend."
+  },
+  "EnergyLib.Grid.shortfall_triangle": {
+    "family": "Directed grid",
+    "statement": "One node contributes a triangular weight to the second difference of shortfall."
+  },
+  "EnergyLib.Grid.islandValue_greatest": {
+    "family": "Directed grid",
+    "statement": "At a balanced flow the canonical island realizes the maximum regional gap."
+  },
+  "EnergyLib.Grid.island_triangle": {
+    "family": "Directed grid",
+    "statement": "Three equally spaced maximum regional gaps measure the triangularly weighted population of nearby residuals."
+  },
+  "EnergyLib.Grid.island_multiplicity": {
+    "family": "Directed grid",
+    "statement": "At an isolated residual level the second difference of maximum gaps divided by the spacing equals the number of tied nodes."
+  },
+  "EnergyLib.Grid.island_multiplicity_iff": {
+    "family": "Directed grid",
+    "statement": "The three-probe count is exact precisely when no distinct residual lies strictly inside the probe window."
+  },
+  "EnergyLib.Grid.island_drop": {
+    "family": "Directed grid",
+    "statement": "Across a residual gap the optimal shortfall drop equals the probe step times the strict upper count."
+  },
+  "EnergyLib.Grid.drop_rounding": {
+    "family": "Directed grid",
+    "statement": "An adjacent drop rounds uniquely if the two absolute errors sum to less than half the step."
+  },
+  "EnergyLib.Grid.noisy_island_count": {
+    "family": "Directed grid",
+    "statement": "Rounding adjacent drops separately recovers the exact tie count at an isolated level under two error budgets."
+  },
+  "EnergyLib.Grid.quarter_step_collision": {
+    "family": "Directed grid",
+    "statement": "At a quarter step of error two isolated two-node grids with different tie counts admit identical reports."
+  },
+  "EnergyLib.Grid.arcCorrection_nonneg": {
+    "family": "Forecast stability",
+    "statement": "At fixed ratings, each directed arc contributes a nonnegative correction when comparing balanced dispatches."
+  },
+  "EnergyLib.Grid.forecast_square_identity": {
+    "family": "Forecast stability",
+    "statement": "Squared forecast change equals squared residual change plus squared net-import change plus twice the sum of arc corrections, even before balancing."
+  },
+  "EnergyLib.Grid.forecast_square_bound": {
+    "family": "Forecast stability",
+    "statement": "At fixed ratings, the sums of squared changes in balanced residuals and net imports together cannot exceed the sum of squared forecast changes."
+  },
+  "EnergyLib.Grid.forecast_square_eq_iff": {
+    "family": "Forecast stability",
+    "statement": "Balanced dispatches attain equality precisely when every arc with changed flow joins two nodes with equal residual changes."
+  },
+  "EnergyLib.Grid.Kirchhoff.physical_iff_dcLineFlow": {
+    "family": "Line outages",
+    "statement": "A flow is physical exactly when every line follows the DC angle formula with susceptance one over reactance."
+  },
+  "EnergyLib.Grid.Kirchhoff.injection_add": {
+    "family": "Line outages",
+    "statement": "Bus injections of a sum of flows add."
+  },
+  "EnergyLib.Grid.Kirchhoff.injection_smul": {
+    "family": "Line outages",
+    "statement": "Bus injections scale with the flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.injection_sub": {
+    "family": "Line outages",
+    "statement": "Bus injections of a difference of flows subtract."
+  },
+  "EnergyLib.Grid.Kirchhoff.sum_mul_drop": {
+    "family": "Line outages",
+    "statement": "Total line flow times angle drop equals total bus injection times angle."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_nonneg": {
+    "family": "Line outages",
+    "statement": "Reactance-weighted energy is nonnegative."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_eq_zero": {
+    "family": "Line outages",
+    "statement": "Reactance-weighted energy is zero exactly for the zero flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_add": {
+    "family": "Line outages",
+    "statement": "Energy of a sum is both energies plus twice their pairing."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_smul": {
+    "family": "Line outages",
+    "statement": "Energy scales with the square of the flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.pairing_loop": {
+    "family": "Line outages",
+    "statement": "A loop flow on lines that obey the angle law has zero pairing with the physical flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_split": {
+    "family": "Line outages",
+    "statement": "Any schedule has the energy of the physical flow with the same injections plus the energy of their difference."
+  },
+  "EnergyLib.Grid.Kirchhoff.physical_least": {
+    "family": "Line outages",
+    "statement": "The physical flow has the least energy among flows with its injections."
+  },
+  "EnergyLib.Grid.Kirchhoff.angleLaw_unique": {
+    "family": "Line outages",
+    "statement": "Two flows with equal injections that obey the angle law on the same lines and vanish elsewhere are equal."
+  },
+  "EnergyLib.Grid.Kirchhoff.physical_unique": {
+    "family": "Line outages",
+    "statement": "Bus injections determine the physical flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.reciprocity": {
+    "family": "Line outages",
+    "statement": "The angles of either physical flow price the injections of the other equally."
+  },
+  "EnergyLib.Grid.Kirchhoff.settle_physical": {
+    "family": "Line outages",
+    "statement": "The projected flow obeys the angle law on every line."
+  },
+  "EnergyLib.Grid.Kirchhoff.settle_injection": {
+    "family": "Line outages",
+    "statement": "The projected flow keeps the bus injections of the original schedule."
+  },
+  "EnergyLib.Grid.Kirchhoff.existsUnique_physical": {
+    "family": "Line outages",
+    "statement": "Every schedule has exactly one physical flow with the same bus injections."
+  },
+  "EnergyLib.Grid.Kirchhoff.pairing_unit": {
+    "family": "Line outages",
+    "statement": "Pairing with one unit on a line reads its reactance times flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.pairing_sub_right": {
+    "family": "Line outages",
+    "statement": "The pairing is linear under subtraction."
+  },
+  "EnergyLib.Grid.Kirchhoff.detour_injection": {
+    "family": "Line outages",
+    "statement": "Moving one unit from a line to the physical routes changes no bus injection."
+  },
+  "EnergyLib.Grid.Kirchhoff.detour_self": {
+    "family": "Line outages",
+    "statement": "The detour changes the flow on its own line by the share minus one."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_settle_unit": {
+    "family": "Line outages",
+    "statement": "The physical unit transfer across a line has energy equal to reactance times share."
+  },
+  "EnergyLib.Grid.Kirchhoff.energy_detour": {
+    "family": "Line outages",
+    "statement": "The detour has energy equal to reactance times redundancy."
+  },
+  "EnergyLib.Grid.Kirchhoff.share_nonneg": {
+    "family": "Line outages",
+    "statement": "A line carries a nonnegative share of its own end-to-end transfer."
+  },
+  "EnergyLib.Grid.Kirchhoff.share_le_one": {
+    "family": "Line outages",
+    "statement": "A line carries at most all of its own end-to-end transfer."
+  },
+  "EnergyLib.Grid.Kirchhoff.share_eq_one_iff": {
+    "family": "Line outages",
+    "statement": "A line carries all of its end-to-end transfer exactly when no loop flow can use it."
+  },
+  "EnergyLib.Grid.Kirchhoff.afterTrip_injection": {
+    "family": "Line outages",
+    "statement": "The outage formula keeps every bus injection."
+  },
+  "EnergyLib.Grid.Kirchhoff.afterTrip_self": {
+    "family": "Line outages",
+    "statement": "The outage formula puts zero flow on a tripped non-bridge line."
+  },
+  "EnergyLib.Grid.Kirchhoff.afterTrip_angleLaw": {
+    "family": "Line outages",
+    "statement": "The outage formula obeys the angle law on every surviving line."
+  },
+  "EnergyLib.Grid.Kirchhoff.outage_iff": {
+    "family": "Line outages",
+    "statement": "For a non-bridge line the outage formula is the only flow with the same injections and the angle law on all surviving lines."
+  },
+  "EnergyLib.Grid.Kirchhoff.outage_energy": {
+    "family": "Line outages",
+    "statement": "A line outage raises reactance-weighted energy by exactly the energy of that line divided by its redundancy."
+  },
+  "EnergyLib.Grid.Kirchhoff.servable_after_trip_iff": {
+    "family": "Line outages",
+    "statement": "Before line limits, the same injections can be served after a trip exactly when the line was idle or is not a bridge."
+  },
+  "EnergyLib.Grid.Kirchhoff.share_eq_inner": {
+    "family": "Line outages",
+    "statement": "A line share is a diagonal entry of an orthogonal projection."
+  },
+  "EnergyLib.Grid.Kirchhoff.sum_share_eq_finrank": {
+    "family": "Line outages",
+    "statement": "Line shares sum to the dimension of the physical flow space."
+  },
+  "EnergyLib.Grid.Kirchhoff.finrank_physicalSpace": {
+    "family": "Line outages",
+    "statement": "A connected grid has one fewer independent physical flow than buses."
+  },
+  "EnergyLib.Grid.Kirchhoff.redundancy_budget": {
+    "family": "Line outages",
+    "statement": "On a connected grid, redundancies sum to lines minus buses plus one for every choice of positive reactances."
+  },
+  "EnergyLib.Grid.Kirchhoff.exists_redundancy_le": {
+    "family": "Line outages",
+    "statement": "Some line has at most the average redundancy."
+  },
+  "EnergyLib.Grid.Kirchhoff.exists_outage_stress": {
+    "family": "Line outages",
+    "statement": "In a connected grid without bridges, some line has outage multiplier at least m / (m - n + 1) for every physical flow."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.parallel_redundancy": {
+    "family": "Line outages",
+    "statement": "Equal parallel circuits all have redundancy (m - 1) / m and attain the bound."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.triangle_flow": {
+    "family": "Line outages",
+    "statement": "On the equal triangle, two thirds of a transfer takes the direct line."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.triangle_physical_iff": {
+    "family": "Line outages",
+    "statement": "With the new line closed, physical delivery is possible exactly up to 6."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.triangle_open_iff": {
+    "family": "Line outages",
+    "statement": "With the new line open, delivery is possible exactly up to 10."
+  },
+  "EnergyLib.Grid.Kirchhoff.Examples.triangle_transport_iff": {
+    "family": "Line outages",
+    "statement": "Without the angle law, the same lines appear to deliver up to 14."
+  },
+  "EnergyLib.Grid.topUp_iff": {
+    "family": "Parallel corridor",
+    "statement": "The positive line gaps are the least upgrades for a common phase drop."
+  },
+  "EnergyLib.Grid.schedule_cost_iff": {
+    "family": "Parallel corridor",
+    "statement": "A signed transfer is affordable exactly when the budget covers its priced line gaps."
+  },
+  "EnergyLib.Grid.Fractional.peak_eq": {
+    "family": "Contingencies",
+    "statement": "Any certified threshold computes the same largest total exposure for an integer event budget."
+  },
+  "EnergyLib.Grid.Fractional.adjacent": {
+    "family": "Contingencies",
+    "statement": "Two consecutive integer budgets have optimal event sets that share a threshold and differ by at most one event."
+  },
+  "EnergyLib.Grid.Fractional.sharp_charge": {
+    "family": "Contingencies",
+    "statement": "The exact maximum exposure at k plus a fraction is the linear interpolation of adjacent integer maxima. At most one event needs partial activation."
+  },
+  "EnergyLib.Grid.Fractional.stress_gap": {
+    "family": "Contingencies",
+    "statement": "Under simultaneous changes in demand and line ratings, the cut deficit is the base deficit less local capacity plus intensity-weighted regional exposure."
+  },
+  "EnergyLib.Grid.Fractional.secureAt_iff": {
+    "family": "Contingencies",
+    "statement": "For nonnegative remaining line ratings and a nonnegative shortage limit, dispatch after every allowed stress is possible exactly at or above the regional capacity floor."
+  },
+  "EnergyLib.Grid.Fractional.least_capacity": {
+    "family": "Contingencies",
+    "statement": "The largest clipped regional requirement is the least uniform local capacity guaranteeing adaptive dispatch for every allowed event intensity vector."
+  },
+  "EnergyLib.Grid.Fractional.refute_bid": {
+    "family": "Contingencies",
+    "statement": "Below the capacity floor, a nonempty region and a stress with at most one fractional event defeat every feasible dispatch at the proposed nonnegative capacity."
+  },
+  "EnergyLib.Grid.Contingencies.Search.oracle_of_dispatch": {
+    "family": "Grid outage screening",
+    "statement": "A dispatch matching the gap of the returned cut certifies a maximizing oracle."
+  },
+  "EnergyLib.Grid.Contingencies.Search.oracle_exists": {
+    "family": "Grid outage screening",
+    "statement": "Nonnegative directed ratings admit a maximizing cut at every allowance."
+  },
+  "EnergyLib.Grid.Contingencies.Search.shift_gap": {
+    "family": "Grid outage screening",
+    "statement": "As the allowance increases, a smaller cut preserves its advantage over a larger one."
+  },
+  "EnergyLib.Grid.Contingencies.Search.shift_back": {
+    "family": "Grid outage screening",
+    "statement": "As the allowance decreases, a larger cut preserves its advantage over a smaller one."
+  },
+  "EnergyLib.Grid.Contingencies.Search.crossing_eq": {
+    "family": "Grid outage screening",
+    "statement": "Cuts of different sizes agree at their computed crossing."
+  },
+  "EnergyLib.Grid.Contingencies.Search.split_size": {
+    "family": "Grid outage screening",
+    "statement": "A strict improvement at a crossing has size strictly between the two supported endpoints."
+  },
+  "EnergyLib.Grid.Contingencies.Search.scan_spec": {
+    "family": "Grid outage screening",
+    "statement": "Search covers every intermediate cut at every allowance in at most twice the size difference minus one queries."
+  },
+  "EnergyLib.Grid.Contingencies.Search.scan_budget": {
+    "family": "Grid outage screening",
+    "statement": "At most twice the vertex count minus one queries decide all allowance and budget pairs on a nonempty grid."
+  },
+  "EnergyLib.Grid.Contingencies.Search.robust_scan": {
+    "family": "Grid outage screening",
+    "statement": "The searched cuts of each admissible scenario suffice for robust redispatch."
+  },
+  "EnergyLib.Grid.Contingencies.Search.isolated": {
+    "family": "Grid outage screening",
+    "statement": "On an isolated grid the only feasible dispatch is zero, so the excess test is exact."
+  },
+  "EnergyLib.Grid.Contingencies.Search.additive": {
+    "family": "Grid outage screening",
+    "statement": "When each isolated vertex is hit by at most one event, the aggregate excess is additive in the event gains."
+  },
+  "EnergyLib.Grid.Contingencies.Search.separate_iff": {
+    "family": "Grid outage screening",
+    "statement": "For separate events a single cutoff and a matching set certify the worst shortage at a fixed allowance."
+  },
+  "EnergyLib.Grid.Contingencies.Search.at_most_two": {
+    "family": "Grid outage screening",
+    "statement": "Every pair bus can be hit only by its two endpoints."
+  },
+  "EnergyLib.Grid.Contingencies.Search.pair_count": {
+    "family": "Grid outage screening",
+    "statement": "The isolated graph instance counts the selected diagonal and adjacent ordered pairs exactly."
+  },
+  "EnergyLib.Grid.Contingencies.Search.clique_iff_violation": {
+    "family": "Grid outage screening",
+    "statement": "A graph contains a clique of the requested size exactly when the constructed outage budget fails."
+  },
+  "EnergyLib.Grid.Contingencies.Search.graphCap_nonneg": {
+    "family": "Grid outage screening",
+    "statement": "The graph instance has nonnegative zero-one ratings."
+  },
+  "EnergyLib.Grid.Contingencies.Search.internal_count": {
+    "family": "Grid outage screening",
+    "statement": "With needs equal to inward ratings, the cut gap counts all selected ordered edges including the diagonal."
+  },
+  "EnergyLib.Grid.Contingencies.Search.prescribed_iff": {
+    "family": "Grid outage screening",
+    "statement": "A clique exists exactly when a cut of prescribed cardinality attains the square of that size, even with no events."
   }
 }

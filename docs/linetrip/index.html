@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EnergyLib · Which line can you least afford to lose?</title>
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ed;color:#143632;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:950px;margin:auto;padding:25px 26px 38px}header{display:flex;align-items:center;gap:10px;font-weight:700}header a{display:flex;gap:10px;align-items:center;min-height:44px;text-decoration:none;color:inherit}header span{margin-left:auto;color:#4a665d;font-size:13px}h1,h2,p{margin:0}h1{font:normal clamp(34px,5vw,52px)/1.05 Georgia,serif;letter-spacing:-1.4px;max-width:720px;margin:26px 0 12px}h2{font-size:21px;letter-spacing:-.4px}p{max-width:720px}.lede,.desc,footer{color:#466259}.desc{font-size:15px;margin-top:4px}
+.desk{display:grid;grid-template-columns:1.15fr 1fr;gap:26px;background:#113f38;color:#fff;border-radius:14px;padding:22px 24px;margin:22px 0}.desk>div{min-width:0}.desk svg{width:100%;height:auto;display:block}.desk text{fill:#fff;font-size:15px}.desk .num{font-weight:650}.desk .bus{fill:#f6f5ed}.desk .busname{fill:#143632;font-weight:700;text-anchor:middle}.row{display:grid;grid-template-columns:62px 1fr 92px;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid #2d5b53}.row label{grid-column:1/3;font-size:14px;color:#d5e3dc}.row output{text-align:right;font-size:14px}.row input{grid-column:1/3;width:100%;margin:0;min-height:28px;accent-color:#ffd16b}
+button{font:inherit;font-weight:600;font-size:14px;min-height:44px;border:1px solid #78a59b;border-radius:7px;background:transparent;color:inherit;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#ffd16b;border-color:#ffd16b;color:#173e37}button:hover{border-color:currentColor}:focus-visible{outline:3px solid #efae30;outline-offset:2px}
+.stack{display:flex;height:40px;border-radius:7px;overflow:hidden;margin:12px 0 6px;background:#d5dad0}.stack i{display:flex;align-items:center;justify-content:center;font:600 13px system-ui;color:#143632;border-right:2px solid #f6f5ed;min-width:0;overflow:hidden}.stack i:nth-child(odd){background:#8fc3b0}.stack i:nth-child(even){background:#c4dccf}.stack i.low{background:#f2b84b}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:right;margin-top:12px}td,th{padding:7px 6px;border-bottom:1px solid #d5dad0}th{font-size:13px;color:#38574f}td:first-child,th:first-child{text-align:left}tr.off{background:#f7e3b8}section{margin-top:28px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}.big{font-size:38px;font-weight:650;letter-spacing:-1px}.choices{display:flex;gap:8px;margin:12px 0}.choices button[aria-pressed=false]{border-color:#90aba0}summary{font-weight:650;cursor:pointer;padding:10px 0}td:first-child{white-space:nowrap}details p{font-size:15px;padding-bottom:10px}footer{margin-top:24px;font-size:14px}footer a{color:#135c50;font-weight:600;display:inline-flex;min-height:44px;align-items:center;margin-right:16px}code{overflow-wrap:anywhere}
+@media(max-width:700px){main{padding:16px 16px 28px}.desk,.pair{grid-template-columns:1fr;gap:16px}.desk{padding:16px}h1{margin-top:16px}td,th{padding:6px 3px}}
+</style>
+</head>
+<body><main>
+<header><a href="../"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#efb846"/><path fill="none" stroke="#123e37" stroke-width="3" d="M1 21H9L14 12L19 21H31"/></svg>EnergyLib</a><span>Line Trip Desk</span></header>
+<h1>Which line can you least afford to lose?</h1>
+<p class="lede">Bus A sends 100 MW to bus D. Trip a line and the power reroutes at once, by physics. Change the reactances and watch the redundancy move between lines. The total never changes.</p>
+<div class="desk">
+<div><svg viewBox="0 0 400 300" role="img" aria-labelledby="gridTitle"><title id="gridTitle">Four buses joined by five lines, with the megawatts on each line</title><g id="wires"></g>
+<g id="buses"></g></svg>
+<p id="status" aria-live="polite" style="font-size:15px;color:#deebe5;min-height:4.5em"></p></div>
+<div id="rows"></div>
+</div>
+<section><h2>Redundancy adds up to 2.00</h2>
+<p class="desc">Five lines and four buses leave two independent loops. Each line's share of that total is the fraction of its own end-to-end transfer that other routes would carry. The smallest share, in amber, marks the line with the largest stress multiplier. Ties are all amber.</p>
+<div class="stack" id="stack" role="img"></div>
+<div class="choices"><button id="reset">Equal reactances</button></div>
+<table><thead><tr><th>Line</th><th>Now, MW</th><th id="afterHead">After trip</th><th>Redundancy</th><th>Multiplier</th></tr></thead><tbody id="table"></tbody></table>
+<p class="desc" style="margin-top:10px">With 5 lines and 2 loops, some line always has a multiplier of at least 5 ÷ 2 = 2.5. No choice of reactances avoids that.</p>
+</section>
+<section><h2>A new line can deliver less</h2>
+<div class="pair"><div><p class="desc">A 10 MW path runs from source to load through a middle bus. Add a direct 4 MW line with the same reactance as each old line. Two thirds of the power now takes the direct line, which fills first.</p>
+<div class="choices"><button id="openLine" aria-pressed="false">Old path only</button><button id="closeLine" aria-pressed="true">Add the new line</button></div></div>
+<div aria-live="polite"><p class="big" id="limit"></p><p class="desc" id="limitText"></p></div></div>
+</section>
+<section><details><summary>What the Lean proofs establish</summary>
+<p>For any finite grid with positive reactances, parallel lines included: one physical flow per set of injections; the exact flow after any non-bridge line trips; and a rise in reactance-weighted energy equal to the line's own energy divided by its redundancy. On a connected grid, redundancy totals lines − buses + 1.</p>
+<p>Lean declarations include <code>outage_iff</code>, <code>outage_energy</code>, <code>redundancy_budget</code>, <code>exists_outage_stress</code> and <code>triangle_physical_iff</code> in <code>EnergyLib.Grid.Kirchhoff</code>. The sum rule is Foster's theorem from 1949. This page computes in floating point, outside the proof.</p></details></section>
+<footer>Linear DC power flow. No voltage, reactive power, losses in the flow equations, stability or protection. Injections stay fixed after a trip. The stress multiplier applies to reactance × flow², which tracks resistive loss only when all lines share one R/X ratio. Not an operating tool.<br>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/docs/research/line-outages.md">Proof guide</a>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/EnergyLib/Grid/Kirchhoff/Redundancy.lean">Lean source</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
+</main>
+<script src="solve.js"></script>
+<script>
+const $=id=>document.getElementById(id),{flow,redundancy}=LineTrip;
+const bus=[['A',50,150],['B',200,45],['C',200,255],['D',350,150]];
+const ends=[[0,1],[1,3],[0,2],[2,3],[1,2]];
+const name=k=>bus[ends[k][0]][0]+'–'+bus[ends[k][1]][0];
+const start=[1,1,1,1,1];
+let x=[...start],out=-1;
+const mw=v=>(Math.abs(v)<.05?0:Math.abs(v)).toFixed(1);
+$('rows').innerHTML=ends.map((_,k)=>`<div class="row"><label for="x${k}">Line ${name(k)} reactance <b id="v${k}"></b></label><button data-k="${k}" aria-pressed="false" style="grid-row:1/3;grid-column:3">Trip</button><input id="x${k}" type="range" min="0.2" max="4" step="0.1" value="1"></div>`).join('');
+$('buses').innerHTML=bus.map(([n,a,b])=>`<circle class="bus" cx="${a}" cy="${b}" r="19"/><text class="busname" x="${a}" y="${b+5}">${n}</text>`).join('');
+function render(){
+  const lines=ends.map(([i,j],k)=>[i,j,x[k]]),inj=[100,0,0,-100];
+  const base=flow(4,lines,inj),red=redundancy(4,lines),now=out<0?base:flow(4,lines,inj,out);
+  const low=red.indexOf(Math.min(...red));
+  $('wires').innerHTML=ends.map(([i,j],k)=>{
+    const [,a,b]=bus[i],[,c,d]=bus[j],off=k===out,f=now[k],mx=(a+c)/2,my=(b+d)/2;
+    const dx=k===4?12:(k===1||k===3?14:-14),dy=k<2?-10:k===4?5:22,anchor=k===4||k===1||k===3?'start':'end';
+    let arrow='';
+    if(!off&&Math.abs(f)>.05){const t=Math.atan2(d-b,c-a)*180/Math.PI+(f<0?180:0);arrow=`<path d="M-7 -7L8 0L-7 7Z" fill="#ffd16b" transform="translate(${mx} ${my}) rotate(${t})"/>`;}
+    return `<path d="M${a} ${b}L${c} ${d}" stroke="${off?'#e88b6d':'#8fc3b0'}" stroke-width="${off?2:2+Math.abs(f)/11}" ${off?'stroke-dasharray="6 7"':''}/>${arrow}<text class="num" x="${mx+dx}" y="${my+dy}" text-anchor="${anchor}">${off?'tripped':mw(f)+' MW'}</text>`;
+  }).join('');
+  $('stack').innerHTML=red.map((r,k)=>`<i class="${r-red[low]<1e-9?'low':''}" style="width:${r*50}%">${r>.17?r.toFixed(2):''}</i>`).join('');
+  $('stack').setAttribute('aria-label','Redundancy by line: '+red.map((r,k)=>name(k)+' '+r.toFixed(2)).join(', ')+'. Total 2.00.');
+  $('afterHead').textContent=out<0?'After trip':'After '+name(out)+' trips';
+  $('table').innerHTML=red.map((r,k)=>`<tr class="${k===out?'off':''}"><td>${name(k)}</td><td>${mw(base[k])}</td><td>${out<0?'–':mw(now[k])}</td><td>${r.toFixed(2)}</td><td>${(1/r).toFixed(2)}×</td></tr>`).join('');
+  $('status').textContent=out<0?`All lines in service. The least redundancy is ${red[low].toFixed(2)}, on ${red.map((r,k)=>r-red[low]<1e-9?name(k):'').filter(Boolean).join(', ')}. Trip a line to see where its power goes.`:
+    Math.abs(base[out])<.05?`${name(out)} carried almost nothing, so losing it changes nothing here.`:
+    `${name(out)} carried ${mw(base[out])} MW. Losing it raises the grid's total reactance-weighted energy by ${(1/red[out]).toFixed(2)} times what this line had.`;
+  document.querySelectorAll('button[data-k]').forEach(b=>{const on=+b.dataset.k===out;b.setAttribute('aria-pressed',on);b.textContent=on?'Restore':'Trip';b.setAttribute('aria-label',(on?'Restore ':'Trip ')+'line '+name(+b.dataset.k));});
+  x.forEach((v,k)=>{$('x'+k).value=v;$('v'+k).textContent=v.toFixed(1);$('x'+k).setAttribute('aria-valuetext',v.toFixed(1)+' per unit');});
+}
+document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{out=out===+b.dataset.k?-1:+b.dataset.k;render();});
+ends.forEach((_,k)=>$('x'+k).addEventListener('input',e=>{x[k]=+e.target.value;render();}));
+$('reset').onclick=()=>{x=[...start];render();};
+function paradox(added){
+  $('openLine').setAttribute('aria-pressed',!added);$('closeLine').setAttribute('aria-pressed',added);
+  $('limit').textContent=added?'6 MW delivered':'10 MW delivered';
+  $('limitText').textContent=added?'The new line reaches its 4 MW limit while the old path carries only 2. A planning model that ignores the angle law would report 14.':'The old path runs at its full 10 MW limit.';
+}
+$('openLine').onclick=()=>paradox(false);$('closeLine').onclick=()=>paradox(true);
+paradox(true);render();
+</script></body></html>
