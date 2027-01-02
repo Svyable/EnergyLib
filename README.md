@@ -76,6 +76,12 @@ The native library treats arbitrary finite directed transport networks. It cover
 
 Projects are done or not done and must fit several budgets at once. A price on each budget gives a bound that anyone can check by adding up. Some affordable list always comes within (number of budgets) × (largest project value) of every other, however many projects there are, and no smaller multiple works. In the example, prices of 1/2 and 1 prove that a list of four retrofits is the best of all.
 
+## What does cutting plants fairly cost?
+
+[Statement, examples and limits](docs/research/fair-shares.md) · [Lean proof](EnergyLib/Planning/FairShares.lean) · [Exact check](tests/fair_shares.py)
+
+Plants behind shared lines cannot all run at full output. With four equal plants, proportionally fair cutting keeps at least 75% of the largest total on any network, and that share cannot be raised; equal percentages keep at least 64%. For plants that are only on or off there is no such guarantee. The bounds are those of Bertsimas, Farias and Trichakis (2011).
+
 ## Can line flow be followed from two bus angles?
 
 [Statement, example and limits](Bridges/PhasorAngle.md) · [Lean bridge to WaveLib](Bridges/PhasorAngle.lean) · [Exact check](tests/phasor_angle.py)
