@@ -30,11 +30,13 @@ def firstCapacity (x : Nat) : Option Nat :=
 def tableChecked : Bool :=
   (List.range 126).all fun i => firstCapacity (75 + i) == some (leastModel (75 + i))
 
+section
+set_option maxRecDepth 10000
+set_option maxHeartbeats 4000000
 /-- Kernel reduction checks that every displayed slider row equals the
 symbolically proved least feasible size. -/
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 theorem table_checked : tableChecked = true := by decide
+end
 
 end StorageFloorOracle
 

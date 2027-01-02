@@ -29,6 +29,9 @@ jobs:
           manifest=json.loads((p/"evidence.json").read_text())
           if manifest["schemaVersion"]!=1 or manifest["standard"]!="proof-backed-release":
               raise ValueError("evidence schema")
+          oracle=manifest["oracle"]
+          actual=subprocess.check_output(["git","hash-object",oracle["sourcePath"]],text=True).strip()
+          if actual!=oracle["sourceBlob"]: raise ValueError(("oracle source",actual))
           for item in manifest["source"]["files"]:
               actual=subprocess.check_output(["git","hash-object",item["path"]],text=True).strip()
               if actual!=item["blob"]: raise ValueError((item["path"],actual))

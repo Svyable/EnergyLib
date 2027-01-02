@@ -53,7 +53,8 @@
       "StorageFloorOracle.table_checked"
     ],
     "command": "lean --run tests/oracles/storage-floor/StorageFloorOracle.lean > /tmp/storage-floor.csv",
-    "statementLockPath": "tests/oracles/storage-floor/statement-lock.json"
+    "statementLockPath": "tests/oracles/storage-floor/statement-lock.json",
+    "sourceBlob": "d0a750fc856779541149463b6357dc49e75293f0"
   },
   "runtime": {
     "paths": [
