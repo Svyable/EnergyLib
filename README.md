@@ -98,7 +98,7 @@ A register that starts again after P kWh, read every h hours within ε kWh, give
 
 [Statement, example and limits](Bridges/PhasorPlacement.md) · [Lean bridge to WaveLib](Bridges/PhasorPlacement.lean) · [Exact check](tests/phasor_placement.py)
 
-One snapshot gives each bus angle only up to whole turns. The true differences between the units can be recovered exactly when the units are linked by steps, from unit to unit, whose total angle limit along the best route is less than 180 degrees minus twice the reading error. At 30 degrees a line and angles read within one degree, that is at most five lines per step. Two units six lines apart are already too few.
+One snapshot gives each bus angle only up to whole turns. The true differences between the units can be recovered exactly when the units are linked by steps, from unit to unit, whose total angle limit along the best route is less than 180 degrees minus twice the reading error. At 30 degrees a line and angles read within one degree, that is at most five lines per step. Two units six lines apart are already too few: the best guaranteed error jumps from 2 degrees to 180, as large as with no units. The [exact error](Bridges/PlacementError.lean) is known for every placement.
 
 ## Reserve procurement under correlated outages
 
