@@ -106,6 +106,12 @@ One snapshot gives each bus angle only up to whole turns. The true differences b
 
 Often only the average outage rate of a class of power plants is known, and every plant is given that average. A finite check in whole numbers decides whether that is the worst case for a given fleet and demand. For six 400 MW units at 10% and ten 100 MW units at 5%, it is at 2000 MW. At 2200 MW the average gives a 0.71% chance of a shortage, and other rates with the same averages give more than 0.85%.
 
+## Average outage rates over units, not over weather
+
+[Statement, example and limits](Bridges/OutageClasses.md) · [Lean bridge to MathFinLib](Bridges/OutageClasses.lean) · [Exact check](tests/outage_classes.py)
+
+Giving every power plant of a class the average outage rate of the class in each weather state never understates the expected unserved energy. Averaging each plant over the weather first can. In a small example the exact value is 1.37 MWh an hour, the first average gives 1.78 and the second 1.20.
+
 ## Reserve procurement under correlated outages
 
 [Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)
