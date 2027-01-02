@@ -1,0 +1,31 @@
+-- SPDX-License-Identifier: 0BSD
+import EnergyLib.Planning.SliceBound
+
+#print axioms EnergyLib.SliceBound.Crosses
+#print axioms EnergyLib.SliceBound.Splits
+#print axioms EnergyLib.SliceBound.cutCapacity
+#print axioms EnergyLib.SliceBound.cutDemand
+#print axioms EnergyLib.SliceBound.CutFeasible
+#print axioms EnergyLib.SliceBound.width
+#print axioms EnergyLib.SliceBound.gap
+#print axioms EnergyLib.SliceBound.gap_nonneg
+#print axioms EnergyLib.SliceBound.sum_gap
+#print axioms EnergyLib.SliceBound.max_sub_min_eq_abs_sub
+#print axioms EnergyLib.SliceBound.crosses_iff
+#print axioms EnergyLib.SliceBound.splits_iff
+#print axioms EnergyLib.SliceBound.sum_gap_crosses
+#print axioms EnergyLib.SliceBound.sum_gap_splits
+#print axioms EnergyLib.SliceBound.exists_values
+#print axioms EnergyLib.SliceBound.sum_mul_width_le
+#print axioms EnergyLib.SliceBound.sum_mul_dirWidth_le
+#print axioms EnergyLib.SliceBound.sum_mul_weighted_le
+#print axioms EnergyLib.SliceBound.sum_mul_rectilinear_le
+#print axioms EnergyLib.SliceBound.dual_value_le
+#print axioms EnergyLib.SliceBound.exists_dual_of_direction
+#print axioms EnergyLib.SliceBound.width_singleton
+#print axioms EnergyLib.SliceBound.width_nonneg
+#print axioms EnergyLib.SliceBound.abs_sub_le_width
+#print axioms EnergyLib.SliceBound.sum_mul_width_empty
+#print axioms EnergyLib.SliceBound.three_abs_le
+#print axioms EnergyLib.SliceBound.triangle_feasible
+#print axioms EnergyLib.SliceBound.triangle_sum_eq_width
