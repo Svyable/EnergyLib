@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: 0BSD
+name: Wind Lab proof-backed runtime oracle
+on:
+  pull_request:
+    paths: ['tests/oracles/wind-lab/**', 'docs/wind-lab/index.html', 'EnergyLib/Generation/WindMoments.lean', 'tests/WindMomentsAudit.lean', 'lean-toolchain', '.github/workflows/wind-lab-oracle.yml']
+  push:
+    branches: [main]
+    paths: ['tests/oracles/wind-lab/**', 'docs/wind-lab/index.html', 'EnergyLib/Generation/WindMoments.lean', 'tests/WindMomentsAudit.lean', 'lean-toolchain', '.github/workflows/wind-lab-oracle.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate exact theorem and runtime pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python3 -I - <<'PY'
+          import json,pathlib,subprocess
+          p=pathlib.Path('tests/oracles/wind-lab')
+          lock=json.loads((p/'statement-lock.json').read_text())
+          e=json.loads((p/'evidence.json').read_text())
+          if e['schemaVersion']!=1 or e['standard']!='proof-backed-release':
+              raise ValueError('schema')
+          for f in list(lock.values())+e['source']['files']:
+              actual=subprocess.check_output(['git','hash-object',f['path']],text=True).strip()
+              if actual!=f['blob']: raise ValueError((f['path'],actual))
+          if lock['oracle']['blob']!=e['oracle']['sourceBlob']:
+              raise ValueError('oracle pin')
+          src=pathlib.Path(lock['source']['path']).read_text()
+          for name in lock['source']['declarations']:
+              if 'theorem '+name.split('.')[-1]+' ' not in src:
+                  raise ValueError(name)
+          PY
+      - name: Exact finite state differential and negative mutations
+        run: node tests/oracles/wind-lab/compare.cjs
+      - name: Actual browser controls at 320, 390 and 1280
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/wind-browser" --no-save --package-lock=false --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/wind-browser/node_modules"
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node tests/oracles/wind-lab/browser.cjs
+          git diff --exit-code

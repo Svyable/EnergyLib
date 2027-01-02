@@ -1,0 +1,29 @@
+{
+  "source": {
+    "path": "EnergyLib/Generation/WindMoments.lean",
+    "blob": "ea56bef31e3b970ed1befd1c0e108afbb8225eca",
+    "declarations": [
+      "EnergyLib.Generation.Wind.raw_range",
+      "EnergyLib.Generation.Wind.estimate_error",
+      "EnergyLib.Generation.Wind.unavoidable",
+      "EnergyLib.Generation.Wind.clipped_cube",
+      "EnergyLib.Generation.Wind.residual"
+    ]
+  },
+  "runtime": {
+    "path": "docs/wind-lab/index.html",
+    "blob": "d6b9ecc639da24f64b4a8cacd788f0eb1eb62b21"
+  },
+  "audit": {
+    "path": "tests/WindMomentsAudit.lean",
+    "blob": "52b1e20d1c05fbd44502c6b7fe33e1e25df4af6d"
+  },
+  "toolchain": {
+    "path": "lean-toolchain",
+    "blob": "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+  },
+  "oracle": {
+    "path": "tests/oracles/wind-lab/reference.cjs",
+    "blob": "d05e3215ec5c52102887104f0ecfccaedb91406d"
+  }
+}

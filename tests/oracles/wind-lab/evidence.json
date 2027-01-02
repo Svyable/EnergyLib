@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "standard": "proof-backed-release",
+  "source": {
+    "repo": "Svyable/EnergyLib",
+    "head": "445f555968867574a7b6066d8d5a47665165c93c",
+    "files": [
+      {
+        "path": "EnergyLib/Generation/WindMoments.lean",
+        "blob": "ea56bef31e3b970ed1befd1c0e108afbb8225eca"
+      },
+      {
+        "path": "docs/wind-lab/index.html",
+        "blob": "d6b9ecc639da24f64b4a8cacd788f0eb1eb62b21"
+      },
+      {
+        "path": "tests/WindMomentsAudit.lean",
+        "blob": "52b1e20d1c05fbd44502c6b7fe33e1e25df4af6d"
+      },
+      {
+        "path": "lean-toolchain",
+        "blob": "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+      }
+    ],
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "dependencies": [
+      {
+        "repo": "leanprover-community/mathlib4",
+        "revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+      }
+    ]
+  },
+  "claim": {
+    "statement": "For the native idealized wind records, raw mean speed 12, variance 48 and positive-duration maximum 20 admit exactly the mean power range 1/2 to 4/5; clipped two-moment estimator has optimal uniform error 1/32. The finite oracle tests every supported slider and mode display against exact weighted moments.",
+    "assumptions": [
+      "Fixed 1 MW rated power, rated speed 12 m/s, instantaneous cubic-then-flat output",
+      "Nonnegative speeds and time shares summing to one; no cut-in or cut-out",
+      "Integer slider 0..100 and three reported modes"
+    ],
+    "excluded": [
+      "Forecast or engineering performance, empirical validation, cut-out, wakes, hardware, dynamics",
+      "No universal proof of the JavaScript renderer; finite state comparison only"
+    ],
+    "units": "m/s, m²/s², rated-power fraction, percentage points and MWh per 24 hours"
+  },
+  "oracle": {
+    "mode": "finite-reference",
+    "sourcePath": "tests/oracles/wind-lab/reference.cjs",
+    "module": "CommonJS BigInt rational reference; not Lean executable",
+    "declarations": [
+      "EnergyLib.Generation.Wind.raw_range",
+      "EnergyLib.Generation.Wind.estimate_error",
+      "EnergyLib.Generation.Wind.unavoidable",
+      "EnergyLib.Generation.Wind.clipped_cube",
+      "EnergyLib.Generation.Wind.residual"
+    ],
+    "command": "node tests/oracles/wind-lab/compare.cjs",
+    "statementLockPath": "tests/oracles/wind-lab/statement-lock.json",
+    "sourceBlob": "d05e3215ec5c52102887104f0ecfccaedb91406d"
+  },
+  "runtime": {
+    "paths": [
+      "docs/wind-lab/index.html"
+    ],
+    "command": "node tests/oracles/wind-lab/compare.cjs; node tests/oracles/wind-lab/browser.cjs"
+  },
+  "cases": [
+    {
+      "id": "low",
+      "input": {
+        "j": "0",
+        "mode": "live"
+      },
+      "expected": {
+        "raw": "1/2",
+        "dailyMWh": "12"
+      }
+    },
+    {
+      "id": "high",
+      "input": {
+        "j": "100",
+        "mode": "live"
+      },
+      "expected": {
+        "raw": "4/5",
+        "dailyMWh": "96/5"
+      }
+    },
+    {
+      "id": "test-a",
+      "input": {
+        "j": "0",
+        "mode": "a"
+      },
+      "expected": {
+        "m": "1/2",
+        "s": "3/8",
+        "estimate": "5/16",
+        "actual": "9/32",
+        "error": "1/32"
+      }
+    },
+    {
+      "id": "test-b",
+      "input": {
+        "j": "0",
+        "mode": "b"
+      },
+      "expected": {
+        "m": "1/2",
+        "s": "3/8",
+        "estimate": "5/16",
+        "actual": "11/32",
+        "error": "1/32"
+      }
+    }
+  ],
+  "coverage": {
+    "kind": "enumerated",
+    "scope": "All 101 integer slider settings in each of live,A,B, 303 distinct states; all preset and mode events. Exact rational reference, rounding tie allowance of half last display digit. Browser selected states 320/390/1280.",
+    "caseCount": 303,
+    "caseFile": "tests/oracles/wind-lab/reference.cjs",
+    "seed": null
+  },
+  "gates": {
+    "reference": {
+      "status": "pending",
+      "receipt": null
+    },
+    "comparison": {
+      "status": "pending",
+      "receipt": null
+    },
+    "browser": {
+      "status": "pending",
+      "receipt": null
+    },
+    "build": {
+      "status": "not-applicable",
+      "receipt": null
+    },
+    "audit": {
+      "status": "not-applicable",
+      "receipt": null
+    },
+    "replay": {
+      "status": "not-applicable",
+      "receipt": null
+    },
+    "deployment": {
+      "status": "not-applicable",
+      "receipt": null
+    },
+    "nativeCI": {
+      "status": "passed",
+      "receipt": {
+        "head": "ad4e2a13a04a214ccfa49d70507f86983696c418",
+        "url": "https://github.com/Svyable/EnergyLib/actions/runs/53210597691/job/164778320342",
+        "command": "native umbrella build; WindMomentsAudit; lake env leanchecker -v --fresh EnergyLib.Generation.WindMoments",
+        "observedAt": "2027-01-01T22:47:37Z",
+        "scope": "Historical exact PR #70: 18 standard-only audits and independent fresh replay; current source and audit blobs match. No certification of new runtime comparison or actual turbines."
+      }
+    }
+  },
+  "mutations": [
+    {
+      "id": "coefficient",
+      "path": "docs/wind-lab/index.html",
+      "description": "Change coefficient 1.5 to 1.4",
+      "caseId": "high",
+      "status": "pending",
+      "receipt": null
+    },
+    {
+      "id": "clipping",
+      "path": "docs/wind-lab/index.html",
+      "description": "Drop clipping",
+      "caseId": "high",
+      "status": "pending",
+      "receipt": null
+    },
+    {
+      "id": "raw-range",
+      "path": "docs/wind-lab/index.html",
+      "description": "Change upper range slope .3 to .2",
+      "caseId": "high",
+      "status": "pending",
+      "receipt": null
+    }
+  ],
+  "release": null,
+  "adoption": null
+}
