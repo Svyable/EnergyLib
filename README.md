@@ -73,6 +73,12 @@ Two projects can expand generation, storage or transmission. For a finite set of
 
 A register that starts again after P kWh, read every h hours within ε kWh, gives the energy for ever exactly when (B − A)h + 4ε < P, where the power lies between A and B kW. Beyond that, a closed formula gives the energy per reading that no method can recover. A 16-bit watt-hour register on a load of up to 100 kW works every half hour. Every hour, any method can be wrong by 32.768 kWh per hour.
 
+## How far apart can phasor units be?
+
+[Statement, example and limits](Bridges/PhasorPlacement.md) · [Lean bridge to WaveLib](Bridges/PhasorPlacement.lean) · [Exact check](tests/phasor_placement.py)
+
+One snapshot gives each bus angle only up to whole turns. The true differences between the units can be recovered exactly when the units are linked by steps, from unit to unit, whose total angle limit along the best route is less than 180 degrees minus twice the reading error. At 30 degrees a line and angles read within one degree, that is at most five lines per step. Two units six lines apart are already too few.
+
 ## Reserve procurement under correlated outages
 
 [Open Fleet Desk](https://svyable.github.io/EnergyLib/fleet/) · [Worked example and proof guide](docs/research/reserve-frontier.md) · [Constrained minimax theorem](EnergyLib/Reliability/SecureDispatch.lean)
