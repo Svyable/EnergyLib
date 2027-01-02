@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: 0BSD
+name: Drought-run native and MEL bridge exact gate
+on:
+  push:
+    branches: ["research/drought-bellman-focused-gate-v2"]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/checkout@v4
+        with:
+          repository: Svyable/matheconlib
+          ref: e977393ebf6032f60a334d9379b3d100f4216635
+          path: .mel
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact semantic, native and donor source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "ee7b22394b72cb837494d4c798d2c9d9619824e3"
+          test "$(git rev-parse HEAD^^)" = "51da270c40ca00b2a8c29ed366847fb9086f7c89"
+          test "$(git rev-parse HEAD:Bridges/DroughtBellman.lean)" = "565264198626597d6aba79bfd309bbe8894006f1"
+          test "$(git rev-parse HEAD:Bridges/DroughtBellman.md)" = "a1662c6c01b279bd61c98196fcdd18212f192408"
+          test "$(git rev-parse HEAD:Bridges/check-drought-bellman.sh)" = "453a664e5a71751982ca4595a3fe7d0dbb1e0494"
+          test "$(git rev-parse HEAD:EnergyLib/Storage/DroughtRunSpectrum.lean)" = "44910249ad02a686e98698c7260fc9682523bd55"
+          test "$(git rev-parse HEAD:EnergyLib/Storage/DroughtRuns.lean)" = "d1242dcf1455359cfb6f8c0f9a19f1dec46b1054"
+          test "$(git rev-parse HEAD:tests/DroughtRunAudit.lean)" = "6c1f8912f334a05421966fc562033be31b380371"
+          test "$(git rev-parse HEAD:lakefile.toml)" = "0aac66cf35e86753ed34f921bb24fda8a5e34037"
+          test "$(git rev-parse HEAD:lean-toolchain)" = "00f848359b1cdaf7c12cd6b7acc5b4364752e154"
+          test "$(git rev-parse HEAD:EnergyLib/Storage/SwitchingDays.lean)" = "271e847de71e5c14a0030d0741e9833b72c5d74a"
+          test "$(git rev-parse HEAD:EnergyLib/Storage/SpillCapacity.lean)" = "302ecbcad2a6d445f8c76313676886bc2bf82e8a"
+          test "$(git -C .mel rev-parse HEAD)" = "e977393ebf6032f60a334d9379b3d100f4216635"
+          test "$(git -C .mel rev-parse HEAD^)" = "f2400b73dbe49af424aeb624bc5e22496d420c84"
+          test "$(git -C .mel hash-object MathEconLibExamples/DynamicProgramming/StressRunReserve.lean)" = "d6fc6f8368aeac8436edce654d9c1989aa1d03c2"
+          cmp lean-toolchain .mel/lean-toolchain
+          ! grep -En '\b(sorry|admit|native_decide|unsafe|implemented_by)\b|^[[:space:]]*(axiom|constant)\b' EnergyLib/Storage/DroughtRuns.lean EnergyLib/Storage/DroughtRunSpectrum.lean tests/DroughtRunAudit.lean Bridges/DroughtBellman.lean
+          curl -fsSL --retry 4 https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          test "$(git hash-object "$RUNNER_TEMP/elan-init.sh")" = "136b7e9e064c36db46942880ccfbb2fb41fde5c9"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build native source and exact unchanged fixture
+        run: |
+          set -euo pipefail
+          lake update
+          python3 - <<'PY'
+          import json
+          def pins(path):
+              pkgs=json.load(open(path))['packages']
+              return {p['name']:p['rev'] for p in pkgs}
+          assert pins('lake-manifest.json') == pins('.mel/lake-manifest.json')
+          assert pins('lake-manifest.json')['mathlib']=='fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+          print('Complete EnergyLib/MEL mathlib closure matched')
+          PY
+          lake exe cache get
+          lake build +EnergyLib.Storage.DroughtRunSpectrum
+          lake env lean -DautoImplicit=false -DwarningAsError=true EnergyLib/Storage/DroughtRuns.lean
+          lake env lean -DautoImplicit=false -DwarningAsError=true EnergyLib/Storage/DroughtRunSpectrum.lean
+          mkdir -p .lake/build/lib/lean/tests
+          lake env lean -R . -DautoImplicit=false -DwarningAsError=true -o .lake/build/lib/lean/tests/DroughtRunAudit.olean tests/DroughtRunAudit.lean
+      - name: Named standard-only native source and fixture audits
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/NativeDroughtAudit.lean" <<'LEAN'
+          import EnergyLib.Storage.DroughtRunSpectrum
+          #print axioms EnergyLib.Storage.DroughtRuns.block
+          #print axioms EnergyLib.Storage.DroughtRuns.block_prefix
+          #print axioms EnergyLib.Storage.DroughtRuns.block_interval
+          #print axioms EnergyLib.Storage.DroughtRuns.end_nonneg
+          #print axioms EnergyLib.Storage.DroughtRuns.prefix_le_end
+          #print axioms EnergyLib.Storage.DroughtRuns.block_drawdown
+          #print axioms EnergyLib.Storage.DroughtRuns.day_test
+          #print axioms EnergyLib.Storage.DroughtRuns.trace_capacity_iff
+          #print axioms EnergyLib.Storage.DroughtRuns.all_orders_iff
+          #print axioms EnergyLib.Storage.DroughtRuns.HasMaximum
+          #print axioms EnergyLib.Storage.DroughtRuns.positive_parts
+          #print axioms EnergyLib.Storage.DroughtRuns.maximum_iff
+          #print axioms EnergyLib.Storage.DroughtRuns.listedRun
+          #print axioms EnergyLib.Storage.DroughtRuns.listed_trace_capacity_iff
+          #print axioms EnergyLib.Storage.DroughtRuns.pairCounts
+          #print axioms EnergyLib.Storage.DroughtRuns.pair_counts
+          #print axioms EnergyLib.Storage.DroughtRuns.list_capacity_iff
+          #print axioms EnergyLib.Storage.DroughtRuns.square_family
+          #print axioms EnergyLib.Storage.DroughtRuns.same_counts
+          LEAN
+          lake env lean -DautoImplicit=false -DwarningAsError=true "$RUNNER_TEMP/NativeDroughtAudit.lean" | tee "$RUNNER_TEMP/native-audit.log"
+          # The original native fixture uses a module without public section.
+          # Audit its private declarations in the same file, without modifying
+          # the exact compiled fixture or pretending it exports private names.
+          cp tests/DroughtRunAudit.lean "$RUNNER_TEMP/DroughtFixtureAudit.lean"
+          cat >> "$RUNNER_TEMP/DroughtFixtureAudit.lean" <<'LEAN'
+          #print axioms EnergyLib.Storage.DroughtTests.balanced_capacity
+          #print axioms EnergyLib.Storage.DroughtTests.clustered_capacity
+          #print axioms EnergyLib.Storage.DroughtTests.count_control
+          #print axioms EnergyLib.Storage.DroughtTests.reset_premise_control
+          LEAN
+          lake env lean -R "$RUNNER_TEMP" -DautoImplicit=false -DwarningAsError=true "$RUNNER_TEMP/DroughtFixtureAudit.lean" | tee "$RUNNER_TEMP/fixture-audit.log"
+          python3 - <<'PY'
+          import os,pathlib,re
+          d=pathlib.Path(os.environ['RUNNER_TEMP'])
+          def check(file,names):
+              txt=(d/file).read_text()
+              rows=re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",txt)
+              # Lean may emit an internal name for a same-file private declaration.
+              def visible(n):
+                  prefix='_private.DroughtFixtureAudit.'
+                  if file=='fixture-audit.log' and n.startswith(prefix):
+                      tail=n[len(prefix):]
+                      i,sep,name=tail.partition('.')
+                      assert sep and i.isdigit(),n
+                      return name
+                  return n
+              assert len(rows)==len(names) and {visible(n) for n,_ in rows}==set(names),rows
+              for n,aa in rows:
+                  assert set(filter(None,map(str.strip,aa.split(','))))<={'propext','Classical.choice','Quot.sound'},(n,aa)
+          check('native-audit.log', ["EnergyLib.Storage.DroughtRuns.block","EnergyLib.Storage.DroughtRuns.block_prefix","EnergyLib.Storage.DroughtRuns.block_interval","EnergyLib.Storage.DroughtRuns.end_nonneg","EnergyLib.Storage.DroughtRuns.prefix_le_end","EnergyLib.Storage.DroughtRuns.block_drawdown","EnergyLib.Storage.DroughtRuns.day_test","EnergyLib.Storage.DroughtRuns.trace_capacity_iff","EnergyLib.Storage.DroughtRuns.all_orders_iff","EnergyLib.Storage.DroughtRuns.HasMaximum","EnergyLib.Storage.DroughtRuns.positive_parts","EnergyLib.Storage.DroughtRuns.maximum_iff","EnergyLib.Storage.DroughtRuns.listedRun","EnergyLib.Storage.DroughtRuns.listed_trace_capacity_iff","EnergyLib.Storage.DroughtRuns.pairCounts","EnergyLib.Storage.DroughtRuns.pair_counts","EnergyLib.Storage.DroughtRuns.list_capacity_iff","EnergyLib.Storage.DroughtRuns.square_family","EnergyLib.Storage.DroughtRuns.same_counts"])
+          check('fixture-audit.log', ["EnergyLib.Storage.DroughtTests.balanced_capacity","EnergyLib.Storage.DroughtTests.clustered_capacity","EnergyLib.Storage.DroughtTests.count_control","EnergyLib.Storage.DroughtTests.reset_premise_control"])
+          print('23 named standard-only native source/fixture audits passed')
+          PY
+      - name: Fresh native source and original fixture kernel replay
+        run: |
+          set -euo pipefail
+          for module in EnergyLib.Storage.DroughtRuns EnergyLib.Storage.DroughtRunSpectrum tests.DroughtRunAudit; do
+            lake env leanchecker --verbose --fresh "$module" > "$RUNNER_TEMP/fresh-$module.log" 2>&1 || { tail -40 "$RUNNER_TEMP/fresh-$module.log"; exit 1; }
+            tail -3 "$RUNNER_TEMP/fresh-$module.log"
+          done
+      - name: Typed MEL bridge, actual donor withdrawal and restoration, named audit and fresh
+        run: |
+          set -euo pipefail
+          lake env bash Bridges/check-drought-bellman.sh .mel
