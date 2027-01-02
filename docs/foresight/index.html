@@ -1,0 +1,77 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EnergyLib · How far ahead must an operator see?</title>
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ed;color:#143632;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:950px;margin:auto;padding:25px 26px 38px}header{display:flex;align-items:center;gap:10px;font-weight:700}header a{display:flex;gap:10px;align-items:center;min-height:44px;text-decoration:none;color:inherit}header span{margin-left:auto;color:#4a665d;font-size:13px}h1,h2,p{margin:0}h1{font:normal clamp(34px,5vw,52px)/1.05 Georgia,serif;letter-spacing:-1.4px;max-width:720px;margin:26px 0 12px}h2{font-size:21px;letter-spacing:-.4px}p{max-width:720px}.lede,.desc,footer{color:#466259}.desc{font-size:15px;margin-top:4px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}button{font:inherit;font-weight:600;font-size:14px;min-height:44px;border:1px solid #90aba0;border-radius:7px;background:transparent;color:inherit;padding:6px 12px;cursor:pointer}button[aria-pressed=true]{background:#ffd16b;border-color:#ffd16b}button:hover{border-color:currentColor}:focus-visible{outline:3px solid #efae30;outline-offset:2px}
+.desk{display:grid;grid-template-columns:1fr 1.25fr;gap:26px;background:#113f38;color:#fff;border-radius:14px;padding:22px 24px;margin:14px 0 22px}.desk>div{min-width:0}.desk svg,section svg{width:100%;height:auto;display:block}.desk text{fill:#fff;font-size:14px}label{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#d5e3dc;margin-top:10px}label b{color:#fff;white-space:nowrap}input{width:100%;margin:2px 0 0;min-height:30px;accent-color:#ffd16b}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:26px}.big{font-size:38px;font-weight:650;letter-spacing:-1px;line-height:1.2}section{margin-top:28px}section svg text{fill:#38574f;font-size:14px}summary{font-weight:650;cursor:pointer;padding:10px 0}details p{font-size:15px;padding-bottom:10px}footer{margin-top:24px;font-size:14px}footer a{color:#135c50;font-weight:600;display:inline-flex;min-height:44px;align-items:center;margin-right:16px}code{overflow-wrap:anywhere}
+@media(max-width:700px){main{padding:16px 16px 28px}.desk,.pair{grid-template-columns:1fr;gap:16px}.desk{padding:16px}h1{margin-top:16px}}
+</style>
+</head>
+<body><main>
+<header><a href="../"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#efb846"/><path fill="none" stroke="#123e37" stroke-width="3" d="M1 21H9L14 12L19 21H31"/></svg>EnergyLib</a><span>Foresight Desk</span></header>
+<h1>How far ahead must an operator see?</h1>
+<p class="lede">A plant or battery can only move so fast. Past a certain number of hours, more forecast adds nothing. Short of it, some future always causes a miss.</p>
+<div class="choices" id="presets"></div>
+<div class="desk"><div>
+<label for="G">Operating range <b id="vG"></b></label><input id="G" type="range" min="10" max="400" step="10">
+<label for="p">Fastest rise, per hour <b id="vp"></b></label><input id="p" type="range" min="0" max="200" step="5">
+<label for="q">Fastest fall, per hour <b id="vq"></b></label><input id="q" type="range" min="0" max="200" step="5">
+<label for="H">Hours you can see ahead <b id="vH"></b></label><input id="H" type="range" min="0" max="12" step="1">
+</div><div><svg viewBox="0 0 440 290" role="img" aria-labelledby="futTitle"><title id="futTitle">Two futures that look the same until they come into view</title><g id="futures"></g></svg>
+<p id="status" aria-live="polite" style="font-size:15px;color:#deebe5;min-height:4.5em"></p></div></div>
+<div class="pair"><div><p class="big" id="op"></p><p class="desc">to operate as well as perfect foresight. Rising and falling both count, because you can wait in the middle.</p></div>
+<div><p class="big" id="cert"></p><p class="desc" id="certText"></p></div></div>
+<section><h2>What each hour of forecast is worth</h2>
+<p class="desc" id="worth"></p><svg id="chart" viewBox="0 0 400 190" style="max-width:560px;margin-top:10px" role="img" aria-label="Least worst-case miss by hours of foresight"></svg></section>
+<section><details><summary>What the Lean proofs establish</summary>
+<p>The required band can move every hour. The forecast is perfect as far as it reaches. Among schedules that perfect foresight could follow, the least worst-case miss is half of range − (rise + fall) × (hours ahead + 1), or zero if that is negative. An explicit policy attains it. No policy beats it, and neither does a random choice among finitely many.</p>
+<p>Lean declarations include <code>price_isLeast</code>, <code>mixture_miss</code>, <code>windows_certify_iff</code> and <code>battery_foresight_iff</code> in <code>EnergyLib.Dispatch.Foresight</code>. This page computes in floating point, outside the proof.</p></details></section>
+<footer>One device, or one aggregated fleet, with fixed rate limits. No forecast error inside the visible hours, startup times, network limits or costs. Not an operating tool.<br>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/docs/research/foresight.md">Proof guide</a>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/EnergyLib/Dispatch/Foresight/Price.lean">Lean source</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
+</main>
+<script src="solve.js"></script>
+<script>
+const $=id=>document.getElementById(id),{miss,operate,certify,hedge}=Foresight;
+const presets=[['Battery, 80 MWh',80,20,20,0,'MWh'],['Gas plant, 300 MW',300,60,90,1,'MW'],['Slow to refill, 200 MWh',200,5,50,2,'MWh'],['Cannot refill, 100 MWh',100,0,25,1,'MWh']];
+let unit='MWh';
+const hrs=n=>n===Infinity?'No length':n+(n===1?' hour':' hours');
+const num=v=>(Math.round(v*10)/10).toString();
+$('presets').innerHTML=presets.map((a,i)=>`<button data-i="${i}" aria-pressed="false">${a[0]}</button>`).join('');
+function render(){
+  const [G,p,q,H]=['G','p','q','H'].map(k=>+$(k).value),e=miss(G,p,q,H),op=operate(G,p,q),ce=certify(G,p,q);
+  $('vG').textContent=G+' '+unit;$('vp').textContent=p+' '+unit;$('vq').textContent=q+' '+unit;$('vH').textContent=hrs(H);
+  ['G','p','q'].forEach(k=>$(k).setAttribute('aria-valuetext',$(k).value+' '+unit));$('H').setAttribute('aria-valuetext',hrs(H));
+  presets.forEach((a,i)=>document.querySelector(`[data-i="${i}"]`).setAttribute('aria-pressed',a[1]===G&&a[2]===p&&a[3]===q&&a[5]===unit));
+  const T=H+1,X=t=>44+t*330/T,Y=v=>250-v*205/G,x=hedge(G,p,q,H),up=Math.min(G,x+p*T),dn=Math.max(0,x-q*T);
+  const gap=(a,b,lab,y)=>Math.abs(a-b)<1e-6?'':`<path d="M${X(T)} ${Y(a)}V${Y(b)}" stroke="#f08a6c" stroke-width="6"/><text x="${X(T)+12}" y="${y}">${lab}</text>`;
+  $('futures').innerHTML=`<path d="M44 ${Y(G)}H374M44 ${Y(0)}H374" stroke="#78a59b" stroke-dasharray="3 5"/>
+    <text x="36" y="${Y(G)+5}" text-anchor="end">${G}</text><text x="36" y="${Y(0)+5}" text-anchor="end">0</text>
+    <path d="M${X(0)} ${Y(x)}L${X(T)} ${Y(up)}" stroke="#ffd16b" stroke-width="3" fill="none"/><path d="M${X(0)} ${Y(x)}L${X(T)} ${Y(dn)}" stroke="#8fd3bd" stroke-width="3" fill="none"/>
+    <circle cx="${X(0)}" cy="${Y(x)}" r="6" fill="#fff"/><circle cx="${X(T)}" cy="${Y(G)}" r="6" fill="none" stroke="#ffd16b" stroke-width="2"/><circle cx="${X(T)}" cy="${Y(0)}" r="6" fill="none" stroke="#8fd3bd" stroke-width="2"/>
+    ${gap(G,up,num(G-up),(Y(G)+Y(up))/2+5)}${gap(0,dn,num(dn),(Y(0)+Y(dn))/2+5)}
+    <text x="44" y="22">Now</text><text x="${X(T)}" y="22" text-anchor="middle">Hour ${T}</text>
+    <text x="209" y="280" text-anchor="middle">Full or zero needed at hour ${T}? Not visible yet.</text>`;
+  $('status').textContent=e>0?`Either future could come. From ${num(x)} ${unit}, the best place to wait, the worst miss is ${num(e)} ${unit}. No policy does better.`
+    :`From ${num(x)} ${unit} you can reach whichever future appears. More forecast would not help.`;
+  $('op').textContent=op===Infinity?'No length is enough':hrs(op)+' ahead';
+  $('cert').textContent=ce===Infinity?'No window is enough':'A '+ce+'-hour window';
+  $('certText').textContent=ce===Infinity?'to certify a plan piece by piece. With one rate at zero, every window can pass while the whole plan fails.':'to certify a plan piece by piece. Each rate alone must cover the range, so the slower one decides.';
+  const n=Math.min(8,Math.max(4,(op===Infinity?8:op)+2,H+1)),hi=Math.max(miss(G,p,q,0),1),w=400/n;
+  $('chart').innerHTML=Array.from({length:n},(_,k)=>{const m=miss(G,p,q,k),h=m/hi*125;
+    return `<rect x="${k*w+4}" y="${155-h}" width="${w-8}" height="${Math.max(h,2)}" rx="3" fill="${k===H?'#efae30':'#8fc3b0'}"/><text x="${k*w+w/2}" y="${148-h}" text-anchor="middle">${num(m)}</text><text x="${k*w+w/2}" y="177" text-anchor="middle">${k}</text>`;}).join('');
+  $('worth').textContent=p+q>0?`Least worst-case miss in ${unit}, by hours of foresight. Each hour removes ${num((p+q)/2)} ${unit}, half of rise plus fall, until the miss reaches zero.`:'With no ability to move, forecast is worth nothing.';
+}
+['G','p','q','H'].forEach(k=>$(k).addEventListener('input',render));
+function load(a){unit=a[5];$('G').value=a[1];$('p').value=a[2];$('q').value=a[3];$('H').value=a[4];render();}
+$('presets').onclick=ev=>{const b=ev.target.closest('button');if(b)load(presets[b.dataset.i]);};
+load(presets[0]);
+</script></body></html>

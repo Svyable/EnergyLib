@@ -39,6 +39,17 @@ Power follows bus angles, so a dispatcher cannot pick each line's flow. Add a di
 
 Give each line a redundancy between 0 (a bridge) and 1. On a connected grid with *n* buses and *m* lines, redundancies total *m* − *n* + 1 whatever the reactances. Losing a line raises reactance-weighted energy by that line's own energy divided by its redundancy. These are linear DC power-flow results with fixed injections.
 
+## How far ahead must an operator see?
+
+[Open Foresight Desk](https://svyable.github.io/EnergyLib/foresight/) · [Worked examples and proof guide](docs/research/foresight.md) · [Lean proof](EnergyLib/Dispatch/Foresight/Price.lean)
+
+A plant or battery with range *G* can always rise by *p* and fall by *q* each
+period. Seeing *H* periods ahead matches perfect foresight exactly when
+*G* ≤ (*p* + *q*)(*H* + 1). Below that, the least worst-case miss is half the
+gap, and random choices do not reduce it. Certifying a plan with rolling
+windows needs each rate alone to cover the range, so it always takes at least
+as long a view and sometimes no window is long enough.
+
 ## Can the energy arrive in time?
 
 [Open Dispatch Desk](https://svyable.github.io/EnergyLib/dispatch/) · [Proof guide and limits](docs/research/directed-grid.md) · [Lean modules](EnergyLib/Grid.lean)
