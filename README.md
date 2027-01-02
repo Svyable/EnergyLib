@@ -31,6 +31,16 @@ Two renewable profiles each average 3 kW. Either repeated alone can support 2 kW
 
 The model proves when a steady load needs no imports, with direct supply, conversion losses, power limits and optional curtailment. The calculator identifies the limiting hours. No claim about real weather or zero total cost follows.
 
+## What does assuming independent wind and solar hide?
+
+[Open Dependence Desk](https://svyable.github.io/EnergyLib/dependence/) · [Worked examples and proof guide](docs/research/unknown-dependence.md) · [Lean proof](EnergyLib/Reliability/Dependence/Range.lean)
+
+Records often give wind and solar separately, not how they move together. The
+library computes the exact range of shortfall probability over every possible
+dependence. If a study assuming independence reports *p*, the true value can
+reach about √(2*p*) and no more. Two systems with identical wind and solar
+records can need 0 and 12 GW of reserve to cover the same 13 GW.
+
 ## Which line can you least afford to lose?
 
 [Open Line Trip Desk](https://svyable.github.io/EnergyLib/linetrip/) · [Worked examples and proof guide](docs/research/line-outages.md) · [Lean proof](EnergyLib/Grid/Kirchhoff/Redundancy.lean)

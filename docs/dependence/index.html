@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: 0BSD -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EnergyLib · How often could wind and solar fail together?</title>
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ed;color:#143632;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:950px;margin:auto;padding:25px 26px 38px}header{display:flex;align-items:center;gap:10px;font-weight:700}header a{display:flex;gap:10px;align-items:center;min-height:44px;text-decoration:none;color:inherit}header span{margin-left:auto;color:#4a665d;font-size:13px}h1,h2,p{margin:0}h1{font:normal clamp(34px,5.2vw,54px)/1.05 Georgia,serif;letter-spacing:-1.4px;max-width:760px;margin:24px 0 12px;text-wrap:balance}h2{font:normal 28px/1.15 Georgia,serif;letter-spacing:-.5px}p{max-width:660px}.lede{font-size:18px;color:#3d5a52}.desc,footer{color:#466259}.desc{margin-top:8px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:46px;border:0;background:transparent;color:inherit;padding:6px 14px;cursor:pointer;border-radius:8px}:focus-visible{outline:3px solid #efae30;outline-offset:2px}
+.desk{display:grid;grid-template-columns:1.12fr 1fr;gap:34px;background:#113f38;color:#fff;border-radius:16px;padding:24px 28px 28px;margin:24px 0 0}.desk>div{min-width:0}svg.map{width:100%;height:auto;display:block}.map text{fill:#bcd2ca;font-size:13px}.dot{transform-box:fill-box;transform-origin:center;transition:transform .55s cubic-bezier(.3,.8,.3,1),fill .2s}.zone{transition:fill .2s}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:#0b302a;border-radius:11px;padding:4px}.seg button{padding:6px 4px;line-height:1.2}.seg button[aria-pressed=true]{background:#ffd16b;color:#173e37}.seg button:hover:not([aria-pressed=true]){background:#1b5148}
+.big{font-size:clamp(60px,9vw,88px);line-height:1;font-weight:650;letter-spacing:-4px;margin:24px 0 4px}.say{color:#dbe8e2;min-height:3em}.track{position:relative;height:54px;margin:16px 7px 0}.track i{position:absolute;top:10px;height:6px;border-radius:3px;background:#2d5b53;left:0;right:0}.track i.on{background:#ffb454;right:auto}.track b{position:absolute;top:5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#8fd3bd;border:3px solid #113f38;transition:left .4s}.track b.now{background:#fff;top:1px;width:24px;height:24px;margin-left:-12px}.track span{position:absolute;top:30px;font-size:13px;color:#bcd2ca}
+label{display:flex;justify-content:space-between;gap:10px;color:#dbe8e2;margin-top:16px}input[type=range]{width:100%;margin:2px 0 0;min-height:34px;accent-color:#ffd16b}
+.reserve{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:26px 0;border-bottom:1px solid #d5dad0}.reserve strong{display:block;font-size:44px;line-height:1.1;letter-spacing:-1.5px}.reserve .sure{color:#a65a00}.reserve p{color:#466259}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px}.records{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}.records button{border:1px solid #a9bcb2}.records button[aria-pressed=true]{background:#143632;color:#fff;border-color:#143632}.records button:hover{border-color:#143632}
+details{margin-top:12px;border-top:1px solid #d5dad0;padding-top:4px}summary{font-weight:650;cursor:pointer;padding:12px 0;min-height:44px}details p{padding-bottom:10px;color:#466259}details label{color:inherit;font-weight:600;display:block}input[type=text]{width:100%;max-width:660px;font:16px ui-monospace,monospace;padding:10px;border:1px solid #90aba0;border-radius:8px;background:#fff;color:inherit;margin-top:4px}#err{color:#a33324;min-height:1.6em;margin-top:6px}footer{margin-top:26px;font-size:14px}footer a{color:#135c50;font-weight:600;display:inline-flex;min-height:44px;align-items:center;margin-right:16px}code{overflow-wrap:anywhere}
+@media(max-width:720px){main{padding:14px 16px 28px}.desk,.pair{grid-template-columns:1fr;gap:18px}.desk{padding:16px;margin:18px -4px 0}.desk .ctl{order:-1}.big{margin-top:16px}.lede{font-size:16px}.reserve{gap:14px}.reserve strong{font-size:36px}h1{margin-top:12px}.pair{gap:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main>
+<header><a href="../"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#efb846"/><path fill="none" stroke="#123e37" stroke-width="3" d="M1 21H9L14 12L19 21H31"/></svg>EnergyLib</a><span>Dependence Desk</span></header>
+<h1>How often could wind and solar fail together?</h1>
+<p class="lede">Your records say how often each one runs low. They may not say how often both do. Same records, very different risk.</p>
+<div class="records" id="records" role="group" aria-label="Example records"></div>
+<div class="desk">
+<div><svg class="map" id="map" viewBox="0 0 400 400" role="img"></svg></div>
+<div class="ctl">
+<div class="seg" id="laws" role="group" aria-label="How wind and solar move together"></div>
+<p class="big" id="now"></p><p class="say" id="say" aria-live="polite"></p>
+<div class="track" aria-hidden="true"><i></i><i class="on" id="bar"></i><b id="pin"></b><b class="now" id="nowpin"></b><span id="lo"></span><span id="hi"></span></div>
+<label for="D"><span>Power needed</span><b id="vD"></b></label><input id="D" type="range" min="1" max="16" step="1">
+</div></div>
+<div class="reserve" aria-live="polite"><div><strong id="r1"></strong><p>of reserve holds shortfalls to 5% <b>if they are unrelated</b></p></div><div><strong class="sure" id="r2"></strong><p>holds them to 5% <b>however they move together</b></p></div></div>
+<div class="pair"><section><h2>A rule to remember</h2><p class="desc">A study that treats wind and solar as unrelated and reports 0.5% could be hiding <b>10%</b>. Want to be sure of 1%? That study must show 0.005%, half of 1% squared.</p></section>
+<section><h2>A label worth writing down</h2><p class="desc">Mark each hour as night or day. In one proved example, the possible risk shrinks from <b>5–50%</b> to <b>5–10%</b>. At night solar is always zero, so nothing is left to guess.</p></section></div>
+<details style="margin-top:34px"><summary>Use your own records</summary>
+<p>Enter how many hours each source spent at 0, 1, 2, up to 10 GW. That makes 11 numbers each.</p>
+<label for="tw">Wind hours<input id="tw" type="text" inputmode="text" spellcheck="false"></label><label for="ts">Solar hours<input id="ts" type="text" inputmode="text" spellcheck="false"></label><p id="err" role="alert"></p></details>
+<details><summary>What is proved</summary>
+<p>For any finite records, including ties, zeros and uneven counts, the best and worst shortfall are exact. Each is reached by a real pattern, the one drawn above. The rule is the strongest of its kind: no smaller factor than 2 works in √(2p). The worst expected shortage is exact too.</p>
+<p>In Lean: <code>worst_isGreatest</code>, <code>best_isLeast</code>, <code>worst_sq_le</code>, <code>two_is_sharp</code>, <code>shortage_duality</code> and <code>regime_isGreatest</code> in <code>EnergyLib.Reliability.Dependence</code>. This page does its arithmetic in floating point, outside the proof.</p></details>
+<footer>The worst case is possible given the records. It is not a forecast. One period, two sources, known demand, no storage, network or outages. Example records are made up. Not an operating tool.<br>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/docs/research/unknown-dependence.md">Proof guide</a>
+<a href="https://github.com/Svyable/EnergyLib/blob/main/EnergyLib/Reliability/Dependence/Range.lean">Lean source</a>
+<a class="liblib-link" href="https://svyable.github.io/LibLib/">Explore LibLib</a></footer>
+</main>
+<script src="solve.js"></script>
+<script>
+const $=id=>document.getElementById(id),{study,reserve}=Dependence,N=11;
+const lev=Array.from({length:N},(_,i)=>i),norm=v=>{const t=v.reduce((a,b)=>a+b,0);return v.map(x=>x/t);};
+const sets=[['Breezy coast',[4,7,10,13,14,13,12,10,8,5,4],[6,8,9,10,11,12,13,12,9,6,4],4],['Calm inland',[14,13,12,11,10,9,8,8,6,5,4],[9,9,9,9,10,10,10,10,9,8,7],4],['Dark winter',[3,5,8,11,13,14,14,12,9,6,5],[50,10,8,7,6,5,4,4,3,2,1],3]];
+const laws=[['good','They balance','Best pattern. When one runs low, the other covers.'],['ind','Unrelated','What most studies assume.'],['bad','They fail together','Worst pattern that still fits the same records.']];
+let pick=0,law='ind',wind=sets[0][1],sun=sets[0][2];
+const pct=v=>{const x=v*100;return x<1e-7?'0%':x<.1?'<0.1%':(x<10?x.toFixed(1):x.toFixed(0))+'%';};
+$('records').innerHTML=sets.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('laws').innerHTML=laws.map(l=>`<button data-l="${l[0]}">${l[1]}</button>`).join('');
+const c=28,X=i=>34+i*c,Y=j=>58+(10-j)*c;let svg='';
+for(let i=0;i<N;i++)for(let j=0;j<N;j++)svg+=`<rect class="zone" id="z${i}_${j}" x="${X(i)+1}" y="${Y(j)+1}" width="${c-2}" height="${c-2}" rx="4"/><circle class="dot" id="d${i}_${j}" cx="${X(i)+c/2}" cy="${Y(j)+c/2}" r="${c/2-2}"/>`;
+for(let i=0;i<N;i++)svg+=`<rect id="w${i}" x="${X(i)+3}" width="${c-6}" rx="2" fill="#b7d8cc"/><rect id="s${i}" x="346" y="${Y(i)+3}" height="${c-6}" rx="2" fill="#f1cf7c"/>`;
+for(const k of [0,5,10])svg+=`<text x="${X(k)+c/2}" y="384" text-anchor="middle">${k}</text><text x="27" y="${Y(k)+c/2+5}" text-anchor="end">${k}</text>`;
+$('map').innerHTML=svg+`<text x="${X(7.9)}" y="384" text-anchor="middle">Wind, GW</text><text transform="translate(20 ${Y(7)}) rotate(-90)" text-anchor="middle" dy="2">Solar, GW</text>`;
+function render(){
+  const a=norm(wind),b=norm(sun),D=+$('D').value,r=study(a,b,lev,lev,D),P=r[law],v={good:r.best,ind:r.independent,bad:r.worst},R=reserve(a,b,lev,lev,D,.05);
+  document.querySelectorAll('[data-i]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.i===pick));
+  document.querySelectorAll('[data-l]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.l===law));
+  $('vD').textContent=D+' GW';$('D').setAttribute('aria-valuetext',D+' gigawatts');
+  $('now').textContent=pct(v[law]);$('say').textContent='of the time, you fall short. '+laws.find(l=>l[0]===law)[2];
+  const L=x=>x*100+'%';$('bar').style.left=L(r.best);$('bar').style.width=L(r.worst-r.best);$('pin').style.left=L(r.independent);$('nowpin').style.left=L(v[law]);
+  const wide=r.worst-r.best>.3;$('lo').textContent=wide?pct(r.best):`Possible: ${pct(r.best)} to ${pct(r.worst)}`;$('hi').textContent=wide?pct(r.worst):'';
+  $('lo').style.left=wide?L(Math.min(.8,r.best)):0;$('hi').style.left=L(Math.min(.9,r.worst));$('hi').style.transform='translateX(-40%)';
+  $('r1').textContent=R.independent+' GW';$('r2').textContent=R.sure+' GW';
+  for(let i=0;i<N;i++){for(let j=0;j<N;j++){const s=r.short(i,j),d=$(`d${i}_${j}`);
+      $(`z${i}_${j}`).setAttribute('fill',s?'#5a3f26':'#1a4b42');d.setAttribute('fill',s?'#ffb454':'#8fd3bd');
+      d.style.transform=`scale(${P[i][j]<1e-9?0:Math.max(.16,Math.min(1,Math.sqrt(P[i][j]/.09)))})`;}
+    const m=Math.max(...a,...b),h=a[i]/m*46,g=b[i]/m*46;
+    $('w'+i).setAttribute('y',52-h);$('w'+i).setAttribute('height',h);$('s'+i).setAttribute('width',g);}
+  $('map').setAttribute('aria-label',`Wind and solar records along the edges, and how they combine inside. Orange marks hours below ${D} gigawatts: ${pct(v[law])} of the time.`);
+}
+function load(i){pick=i;[,wind,sun]=sets[i];$('D').value=sets[i][3];$('tw').value=wind.join(', ');$('ts').value=sun.join(', ');$('err').textContent='';render();}
+$('records').onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.i);};
+$('laws').onclick=e=>{const b=e.target.closest('button');if(b){law=b.dataset.l;render();}};
+$('D').addEventListener('input',render);
+function own(){
+  const read=id=>{const t=$(id).value.trim().split(/[\s,;]+/).map(Number);return t.length===N&&t.every(x=>Number.isFinite(x)&&x>=0&&x<=1e9)&&t.some(x=>x>0)?t:null;};
+  const a=read('tw'),b=read('ts');
+  $('err').textContent=a&&b?'':`${a?'Solar':'Wind'} needs 11 numbers, none negative and not all zero. The picture still shows your last valid records.`;
+  if(a&&b){wind=a;sun=b;pick=-1;render();}
+}
+$('tw').addEventListener('input',own);$('ts').addEventListener('input',own);
+load(0);
+</script></body></html>

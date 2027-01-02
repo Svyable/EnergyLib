@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: 0BSD
+name: Unknown dependence
+on:
+  push:
+    branches: [main]
+    paths: &paths ['EnergyLib/Reliability/Dependence/**', 'EnergyLib/Foundations/Reliability.lean', 'Bridges/WindSolar.lean', 'Bridges/check-windsolar.sh', 'tests/DependenceAudit.lean', 'tests/check_dependence.py', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/dependence.yml']
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: matheconlib/matheconlib
+          ref: 830ae6b911fd687c33b2ab08622a62d09da98cd5
+          path: .mel
+          persist-credentials: false
+      - name: Try every pairing in exact fractions
+        run: python3 tests/check_dependence.py
+      - name: Install the pinned toolchain
+        run: |
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build with warnings fatal
+        run: |
+          lake update
+          lake exe cache get
+          lake build EnergyLib.Reliability.Dependence.Adequacy
+      - name: Audit every declaration
+        run: |
+          set -euo pipefail
+          git hash-object EnergyLib/Reliability/Dependence/*.lean
+          lake env lean -DwarningAsError=true tests/DependenceAudit.lean | tee audit.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          want = Path('tests/DependenceAudit.lean').read_text().count('#print axioms')
+          log = Path('audit.log').read_text()
+          hits = re.findall(r'depends on axioms:\s*\[([^\]]*)\]', log)
+          assert len(hits) + log.count('does not depend on any axioms') == want == 90
+          for h in hits:
+              assert {a.strip() for a in h.split(',')} <= {'propext', 'Classical.choice', 'Quot.sound'}, h
+          print('PASS', want, 'declarations, standard axioms only')
+          PY
+      - name: Compile the client, withdraw and restore its donors, reject false edits
+        run: lake env bash Bridges/check-windsolar.sh .mel
+      - name: Replay everything in a fresh kernel
+        run: lake env leanchecker -v --fresh EnergyLib.Reliability.Dependence.Adequacy
