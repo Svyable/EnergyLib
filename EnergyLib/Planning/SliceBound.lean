@@ -125,7 +125,7 @@ theorem sum_gap (T : Finset ℝ) {x y : ℝ} (hx : x ∈ T) (hy : y ∈ T) (hxy 
       obtain ⟨hwT, hzw⟩ := Finset.mem_filter.1 hw
       by_contra hwy
       exact absurd (hle w hwT (lt_of_not_ge hwy)) (not_le.2 hzw)
-    have hgap : gap T z = y - z := by rw [gap, dif_pos hne, hmin]
+    have hgap : gap T z = y - z := by rw [gap, dite_eq_left hne, hmin]
     have hsplit : T.filter (fun τ => x ≤ τ ∧ τ < y) =
         insert z (T.filter (fun τ => x ≤ τ ∧ τ < z)) := by
       ext τ
@@ -158,12 +158,12 @@ theorem max_sub_min_eq_abs_sub (a b : ℝ) : max a b - min a b = |a - b| := by
 theorem crosses_iff (src dst : E → V) (t : V → ℝ) (τ : ℝ) (e : E) :
     Crosses src dst {v | t v ≤ τ} e ↔
       min (t (src e)) (t (dst e)) ≤ τ ∧ τ < max (t (src e)) (t (dst e)) := by
-  simp only [Crosses, Set.mem_setOf_eq, min_le_iff, lt_max_iff, ← not_le]
+  simp only [Crosses, Set.mem_ofPred_eq, min_le_iff, max_le_iff, ← not_le]
   tauto
 
 theorem splits_iff {S : Finset V} (hS : S.Nonempty) (t : V → ℝ) (τ : ℝ) :
     Splits S {v | t v ≤ τ} ↔ S.inf' hS t ≤ τ ∧ τ < S.sup' hS t := by
-  simp only [Splits, Set.mem_setOf_eq, Finset.inf'_le_iff, Finset.lt_sup'_iff, not_le]
+  simp only [Splits, Set.mem_ofPred_eq, Finset.inf'_le_iff, Finset.lt_sup'_iff, not_le]
 
 open Classical in
 /-- The slices that an edge crosses, priced at their gaps, add up to the length of its
@@ -189,18 +189,32 @@ theorem sum_gap_splits (S : Finset V) (t : V → ℝ) {T : Finset ℝ} (hT : ∀
     have hinf : S.inf' hne t ∈ T := by rw [hjeq]; exact hT j hj
     have hsup : S.sup' hne t ∈ T := by rw [hkeq]; exact hT k hk
     have hle : S.inf' hne t ≤ S.sup' hne t := (Finset.inf'_le t hj).trans (Finset.le_sup' t hj)
-    rw [width, dif_pos hne, ← Finset.sum_filter,
+    rw [width, dite_eq_left hne, ← Finset.sum_filter,
       Finset.filter_congr (fun τ _ => splits_iff hne t τ), sum_gap T hinf hsup hle]
-  · rw [width, dif_neg hne]
+  · rw [width, dite_eq_right hne]
     apply Finset.sum_eq_zero
     intro τ _
-    rw [if_neg]
+    rw [ite_eq_right]
     rintro ⟨⟨v, hv, _⟩, _⟩
     exact hne ⟨v, hv⟩
 
 /-! ### The bound in one direction -/
 
 variable [Fintype E] [Fintype I]
+
+/-- A finite set of reals that contains every value of `t` at an end of an edge or at a site of
+an object. -/
+theorem exists_values (src dst : E → V) (S : I → Finset V) (t : V → ℝ) :
+    ∃ T : Finset ℝ, (∀ e, t (src e) ∈ T) ∧ (∀ e, t (dst e) ∈ T) ∧ ∀ i, ∀ v ∈ S i, t v ∈ T := by
+  classical
+  exact ⟨(univ.image fun e => t (src e)) ∪ (univ.image fun e => t (dst e)) ∪
+        univ.biUnion fun i => (S i).image t,
+      fun e => Finset.mem_union_left _ (Finset.mem_union_left _
+        (Finset.mem_image_of_mem (fun e => t (src e)) (Finset.mem_univ e))),
+      fun e => Finset.mem_union_left _ (Finset.mem_union_right _
+        (Finset.mem_image_of_mem (fun e => t (dst e)) (Finset.mem_univ e))),
+      fun i v hv => Finset.mem_union_right _
+        (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ i, Finset.mem_image_of_mem t hv⟩)⟩
 
 /-- **Slice bound.** If every cut by a threshold of `t` is feasible, the capacity weighted by
 the projected edge lengths is at least the sizes weighted by the widths. -/
@@ -209,16 +223,7 @@ theorem sum_mul_width_le (src dst : E → V) (c : E → ℝ) (S : I → Finset V
     (h : ∀ τ : ℝ, cutDemand S b {v | t v ≤ τ} ≤ cutCapacity src dst c {v | t v ≤ τ}) :
     ∑ i, b i * width (S i) t ≤ ∑ e, c e * |t (src e) - t (dst e)| := by
   classical
-  obtain ⟨T, hsrc, hdst, hS⟩ : ∃ T : Finset ℝ, (∀ e, t (src e) ∈ T) ∧ (∀ e, t (dst e) ∈ T) ∧
-      ∀ i, ∀ v ∈ S i, t v ∈ T :=
-    ⟨(univ.image fun e => t (src e)) ∪ (univ.image fun e => t (dst e)) ∪
-        univ.biUnion fun i => (S i).image t,
-      fun e => Finset.mem_union_left _ (Finset.mem_union_left _
-        (Finset.mem_image_of_mem (fun e => t (src e)) (Finset.mem_univ e))),
-      fun e => Finset.mem_union_left _ (Finset.mem_union_right _
-        (Finset.mem_image_of_mem (fun e => t (dst e)) (Finset.mem_univ e))),
-      fun i v hv => Finset.mem_union_right _
-        (Finset.mem_biUnion.2 ⟨i, Finset.mem_univ i, Finset.mem_image_of_mem t hv⟩)⟩
+  obtain ⟨T, hsrc, hdst, hS⟩ := exists_values src dst S t
   calc ∑ i, b i * width (S i) t
       = ∑ τ ∈ T, gap T τ * cutDemand S b {v | t v ≤ τ} := by
         simp only [← sum_gap_splits (S _) t (hS _), cutDemand, Finset.mul_sum]
@@ -309,19 +314,13 @@ theorem exists_dual_of_direction (src dst : E → V) (S : I → Finset V) (b : I
       (∀ e, ∑ τ ∈ T, (if Crosses src dst {v | t v ≤ τ} e then gap T τ else 0) =
         |t (src e) - t (dst e)|) ∧
       ∑ τ ∈ T, gap T τ * cutDemand S b {v | t v ≤ τ} = ∑ i, b i * width (S i) t := by
-  refine ⟨(univ.image fun e => t (src e)) ∪ (univ.image fun e => t (dst e)) ∪
-        univ.biUnion fun i => (S i).image t, fun τ _ => gap_nonneg _ τ, fun e => ?_, ?_⟩
-  · exact sum_gap_crosses src dst t e
-      (Finset.mem_union_left _ (Finset.mem_union_left _
-        (Finset.mem_image_of_mem (fun e => t (src e)) (Finset.mem_univ e))))
-      (Finset.mem_union_left _ (Finset.mem_union_right _
-        (Finset.mem_image_of_mem (fun e => t (dst e)) (Finset.mem_univ e))))
-  · simp only [← sum_gap_splits (S _) t (fun v hv => Finset.mem_union_right _
-        (Finset.mem_biUnion.2 ⟨_, Finset.mem_univ _, Finset.mem_image_of_mem t hv⟩)),
-      cutDemand, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun τ _ => ?_
-    split_ifs <;> ring
+  classical
+  obtain ⟨T, hsrc, hdst, hS⟩ := exists_values src dst S t
+  refine ⟨T, fun τ _ => gap_nonneg T τ, fun e => sum_gap_crosses src dst t e (hsrc e) (hdst e), ?_⟩
+  simp only [← sum_gap_splits (S _) t (hS _), cutDemand, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun τ _ => ?_
+  split_ifs <;> ring
 
 /-! ### Degenerate cases and a sharp example -/
 
@@ -337,7 +336,7 @@ theorem width_nonneg (S : Finset V) (t : V → ℝ) : 0 ≤ width S t := by
 
 theorem abs_sub_le_width {S : Finset V} {v w : V} (hv : v ∈ S) (hw : w ∈ S) (t : V → ℝ) :
     |t v - t w| ≤ width S t := by
-  rw [width, dif_pos ⟨v, hv⟩]
+  rw [width, dite_eq_left ⟨v, hv⟩]
   have h1 := Finset.inf'_le t hv
   have h2 := Finset.le_sup' t hv
   have h3 := Finset.inf'_le t hw
