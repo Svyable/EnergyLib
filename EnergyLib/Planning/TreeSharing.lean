@@ -138,6 +138,7 @@ private theorem path_splits_fundamental (hG : G.IsTree)
       have he' : s(dst e, src e) ∈ p.edges := hswap.symm ▸ he
       exact (hp.isTrail.notMem_edges_of_not_reachable hu' hv' he').elim
 
+omit [Fintype E] in
 /-- Each object split by an arbitrary cut has an actual crossing tree edge
 whose fundamental cut splits that same object. -/
 theorem split_has_fundamental_crossing (hG : G.IsTree)
