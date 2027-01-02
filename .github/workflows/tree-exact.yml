@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: 0BSD
+name: Trees are exact; realization fails from three sites
+on:
+  push:
+    branches: [main]
+    paths: &paths ['EnergyLib/Planning/SliceBound.lean', 'EnergyLib/Planning/SharingGap.lean', 'EnergyLib/Planning/TreeExact.lean', 'tests/tree_exact.py', 'tests/TreeExactAudit.lean', 'tests/check-tree-exact.sh', 'lean-toolchain', 'lakefile.toml', 'lake-manifest.json', '.github/workflows/tree-exact.yml']
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tree:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [controls, fresh-replay]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Exact enumeration control
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          python3 -I tests/tree_exact.py
+      - name: Build the module
+        shell: bash
+        run: |
+          curl --retry 5 -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+          lake exe cache get
+          lake build EnergyLib.Planning.TreeExact
+      - name: Weakened statements, axiom audit and fresh replay
+        run: lake env bash tests/check-tree-exact.sh ${{ matrix.part }}

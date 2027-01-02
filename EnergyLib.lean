@@ -40,6 +40,7 @@ import EnergyLib.Planning.PriceCertificate
 import EnergyLib.Planning.FairShares
 import EnergyLib.Planning.SliceBound
 import EnergyLib.Planning.SharingGap
+import EnergyLib.Planning.TreeExact
 import EnergyLib.Storage.FirmSurplus
 import EnergyLib.Storage.SplitSurplus
 import EnergyLib.Storage.SurplusLP
